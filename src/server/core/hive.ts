@@ -54,7 +54,7 @@ const popApprovedLabCard = async (): Promise<{ id: string; card: Card } | null> 
   const id = top[0]?.member;
   if (!id) return null;
   // zRem returns 1 only for the caller that actually removed it: no double use.
-  if ((await redis.zRem('lab:queue', [id])) !== 1) return null;
+  if (!(await redis.zRem('lab:queue', [id]))) return null;
   const c = await redis.hGetAll(`lab:c:${id}`);
   if (!c?.s || !c.sp) return null;
   await redis.hSet(`lab:c:${id}`, { ran: todayKey() });
@@ -360,7 +360,7 @@ export const peekCrowd = async (day: string, index: number): Promise<Crowd> => {
 export const setFlag = async (day: string, flag: 'sr' | 'df'): Promise<boolean> => {
   const { userId } = context;
   if (!userId) return false;
-  return (await redis.hSetNX(`p:${day}:${userId}`, flag, '1')) === 1;
+  return Boolean(await redis.hSetNX(`p:${day}:${userId}`, flag, '1'));
 };
 
 export const clearFlag = async (day: string, flag: 'sr' | 'df') => {

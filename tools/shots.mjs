@@ -4,7 +4,7 @@ const require = createRequire('/Users/saurabh/.npm/_npx/d6c95a2c1e52845a/node_mo
 const { chromium } = require('playwright');
 const [, , width = '360', height = '740', flow = 'play', crowd = '40', user = '1'] = process.argv;
 const base = 'http://localhost:5181';
-await fetch(`${base}/__scenario?crowd=${crowd}&user=${user}&played=${flow === 'played' || flow === 'splash-played' ? 1 : 0}`);
+await fetch(`${base}/__scenario?crowd=${crowd}&user=${user}&played=${['played','splash-played','lab','yesterday'].includes(flow) ? 1 : 0}`);
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const page = await browser.newPage({ viewport: { width: +width, height: +height }, deviceScaleFactor: 2, hasTouch: true });
 const errors = [];
@@ -22,6 +22,13 @@ const drag = async (fromV, toV) => {
 };
 if (flow.startsWith('splash')) {
   await page.goto(`${base}/splash.html`); await page.waitForTimeout(1800); await shot('1');
+} else if (flow === 'lab' || flow === 'yesterday') {
+  await page.goto(`${base}/game.html`); await page.waitForTimeout(1200);
+  await page.getByRole('button', { name: flow === 'lab' ? 'Pitch tomorrow’s card' : 'Yesterday’s hive →' }).click();
+  await page.waitForTimeout(900);
+  if (flow === 'lab') { await page.getByRole('textbox').fill('Clapping when the plane lands'); await page.getByRole('button', { name: 'Cringe ↔ Iconic' }).click(); }
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `.shots/${tag}-full.png`, fullPage: true });
 } else if (flow === 'played') {
   await page.goto(`${base}/game.html`); await page.waitForTimeout(1800); await shot('1');
   await page.screenshot({ path: `.shots/${tag}-full.png`, fullPage: true });
