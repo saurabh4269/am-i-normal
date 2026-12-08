@@ -2,81 +2,90 @@
 
 > Where do you stand, and where does everyone else?
 
-A daily Reddit game built on Devvit Web. Every day there are five cards. Each card is a small, arguable thing on a clothesline: *"Replying-all just to say thanks"*, from **Totally fine** at one pole to **Should be banned** at the other. You peg out two shirts: the orange **you** shirt where you stand, and the striped **guess** shirt where you think the crowd's middle is (everyone who played that day). Lock in, and every real take hangs on the line as a shirt. You score on how well you read the room, not on being right.
+A daily Reddit game built on Devvit Web. Every day there are five cards. Each card is a small, arguable habit: *"Leaving a pan to 'soak' for three days"*, from **Nobody does it** at 0 to **Everyone does it** at 100. You peg two socks on a rail: the plain orange sock where **you** stand, and the striped sock where you think **the crowd's middle** is. Then every real take from that day's players hangs on the rail. You score on how well you read the room, not on being right.
 
 - App: `wait-am-i-normal` · https://developers.reddit.com/apps/wait-am-i-normal
-- Demo subreddit: https://www.reddit.com/r/wait_am_i_normal_dev/
-- Daily posts: #8 https://www.reddit.com/r/wait_am_i_normal_dev/comments/1yfn6xa/ · #7 https://www.reddit.com/r/wait_am_i_normal_dev/comments/1yfnqo2/ · #6 https://www.reddit.com/r/wait_am_i_normal_dev/comments/1yfzu78/ (each old post keeps playing its own day)
-- Screenshots: `media/` (real, from reddit.com). `media/before-honey/` keeps the retired first design for comparison.
+- Demo subreddit (public): https://www.reddit.com/r/AmINormalDaily/ (DEMO_POSTS)
+- Playtest subreddit: https://www.reddit.com/r/wait_am_i_normal_dev/ (posts #6, #7, #8 with real plays)
+- Screenshots: `media/` (real, from reddit.com). `media/before-honey/` and the Laundry Line shots keep the retired designs for comparison.
 
 ## How to play
 
-1. Open today's post and tap **Hang my take**.
-2. Slide the orange shirt to where you stand.
-3. Slide the striped shirt to where you think the crowd's middle is.
-4. **Lock in both pegs.** Everyone's shirts arrive on the line, the crowd middle drops as a dashed rule, and you see how far off your read was: `100 − |your guess − crowd middle|` points.
-5. Card 5 is the **boss card**: the most divisive of the day, double points. Max 600.
+1. Open today's post and tap **Air it out**.
+2. **Plain sock:** drag it to where you stand ("How common is it, in your view?").
+3. **Striped sock:** the second rail slides in. Drag it to where you think r/<sub>'s middle will land.
+4. **Peg both socks.** The crowd's socks hang at once, a plucked string per sock. The crowd middle counts up and lands as a dashed rule; your striped sock stays where you put it, so you see the gap. Score: `100 − |guess − middle|`.
+5. Card 5 is double points. Max 600.
 
-You get an archetype from how accurate your reads were and how far your own takes sat from the crowd: **Crowd Whisperer**, **Telepath**, **Oracle of the Weird** (you know you're odd, and exactly how odd), **Secret Normie**, **Lone Wolf**.
+Then your result plays as four tap-through cards: your **verdict card**, your five reads, today's biggest split (with **Defend your take**), and tomorrow. A summary follows.
+
+## The verdict card (collectible)
+
+Every finished day gives you one of four cards, worked out from your own reads and takes:
+
+| Card | When |
+|---|---|
+| **Telepath** | your crowd guesses were close and your own takes sat with the crowd |
+| **Certified Weird** | your takes sat far from the crowd (whether or not you saw it coming) |
+| **Secret Normie** | you guessed the crowd was elsewhere, but your takes were the middle |
+| **Fence Sitter** | your takes averaged within 8 points of 50 |
+
+The card flips in with a rubber-stamp thud. The edition number, score and date are drawn by the app, not baked into the art. **Your drawer** on the summary fans out every card you have earned across days, one per day, from your stored plays in Redis. A day's card appears only when its score is real: the day has settled, or someone else has played.
 
 ## Features
 
-- **Two-shirt clothesline**: drag or tap either line; keyboard sliders and screen-reader values; the focus ring appears only for keyboard use.
-- **Laundry reveal**: every real take hangs as a shirt, stacking under its spot on the line (above 120 takes the shirts show the distribution, and say so). Your orange shirt stays on the line with a "you" peg; your striped guess slides to the middle so you can see the gap.
-- **Honest numbers**: per-card counts are real. Scores are *provisional* while the day is running and *final* after the end-of-day settlement. Below 5 players there is no percentile; the first player is told they're first.
-- **One result card**: a struck-through "Normal?" and your title in huge type, score, five shirts (tap one to see that card's line), percentile, streak, *today's biggest split* (the card where the crowd pulled hardest in both directions; it waits, with a live count, until a card has 6 takes) with **Defend your take** right under it, top 3.
-- **Every day looks like a new day**: an edition label ("Line No. 9 · Wed"), the feed card leads with that day's first card, and the crowd shirts take one of seven day palettes (your orange shirt never changes). The result shows *Yesterday's line* (its biggest split and real middle; hidden with no data), a tomorrow teaser only when a player-pitched card was really approved, and *Past lines*: the last week as a row of little lines that open each day's post.
-- **Comments the allowed way**: the app pins one prompt comment per daily post. *Comment my score* posts a score-only reply under it, as the player, after a preview. *Defend your take* posts a top-level comment as the player and requires their own words. Neither is automatic, required, or combined with another action.
-- **Card Lab (player-written cards)**: pitch a card (subject + one of 22 scales, live preview), vote, report. Moderators approve or remove in the app. The top approved card runs as card 4 of the next day, credited "Card by u/name".
-- **Yesterday**: final settled leaderboard, your final score and rank, yesterday's biggest split, all five final lines, card credits.
-- **Daily engine**: a scheduler job settles yesterday and posts today's cards just after 00:00 UTC (idempotent); a moderator menu posts today's or any earlier day; the install trigger posts the first one. Old posts keep playing their own day.
-- **Practice runs** after your scored run; **guest play** when logged out (not saved, with a login prompt).
-- **Feed card** that changes every day: the edition label, that day's first card in big type, and the real player count. It never shows today's crowd before you play (that would spoil your guess); after you play it shows your title and score. No scrolling, no drag surfaces inline.
-- **Craft**: "Laundry Line" art direction (butter paper, mint sky, ink type, one orange accent), self-hosted OFL fonts (Bricolage Grotesque, DM Sans), choreographed reveal (shirts arrive in waves, then the middle, then the numbers) that collapses to one frame under `prefers-reduced-motion`, synthesised sound (off by default), AA contrast, tested at 390 px and desktop.
+- **Two-sock rail:** a straight 0–100 rail with a tick every 10. Drag, tap, or use the keyboard (native range inputs, screen-reader values, 48 px hit rows, keyboard-only focus ring). One question per sock, and the second rail slides in only after you place the first sock.
+- **Sonified reveal (sound you can read):** each crowd sock plucks a string pitched and panned by where it hangs, 120 ms apart in arrival order. A consensus rings like one chord and a split sounds like two clusters. Your sock rings a bell. Count ticks lead to a low thunk on the middle. Dragging gives cloth flutter, a detent every 10 (stronger at 50) and a clothespin snap. All synthesised in the browser, with no audio files. Silent until your first tap, then on, with a remembered mute.
+- **Honest numbers:** every sock, median, score and card comes from real takes. Scores are *provisional* until the day settles at 00:00 UTC, then *final*. The first player sees "First mark. Your guess is saved. It's scored when the crowd arrives.", and their score and title wait for the crowd.
+- **Reaction stickers:** OMG! for a guess within 3 of the middle, WEIRDO for a take 30+ from it, SO NORMAL for a take within 5.
+- **Every day looks like a new day:** the page colour rotates through seven neo-brutal pairs (lemon, mint, lavender, sky, pink, lime, cream). The orange "you" sock never changes. Each day has an edition label ("Drawer No. 9 · Wed"). The feed card leads with that day's first card; after you play it shows your title and a mini rail. The summary shows *This week's drawers*, *Yesterday's drawer* and a tomorrow teaser.
+- **Comments the allowed way:** the app pins one prompt comment per post. *Comment my score* posts a score-only reply under it, as the player, after a preview. *Defend your take* posts the player's own words as a top-level comment. Neither is automatic.
+- **Card Lab:** players pitch tomorrow's card (subject plus one of 22 scales), vote and report. Mods approve in the app, and the top card runs the next day as "Pitched by u/name".
+- **Daily engine:** a scheduler job settles every open day and posts today's cards just after 00:00 UTC (idempotent). A mod menu posts today's or any earlier day, and the install trigger posts the first one. Old posts keep playing their own day.
+- **Practice runs** after your scored run; **guest play** when logged out.
 
 ## Content
 
-45 days × 5 hand-written cards (`src/shared/cards.ts`) on 22 scales, no politics, religion, identity groups or real people. After day 45 the set cycles, and Card Lab cards keep it fresh.
+45 days × 5 hand-written cards (`src/shared/cards.ts`) on 22 scales: food, manners, work, home, dating. No politics, religion, identity groups or real people. That is content through mid-January; after it the set cycles, and Card Lab keeps it fresh.
 
 ## Devvit features used
 
-Devvit Web (React client, Hono server), inline `default` entry + expanded `game` entry (`requestExpandedMode`), `postData` for the puzzle day, Redis (hashes, sorted sets, NX writes), scheduler (cron), menu items, forms, `onAppInstall` trigger, `reddit.submitCustomPost`, `reddit.submitComment` with `runAs: 'APP'` + `distinguish(true)` and `runAs: 'USER'` (`SUBMIT_COMMENT` permission), `reddit.getModerators`, `showToast`, `showShareSheet`, `showLoginPrompt`.
+Devvit Web (React client, Hono server), inline `default` entry plus expanded `game` entry (`requestExpandedMode`), `postData` for the day, Redis (hashes, sorted sets, NX writes), scheduler (cron), menu items, forms, the `onAppInstall` trigger, `reddit.submitCustomPost`, and `reddit.submitComment` with `runAs: 'APP'` + `distinguish(true)` and `runAs: 'USER'` (`SUBMIT_COMMENT` permission). Also `reddit.getModerators`, `navigateTo`, `showToast`, `showShareSheet` and `showLoginPrompt`.
 
 ## Architecture
 
 ```
-src/shared/cards.ts     45 days of cards, 22 scales
-src/shared/game.ts      pure logic: days, histograms, median, scoring, archetypes, moderation
-src/shared/api.ts       request/response types
-src/server/core/hive.ts Redis model: frozen daily cards, per-card 101-bucket histograms, plays, boards, settlement, day index
-src/server/core/lab.ts  Card Lab: pitch, vote, report, mod approve/remove
-src/server/core/post.ts daily post + pinned prompt comment
-src/server/routes/*     /api (init, lock, peek, yesterday, days, lab, comment), menu, forms, scheduler, triggers
-src/client/Line.tsx     the SVG clothesline, shirts, crowd layout and reveal choreography
-src/client/Days.tsx     yesterday's line, tomorrow teaser, past lines
-src/client/*.tsx        Play, Result (+ comment sheets), Yesterday, Card Lab, feed card
-tools/mock-api.mjs      local UI harness (synthetic data, never shipped)
-tests/game.test.mjs     unit tests for the shared logic
+src/shared/cards.ts       45 days of cards, 22 scales
+src/shared/game.ts        pure logic: days, histograms, median, scoring, verdicts, day palettes
+src/server/core/hive.ts   Redis model: frozen daily cards, 101-bucket histograms per card, plays, boards, settlement, days + drawer
+src/server/core/lab.ts    Card Lab
+src/server/core/post.ts   daily post + pinned prompt comment
+src/client/Line.tsx       the SVG rail, socks, crowd layout, reveal choreography, drag feel
+src/client/Play.tsx       one card: step 1 / step 2 / reveal
+src/client/Result.tsx     the four story cards and the summary
+src/client/Cards.tsx      verdict card (flip), Your drawer (fan), stickers
+src/client/senses*.ts     shared synthesised-sound engine + this game's preset
+tools/mock-api.mjs        local UI harness (synthetic data, never shipped)
 ```
 
-Each card's crowd is a Redis hash of 101 buckets, so a take is one `hIncrBy` and the median and the line come from the histogram regardless of player count. The server is the source of truth: it records each card once per player (`hSetNX`), computes the score against the live median, and keeps the first complete run on the daily board; replays are practice. The scheduler freezes each finished day's medians and rescores everyone for the final board.
+Each card's crowd is a Redis hash of 101 buckets, so a take is one `hIncrBy`, and the median and the rail come from the histogram at any player count. The server is the source of truth. It records each card once per player (`hSetNX`), scores against the live median, and keeps the first complete run on the board; replays are practice. The scheduler freezes each finished day's medians, and everyone is rescored on the final board.
+
+## Built during the submission period
+
+The project started from the Devvit React template on 2026-12-08 (first commit `f559e73`). Everything else was written during the hackathon: game logic, server, UI, three art directions (honey dial, Laundry Line, Sock Drawer), sound, cards and content. See `git log`.
+
+## AI assistance
+
+Built with Claude (Anthropic) as a coding agent: code, card writing, design iterations and docs were produced with AI assistance, then directed and reviewed by the team. The illustrations were made with image models: the sock puppets (`public/art/puppet-*.webp`), the collectible verdict cards and stickers (`card-*.webp`, `sticker-*.webp`). The rail, socks, layout and type are hand-built SVG and CSS. The card numbers, scores and dates on the art are drawn by the app. No AI runs inside the app, and every number in it comes from real players.
 
 ## Development
 
 ```
 npm install
 npm run dev          # devvit playtest
-npm run test:unit    # shared logic tests
+npm run test:types && npm run lint
 npm run build && node tools/mock-api.mjs 5181   # local UI harness at http://localhost:5181
 ```
-
-## What is real
-
-Everything a player sees in the app is real data from Redis on that subreddit: counts, shirts, medians, leaderboards, Card Lab cards. The mock harness in `tools/` uses synthetic crowds only for local UI testing and is not part of the app.
-
-## AI assistance
-
-Built with Claude (Anthropic) as a coding agent during the hackathon: design document, code, card writing and docs were produced with AI assistance and reviewed and directed by the team. The theme illustration (`public/art/laundry.webp`, the feed card and result header) was generated with an image model; the UI itself (clothesline, shirts, type, layout) is hand-built SVG and CSS. No AI runs inside the app.
 
 ## License
 
