@@ -676,3 +676,12 @@ input[type='text']:focus {
     display: none;
   }
 }
+/* points earned on a reveal: ink on orange, readable on every day colour */
+.tag-plus {
+  display: inline-block;
+  background: var(--sun);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  padding: 0 6px;
+  line-height: 1.25;
+}

@@ -390,7 +390,7 @@ export const Play = ({
               <div>You guessed {r.play.guess}.</div>
               <div className="font-[700]">
                 {offText} ·{' '}
-                <span style={{ color: 'var(--sun)' }}>+{r.play.score}</span>
+                <span className="tag-plus">+{r.play.score}</span>
                 {boss && (
                   <span className="font-[600] text-[15px]"> (double)</span>
                 )}

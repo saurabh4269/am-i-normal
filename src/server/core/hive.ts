@@ -223,6 +223,9 @@ export const settleDay = async (day: string): Promise<boolean> => {
   if (day >= todayKey()) return false;
   if (await redis.exists(`fmed:${day}`)) return true;
   const hists = await readAllHists(day);
+  // nobody has played this day yet (e.g. an archive post): don't freeze placeholder middles of 50.
+  // It stays open and settles at the first daily close after someone plays it.
+  if (hists.every((h) => histTotal(h) === 0)) return false;
   const medians = hists.map(histMedian);
   const members = await redis.zRange(`lb:${day}`, 0, -1, { by: 'rank' });
   for (const m of members) {
