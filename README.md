@@ -25,7 +25,7 @@ You get an archetype from how accurate your reads were and how far your own take
 - **Two-needle dial** with haptic detents, keyboard sliders and screen-reader values.
 - **Beeswarm reveal**: every real take lands as a bee (grouped above 160 players, and labeled as such); your own bee is outlined.
 - **Honest numbers**: per-card counts are real. Scores are *provisional* while the day is running and *final* after the end-of-day settlement. Below 5 players there is no percentile; the first player is told they're first.
-- **One result card**: archetype, score, five mini dials (tap for the full swarm), percentile, streak, *today's civil war* (the card where the hive split hardest), top 3.
+- **One result card**: archetype, score, five mini dials (tap for the full swarm), percentile, streak, *today's civil war* (the card where the hive split hardest; it shows as locked, with a live count, until a card has 6 takes), top 3.
 - **Comments the allowed way**: the app pins one prompt comment per daily post. *Comment my score* posts a score-only reply under it, as the player, after a preview. *Defend your take* posts a top-level comment as the player and requires their own words. Neither is automatic, required, or combined with another action.
 - **Card Lab (player-written cards)**: pitch a card (subject + one of 22 dials, live preview), vote with 🐝, report. Moderators approve or remove in the app. The top approved card runs as card 4 of the next day, credited "Card by u/name".
 - **Yesterday**: final settled leaderboard, your final score and rank, yesterday's civil war, all five final swarms, card credits.

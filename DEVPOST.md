@@ -14,7 +14,7 @@ Honest note on numbers: as of the demo, each post has real plays from one tester
 
 ## Screenshots (real, from Reddit)
 
-`media/` holds the screenshots, all taken on reddit.com in Safari: the desktop post (`0-`), the 390px phone feed card (`1-`), a card in play (`2-`, `8-`), the boss-card reveal (`3-`), results (`4-`, `9-`), the comment consent sheet (`5-`), and the Card Lab after a pitch (`6-`).
+`media/` holds the screenshots, all taken on reddit.com in Safari: the desktop post (`0-`), the 390px phone feed card (`1-`), a card in play (`2-`, `8-`), the boss-card reveal (`3-`), results (`4-`, `9-`), the comment consent sheet (`5-`), the Card Lab after a pitch (`6-`), and the Defend-your-take sheet (`7-`).
 
 ## Inspiration
 
@@ -29,7 +29,7 @@ Every day there are five cards, each a small, arguable thing on a dial: *"Leavin
 
 Lock in and every real take from today's players drops onto the dial as a bee and settles into a swarm. The hive median lands as a hex, a line traces from your guess to it, and you score `100 − the gap`. The fifth card is a **boss card**: the day's most divisive, worth double. Max 600.
 
-At the end you get one result card: an archetype (**Queen Bee**, **Telepath**, **Oracle of the Weird**: "you know you're odd, and exactly how odd", **Secret Normie**, **Lone Wolf**), your score, five mini dials, your percentile, your streak, **today's civil war** (the card where the hive split hardest) and the top 3. The next step is the conversation: **Defend your take** posts your own words as a top-level comment; **Comment my score** posts a score-only reply under the app's pinned comment. Neither is automatic.
+At the end you get one result card: an archetype (**Queen Bee**, **Telepath**, **Oracle of the Weird**: "you know you're odd, and exactly how odd", **Secret Normie**, **Lone Wolf**), your score, five mini dials, your percentile, your streak, **today's civil war** (the card where the hive split hardest; locked, with a live count, until a card has 6 takes) and the top 3. The next step is the conversation: **Defend your take** posts your own words as a top-level comment; **Comment my score** posts a score-only reply under the app's pinned comment. Neither is automatic.
 
 **Card Lab:** players pitch tomorrow's cards (subject + one of 22 dials, previewed live on the gauge), vote with 🐝 and report. Mods approve in the app, and the top approved card runs the next day as "Card by u/name".
 
