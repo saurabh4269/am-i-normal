@@ -5,7 +5,10 @@
 A daily Reddit game built on Devvit Web (codename: Hivemind). Every day there are five cards. Each card is a small, arguable thing on a dial: *"Replying-all just to say thanks"* from **Totally fine** to **Should be banned**. You set two needles: where **you** stand, and where you think **the hive** (everyone who played today) stands. Lock in, and every real placement swarms onto the dial as a bee. You score on how well you read the room, not on being right.
 
 - App: `wait-am-i-normal` · https://developers.reddit.com/apps/wait-am-i-normal
-- Demo subreddit and post: see `DEVPOST.md`
+- Demo subreddit: https://www.reddit.com/r/wait_am_i_normal_dev/
+- Today's demo post: https://www.reddit.com/r/wait_am_i_normal_dev/comments/1yfn6xa/
+- An earlier day (#7): https://www.reddit.com/r/wait_am_i_normal_dev/comments/1yfnqo2/
+- Screenshots: `media/` (real, from reddit.com)
 
 ## How to play
 

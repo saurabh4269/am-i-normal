@@ -6,9 +6,15 @@
 
 - App listing: https://developers.reddit.com/apps/wait-am-i-normal
 - Subreddit: https://www.reddit.com/r/wait_am_i_normal_dev/
-- Demo post: TODO (today's post)
-- Earlier day: TODO
-- Code: TODO (public repo only with the owner's OK)
+- Demo post (today, #8): https://www.reddit.com/r/wait_am_i_normal_dev/comments/1yfn6xa/
+- Earlier day (#7, Dec 7, posted from the mod menu): https://www.reddit.com/r/wait_am_i_normal_dev/comments/1yfnqo2/
+- Code: not public yet (a public repo needs the owner's OK)
+
+Honest note on numbers: as of the demo, each post has real plays from one tester account (u/saurabh42). The game says so on screen ("You're the first player today, so the hive is still tiny…"). The swarm, medians and archetypes come only from real takes; nothing is seeded.
+
+## Screenshots (real, from Reddit)
+
+`media/` holds the screenshots, all taken on reddit.com in Safari: the desktop post (`0-`), the 390px phone feed card (`1-`), a card in play (`2-`, `8-`), the boss-card reveal (`3-`), results (`4-`, `9-`), the comment consent sheet (`5-`), and the Card Lab after a pitch (`6-`).
 
 ## Inspiration
 
