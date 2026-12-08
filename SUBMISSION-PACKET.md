@@ -127,25 +127,25 @@ devvit, reddit, react, typescript, hono, redis, tailwindcss, vite, svg, web-audi
 
 ## What was built during the submission period
 
-All of it. The project started from the Devvit React template on **2026-12-08 08:29 IST** (first commit `f559e73`, "Scaffold hivemind-daily from Devvit React template"). The game logic, server, UI, art direction, sound, content and docs were all written during the hackathon: 53 commits through `c7863ce`. Live app version: **0.0.24** on r/AmINormalDaily and the playtest sub r/wait_am_i_normal_dev.
+All of it. The project started from the Devvit React template on **2026-12-08 08:29 IST** (first commit `3d49098`, "Scaffold hivemind-daily from Devvit React template"). The game logic, server, UI, art direction, sound, content and docs were all written during the hackathon: 53 commits through `37a9fdd`. Live app version: **0.0.24** on r/AmINormalDaily and the playtest sub r/wait_am_i_normal_dev.
 
 | When (IST) | Commit | What shipped |
 |---|---|---|
-| Dec 8 08:29 | `f559e73` | Fresh Devvit React template |
-| Dec 8 08:35–08:47 | `541a888`–`becde1e` | Server (daily cards, crowd histograms, scoring, settlement, Card Lab, comments), 45 days of cards, first client (honey dial), unit tests |
-| Dec 8 09:00–09:58 | `07cae51`–`6ae6442` | Rebrand to Am I Normal?, app `wait-am-i-normal`, honest small-crowd copy, first Reddit playtest screenshots |
-| Dec 8 20:09–20:16 | `4126fa7`–`6180c09` | Honest locked state until a card has enough takes; Defend-your-take draft wording |
-| Dec 8 20:47–21:00 | `83b55e1`–`84cd429` | Laundry Line redesign: clothesline UI, archive days, a week of lines |
-| Dec 8 21:23–21:31 | `2959c08`, `3a50a12` | Round-1 fixes; two-step play, first-mark state, story-card result |
-| Dec 8 21:38–21:53 | `e8c4d75`–`8c64a8e` | Sock Drawer reskin, sonified reveal, collectible verdict cards and Your drawer |
-| Dec 8 22:28–22:34 | `bc63879`, `1a1baad` | Daily post pinned by the scheduler; public demo sub r/AmINormalDaily |
-| Dec 8 22:39–23:05 | `c25f2d0`–`46b73e5` | Judge rounds 2–3: feed card fits 320–1280 px, whole-band tap-to-place, face-down drawer card (0.0.19) |
-| Dec 8 23:14–23:15 | `0f466c0`, `395a0b0` | Don't settle unplayed days; repair days frozen too early (0.0.20) |
-| Dec 8 23:21 | `d6fd764` | One-card warm-up from an earlier day's real crowd (0.0.21) |
-| Dec 9 00:15 | `69a8a67` | Warm-up on an unplayed card draws no fake middle (0.0.22); community banner and colours |
-| Dec 9 00:36 | `1c577d0` | Devpost images rebuilt from real 390 px Reddit screens; mod menu "settle finished days now", playtest sub only (0.0.23) |
-| Dec 9 00:44 | `cb0d76d` | Round-4 fixes: provisional lean from your own answers, warm-up uses the earlier card with the most real takes, per-post settle wording (0.0.24) |
-| Dec 9 01:00 | `c7863ce` | Final end-to-end check on r/AmINormalDaily at 390 and 1280 px (`media/e2e/`); build closed |
+| Dec 8 08:29 | `3d49098` | Fresh Devvit React template |
+| Dec 8 08:35–08:47 | `678265c`–`fc5da4f` | Server (daily cards, crowd histograms, scoring, settlement, Card Lab, comments), 45 days of cards, first client (honey dial), unit tests |
+| Dec 8 09:00–09:58 | `28710d5`–`bec12a1` | Rebrand to Am I Normal?, app `wait-am-i-normal`, honest small-crowd copy, first Reddit playtest screenshots |
+| Dec 8 20:09–20:16 | `0f2ebfe`–`4a4e7a5` | Honest locked state until a card has enough takes; Defend-your-take draft wording |
+| Dec 8 20:47–21:00 | `cf3c1ad`–`77873b7` | Laundry Line redesign: clothesline UI, archive days, a week of lines |
+| Dec 8 21:23–21:31 | `9ef1905`, `ea58342` | Round-1 fixes; two-step play, first-mark state, story-card result |
+| Dec 8 21:38–21:53 | `385e663`–`a036124` | Sock Drawer reskin, sonified reveal, collectible verdict cards and Your drawer |
+| Dec 8 22:28–22:34 | `dcb45e5`, `1a69831` | Daily post pinned by the scheduler; public demo sub r/AmINormalDaily |
+| Dec 8 22:39–23:05 | `774c6a5`–`a9b7bc9` | Judge rounds 2–3: feed card fits 320–1280 px, whole-band tap-to-place, face-down drawer card (0.0.19) |
+| Dec 8 23:14–23:15 | `ecb6c03`, `0923aa4` | Don't settle unplayed days; repair days frozen too early (0.0.20) |
+| Dec 8 23:21 | `72fb6e1` | One-card warm-up from an earlier day's real crowd (0.0.21) |
+| Dec 9 00:15 | `45af7e0` | Warm-up on an unplayed card draws no fake middle (0.0.22); community banner and colours |
+| Dec 9 00:36 | `c5c6550` | Devpost images rebuilt from real 390 px Reddit screens; mod menu "settle finished days now", playtest sub only (0.0.23) |
+| Dec 9 00:44 | `c12f253` | Round-4 fixes: provisional lean from your own answers, warm-up uses the earlier card with the most real takes, per-post settle wording (0.0.24) |
+| Dec 9 01:00 | `37a9fdd` | Final end-to-end check on r/AmINormalDaily at 390 and 1280 px (`media/e2e/`); build closed |
 
 Full history: `git log` in `games/hivemind/`.
 

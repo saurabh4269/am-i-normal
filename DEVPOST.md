@@ -99,7 +99,7 @@ Devvit Web, React, TypeScript, Hono, Redis, Tailwind CSS, SVG, Web Audio API.
 
 ## Built during the submission period
 
-The project started from the Devvit React template on 2026-12-08 (first commit `f559e73`). All game logic, the server, UI, art direction, sound and content were written during the hackathon. See the commit history.
+The project started from the Devvit React template on 2026-12-08 (first commit `3d49098`). All game logic, the server, UI, art direction, sound and content were written during the hackathon. See the commit history.
 
 ## AI assistance disclosure
 

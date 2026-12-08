@@ -89,7 +89,7 @@ Each card's crowd is a Redis hash of 101 buckets, so a take is one `hIncrBy`, an
 
 ## Built during the submission period
 
-The project started from the Devvit React template on 2026-12-08 (first commit `f559e73`). Everything else was written during the hackathon: game logic, server, UI, three art directions (honey dial, Laundry Line, Sock Drawer), sound, cards and content. See `git log`.
+The project started from the Devvit React template on 2026-12-08 (first commit `3d49098`). Everything else was written during the hackathon: game logic, server, UI, three art directions (honey dial, Laundry Line, Sock Drawer), sound, cards and content. See `git log`.
 
 ## AI assistance
 
