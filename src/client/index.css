@@ -54,6 +54,11 @@
   color-scheme: light;
 }
 
+/* the result pages are always lemon, whatever the day's colour (beats the inline day palette) */
+:root[data-house] {
+  --paper: #ffe548 !important;
+}
+
 html {
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;

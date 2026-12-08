@@ -267,6 +267,13 @@ export const Result = ({
   const [sheet, setSheet] = useState<'result' | 'defend' | null>(null);
   const scored = m.kind === 'scored';
   const pending = !m.final && m.players <= 1 && m.kind !== 'practice';
+  // the result is always lemon (the Sock Drawer house colour); the day's colour returns when you leave
+  useEffect(() => {
+    document.documentElement.dataset.house = '1';
+    return () => {
+      delete document.documentElement.dataset.house;
+    };
+  }, []);
   // the verdict lands like a rubber stamp as the marker strikes "Weird?" (and the page jolts, if motion is allowed)
   const [jolt, setJolt] = useState(false);
   useEffect(() => {

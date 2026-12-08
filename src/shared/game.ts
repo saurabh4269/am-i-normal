@@ -34,7 +34,7 @@ export const DAY_PALETTES: DayPalette[] = [
   { name: 'sky', bg: '#A9D8FF', crowd: ['#FFE548', '#F5D21A', '#FFF09A'] },
   { name: 'pink', bg: '#FFB8D6', crowd: ['#A8EBC6', '#7FD9A8', '#CBF5DD'] },
   { name: 'lime', bg: '#D7F06B', crowd: ['#C7A9FA', '#B08CF2', '#DDC9FF'] },
-  { name: 'cream', bg: '#FFFAE9', crowd: ['#A9D8FF', '#7FC2FA', '#CDE8FF'] },
+  { name: 'aqua', bg: '#8FE3E0', crowd: ['#C7A9FA', '#B08CF2', '#DDC9FF'] },
 ];
 export const paletteFor = (day: string): DayPalette => DAY_PALETTES[(((dayNumber(day) - 1) % 7) + 7) % 7]!;
 
