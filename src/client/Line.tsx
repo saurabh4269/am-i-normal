@@ -274,6 +274,8 @@ export type LineReveal = {
   includesYou: boolean;
   /** you are the only take (overrides n <= 1, e.g. practice against one real take) */
   first?: boolean;
+  /** nobody has a take on this card (warm-up on an unplayed day): no middle to draw */
+  empty?: boolean;
 };
 
 type Props = {
@@ -545,9 +547,11 @@ export const Line = ({
           <text className="t-label" x={PAD} y={50}>
             {title ??
               (revealed
-                ? first
-                  ? 'You set the first mark'
-                  : `The socks are in · ${reveal.n}`
+                ? reveal.empty
+                  ? 'No takes on this card yet'
+                  : first
+                    ? 'You set the first mark'
+                    : `The socks are in · ${reveal.n}`
                 : q1)}
           </text>
           {!revealed && touched?.take && (
@@ -610,18 +614,20 @@ export const Line = ({
                   {o.count}
                 </text>
               ))}
-              <g className={cls('rule-down')}>
-                <line
-                  x1={medX}
-                  x2={medX}
-                  y1={82}
-                  y2={H - 26}
-                  stroke="var(--ink)"
-                  strokeWidth={1.8}
-                  strokeDasharray="4 4"
-                  vectorEffect="non-scaling-stroke"
-                />
-              </g>
+              {!reveal?.empty && (
+                <g className={cls('rule-down')}>
+                  <line
+                    x1={medX}
+                    x2={medX}
+                    y1={82}
+                    y2={H - 26}
+                    stroke="var(--ink)"
+                    strokeWidth={1.8}
+                    strokeDasharray="4 4"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                </g>
+              )}
               {!first && (
                 <text
                   className={`t-small ${cls('fade-late')}`}

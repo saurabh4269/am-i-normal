@@ -294,6 +294,7 @@ export const Play = ({
                   n: r.crowd.n,
                   includesYou: mode !== 'practice',
                   first,
+                  empty: warmup && first,
                 }
               : null
           }
@@ -371,7 +372,7 @@ export const Play = ({
             style={{ ['--d' as string]: '520ms' }}
           >
             {warmup
-              ? 'Nobody has played that card yet, so there’s nothing to read. Today’s cards are where your take counts.'
+              ? 'Nobody has played that card yet, so there’s nothing to read. Your real cards are where your take counts.'
               : 'Your guess is saved. It’s scored when the crowd arrives.'}
           </p>
           <div
@@ -386,7 +387,7 @@ export const Play = ({
             >
               <span>
                 {warmup
-                  ? 'Start today’s cards'
+                  ? 'Start my real cards'
                   : last
                     ? 'See my result'
                     : 'Next card'}
@@ -423,8 +424,7 @@ export const Play = ({
             >
               <div>You guessed {r.play.guess}.</div>
               <div className="font-[700]">
-                {offText} ·{' '}
-                <span className="tag-plus">+{r.play.score}</span>
+                {offText} · <span className="tag-plus">+{r.play.score}</span>
                 {boss && (
                   <span className="font-[600] text-[15px]"> (double)</span>
                 )}
@@ -443,7 +443,7 @@ export const Play = ({
             >
               <span>
                 {warmup
-                  ? 'Start today’s cards'
+                  ? 'Start my real cards'
                   : last
                     ? 'See my result'
                     : 'Next card'}
