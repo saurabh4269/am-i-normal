@@ -81,7 +81,7 @@ Weekly crowd-reader rankings, opt-in verdict flair, card sets per subreddit thro
 
 Devvit Web, React, TypeScript, Hono, Redis, Tailwind CSS, SVG, Web Audio API.
 
-## Timeline (all on 2026-12-08)
+## Timeline (2026-12-08, IST)
 
 | When (IST) | What shipped |
 |---|---|
@@ -91,7 +91,8 @@ Devvit Web, React, TypeScript, Hono, Redis, Tailwind CSS, SVG, Web Audio API.
 | 22:30 | Public demo sub r/AmINormalDaily, daily post pinned by the scheduler |
 | 22:40–23:05 | Two rounds of fixes from cold playtests: feed card fits 320–1280 px, whole-band tap-to-place, "Next" before "Defend", contrast and overflow fixes (**0.0.19**) |
 | 23:14 | Bug fix: a past day nobody played is no longer frozen with placeholder middles; the daily job repairs days frozen too early (**0.0.20**) |
-| 23:21 | One-card warm-up before the official run, scored against an earlier day's real crowd, so today's crowd stays hidden (**0.0.21**, live on r/AmINormalDaily) |
+| 23:21 | One-card warm-up before the official run, scored against an earlier day's real crowd, so today's crowd stays hidden (**0.0.21**) |
+| 00:24 (Dec 9) | Warm-up on a card nobody has played yet: no middle line drawn, "No takes on this card yet", and the button reads "Start my real cards". Community banner, lemon key and pinned-post colours and an ink base colour saved on r/AmINormalDaily (**0.0.22**) |
 
 ## Built during the submission period
 
