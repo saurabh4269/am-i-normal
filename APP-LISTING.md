@@ -16,7 +16,7 @@ Five small, arguable habits a day, like "Leaving a pan to soak for three days", 
 
 Finish the day to collect a verdict card (Telepath, Certified Weird, Secret Normie or Fence Sitter) for your drawer. Then defend your take in the comments.
 
-- A new post every day at 00:00 UTC, posted and pinned by the app. Old posts keep playing their own day.
+- A new post every day at 00:02 UTC, posted and pinned by the app. Old posts keep playing their own day.
 - Every number comes from real players. If you're first, your score waits for the crowd instead of being faked.
 - Practice on an earlier day's card first, without spoiling today's crowd.
 - Players pitch tomorrow's cards in the Card Lab; mods approve them.
