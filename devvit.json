@@ -61,5 +61,8 @@
   },
   "forms": {
     "dayForm": "/internal/forms/post-day"
+  },
+  "dev": {
+    "subreddit": "wait_am_i_normal_dev"
   }
 }

@@ -47,7 +47,9 @@ const handle = (c: HonoContext, error: unknown) => {
 
 api.get('/init', async (c) => {
   try {
-    return c.json(await buildState(postDay()));
+    const s = await buildState(postDay());
+    console.log(`init day=${s.day} user=${s.username ?? '-'} players=${s.players} mine=${s.mine?.plays.length ?? 0} mod=${s.isMod}`);
+    return c.json(s);
   } catch (error) {
     return handle(c, error);
   }
@@ -65,6 +67,7 @@ api.post('/lock', async (c) => {
       throw new GameError('That take didn’t make sense to the hive.');
     }
     const reveal = await lockCard(day, index, take, guess);
+    console.log(`lock day=${day} card=${index} take=${take} guess=${guess} n=${reveal.crowd.n} median=${reveal.crowd.median} score=${reveal.play.score}`);
     return c.json<LockResponse>({ type: 'lock', reveal, state: await buildState(day) });
   } catch (error) {
     return handle(c, error);
@@ -144,6 +147,7 @@ api.post('/comment', async (c) => {
       try {
         const parent = await pinnedIdFor(postId);
         const comment = await reddit.submitComment({ id: parent, text, runAs: 'USER' });
+        console.log(`comment result ${comment.id} parent=${parent}`);
         return c.json<CommentResponse>({ type: 'comment', commentId: comment.id });
       } catch (error) {
         await clearFlag(day, 'sr');
@@ -160,6 +164,7 @@ api.post('/comment', async (c) => {
       if (!(await setFlag(day, 'df'))) throw new GameError('You already defended a take today.', 409);
       try {
         const comment = await reddit.submitComment({ id: postId, text, runAs: 'USER' });
+        console.log(`comment defend ${comment.id}`);
         return c.json<CommentResponse>({ type: 'comment', commentId: comment.id });
       } catch (error) {
         await clearFlag(day, 'df');
