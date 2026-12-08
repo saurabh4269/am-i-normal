@@ -247,7 +247,7 @@ export const Play = ({
         </label>
       </div>
 
-      <div className="min-h-[124px] flex flex-col justify-end gap-3 mt-auto pt-2">
+      <div className="min-h-[124px] flex flex-col justify-end gap-3 mt-auto md:mt-5 pt-2">
         {phase !== 'revealed' && (
           <>
             <p className={`text-center text-[15px] ${stage === 'guess' ? 'text-[var(--pollen)]' : 'text-[var(--wax-dim)]'}`} aria-live="polite">
