@@ -328,16 +328,7 @@ export const Gauge = ({
         </g>
       )}
 
-      {/* needles: hive guess (pollen) under your take (honey) */}
-      {guess !== null && (
-        <g
-          className={`needle ${dragging === 'guess' ? 'dragging' : ''}`}
-          style={{ transform: `rotate(${rot(guess)}deg)`, transformOrigin: `${CX}px ${CY}px` }}
-        >
-          <line x1={CX - 14} y1={CY} x2={CX + R - 40} y2={CY} stroke="#8fd0c3" strokeWidth="3" strokeLinecap="round" />
-          <polygon points={hexPoints(CX + R - 31, CY, 8.5)} fill="#16120d" stroke="#8fd0c3" strokeWidth="2.6" />
-        </g>
-      )}
+      {/* needles: your take (honey), with the thin hive guess (pollen) on top */}
       {take !== null && (
         <g
           className={`needle ${dragging === 'take' ? 'dragging' : ''} ${wobble ? 'wobble' : ''}`}
@@ -353,6 +344,15 @@ export const Gauge = ({
             stroke="#5c3b06"
             strokeWidth="1"
           />
+        </g>
+      )}
+      {guess !== null && (
+        <g
+          className={`needle ${dragging === 'guess' ? 'dragging' : ''}`}
+          style={{ transform: `rotate(${rot(guess)}deg)`, transformOrigin: `${CX}px ${CY}px` }}
+        >
+          <line x1={CX - 14} y1={CY} x2={CX + R - 40} y2={CY} stroke="#8fd0c3" strokeWidth="3" strokeLinecap="round" />
+          <polygon points={hexPoints(CX + R - 31, CY, 8.5)} fill="#16120d" stroke="#8fd0c3" strokeWidth="2.6" />
         </g>
       )}
       {/* hub */}
