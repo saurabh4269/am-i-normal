@@ -1,6 +1,6 @@
 {
   "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
-  "name": "aminormal-daily",
+  "name": "wait-am-i-normal",
   "post": {
     "dir": "dist/client",
     "entrypoints": {
