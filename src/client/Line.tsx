@@ -263,7 +263,7 @@ export const Line = ({ take, guess, phase, reveal = null, touched, onTake, onGue
 
           {/* labels */}
           <text className="t-label" x={PAD} y={32}>
-            {title ?? (revealed ? (first ? 'Your take is the first' : 'Everyone’s takes') : 'Your take')}
+            {title ?? (revealed ? (first ? 'You set the middle' : 'Everyone’s takes') : 'Your take')}
           </text>
           {!revealed && (
             <text className="t-value" x={W - PAD} y={33} textAnchor="end">
@@ -303,7 +303,7 @@ export const Line = ({ take, guess, phase, reveal = null, touched, onTake, onGue
               <g className={cls('rule-down')}>
                 <line x1={medX} x2={medX} y1={56} y2={H - 4} stroke="var(--ink)" strokeWidth={1.6} strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
               </g>
-              <text
+              {!first && <text
                 className={`t-small ${cls('fade-late')}`}
                 x={midLabelLeft ? medX - midOff : medX + midOff}
                 y={50}
@@ -311,7 +311,7 @@ export const Line = ({ take, guess, phase, reveal = null, touched, onTake, onGue
                 style={{ ['--d' as string]: '480ms' }}
               >
                 middle
-              </text>
+              </text>}
               {/* the exact tick of your guess, with a leader to the striped shirt on the middle */}
               <g className={cls('fade-late')} style={{ ['--d' as string]: '470ms' }}>
                 <line x1={guessX} x2={guessX} y1={GHOST_Y + 2} y2={GHOST_Y + 26} stroke="var(--ink)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
@@ -408,16 +408,17 @@ export const Line = ({ take, guess, phase, reveal = null, touched, onTake, onGue
 };
 
 /** A thumbnail line: the day's real crowd as tiny shirts and its dashed middle. No take, no guess. */
-export const MiniLine = ({ hist, median, n, colors }: { hist: number[]; median: number; n: number; colors?: readonly string[] | undefined }) => {
+export const MiniLine = ({ hist, median, n, colors, you }: { hist: number[]; median: number; n: number; colors?: readonly string[] | undefined; you?: number | undefined }) => {
   const h = unpackHist(hist);
   const bins = new Array<number>(21).fill(0);
   h.forEach((c, v) => {
     if (c > 0) bins[Math.round(v / 5)]! += c;
   });
+  if (you !== undefined && bins[Math.round(you / 5)]! > 0) bins[Math.round(you / 5)]! -= 1;
   const most = Math.max(1, ...bins);
   return (
-    <svg viewBox="0 0 390 120" className="line-svg" aria-hidden="true">
-      <rect width="390" height="120" fill="var(--sky)" />
+    <svg viewBox="0 0 390 132" className="line-svg" aria-hidden="true">
+      <rect width="390" height="132" fill="var(--sky)" />
       <path d={ropePath(30)} fill="none" stroke="var(--rope)" strokeWidth={4} strokeLinecap="round" />
       {bins.map((c, b) => {
         if (c <= 0) return null;
@@ -430,7 +431,31 @@ export const MiniLine = ({ hist, median, n, colors }: { hist: number[]; median: 
           </g>
         ));
       })}
-      {n > 0 && <line x1={xOf(median)} x2={xOf(median)} y1={8} y2={116} stroke="var(--ink)" strokeWidth={2} strokeDasharray="5 5" vectorEffect="non-scaling-stroke" />}
+      {you !== undefined && (
+        <g transform={`translate(${capX(xOf(you), 22)} ${ropeY(30, you)}) scale(1.5)`}>
+          <path d={SHIRT} fill="var(--sun)" stroke="var(--ink)" strokeWidth={1.8} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        </g>
+      )}
+      {n > 0 && <line x1={xOf(median)} x2={xOf(median)} y1={8} y2={128} stroke="var(--ink)" strokeWidth={2} strokeDasharray="5 5" vectorEffect="non-scaling-stroke" />}
     </svg>
   );
 };
+
+/** The feed card's preview: an empty line with your two shirts waiting, and the card's two ends. Shows no crowd. */
+export const EmptyLine = ({ left, right }: { left: string; right: string }) => (
+  <div className="sky">
+    <svg viewBox="0 0 390 74" className="line-svg" aria-hidden="true">
+      <path d={`M ${PAD} 18 Q ${W / 2} 44 ${W - PAD} 18`} fill="none" stroke="var(--rope)" strokeWidth={2.5} strokeLinecap="round" />
+      <g transform={`translate(150 ${18 + 24 * 0.75}) scale(1.05)`}>
+        <path d={SHIRT} fill="var(--sun)" stroke="var(--ink)" strokeWidth={1.6} strokeDasharray="3 3" strokeLinejoin="round" opacity={0.6} vectorEffect="non-scaling-stroke" />
+      </g>
+      <g transform={`translate(240 ${18 + 24 * 0.75}) scale(1.05)`}>
+        <path d={SHIRT} fill="var(--stripe)" stroke="var(--stripe-ink)" strokeWidth={1.6} strokeDasharray="3 3" strokeLinejoin="round" opacity={0.75} vectorEffect="non-scaling-stroke" />
+      </g>
+    </svg>
+    <div className="ends !pt-0 !pb-2 !text-[13px]">
+      <span>{left}</span>
+      <span>{right}</span>
+    </div>
+  </div>
+);

@@ -45,6 +45,8 @@ export type MyDay = {
   final: boolean;
   sharedResult: boolean;
   defended: boolean;
+  /** Link to your own "Defend your take" comment, when it was posted by this version. */
+  defendedUrl: string | null;
 };
 
 export type InitResponse = {
@@ -129,6 +131,6 @@ export type LabActionRequest = { id: string; action: 'vote' | 'report' | 'approv
 export type CommentRequest =
   | { kind: 'result'; day: string }
   | { kind: 'defend'; day: string; index: number; text: string };
-export type CommentResponse = { type: 'comment'; commentId: string };
+export type CommentResponse = { type: 'comment'; commentId: string; url?: string };
 
 export type ErrorResponse = { status: 'error'; message: string };

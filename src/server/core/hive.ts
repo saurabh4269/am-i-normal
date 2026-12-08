@@ -234,6 +234,19 @@ export const settleDay = async (day: string): Promise<boolean> => {
   return true;
 };
 
+/** Every edition settles at the first daily close after it ran: yesterday, plus any earlier day that was posted late. */
+export const settleOpenDays = async (): Promise<string[]> => {
+  const today = todayKey();
+  const posts = (await redis.hGetAll('posts')) ?? {};
+  const days = new Set<string>([addDays(today, -1), ...Object.keys(posts)]);
+  const done: string[] = [];
+  for (const d of [...days].sort()) {
+    if (d >= today || (await redis.exists(`fmed:${d}`))) continue;
+    if (await settleDay(d)) done.push(d);
+  }
+  return done;
+};
+
 // ---------- the main read model ----------
 
 const myDayOf = (plays: StoredPlay[], flags: Record<string, string>, finalMeds: number[] | null, liveMeds: number[]): MyDay => {
@@ -255,6 +268,7 @@ const myDayOf = (plays: StoredPlay[], flags: Record<string, string>, finalMeds: 
     final,
     sharedResult: flags.sr === '1',
     defended: flags.df === '1',
+    defendedUrl: flags.dfu ?? null,
   };
 };
 
@@ -365,6 +379,12 @@ export const setFlag = async (day: string, flag: 'sr' | 'df'): Promise<boolean> 
   const { userId } = context;
   if (!userId) return false;
   return Boolean(await redis.hSetNX(`p:${day}:${userId}`, flag, '1'));
+};
+
+/** Remember where the player's own defended take lives, so the result can link to it. */
+export const rememberDefended = async (day: string, url: string) => {
+  const { userId } = context;
+  if (userId && url.startsWith('https://')) await redis.hSet(`p:${day}:${userId}`, { dfu: url });
 };
 
 export const clearFlag = async (day: string, flag: 'sr' | 'df') => {

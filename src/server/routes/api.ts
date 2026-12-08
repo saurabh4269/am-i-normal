@@ -16,6 +16,7 @@ import {
   GameError,
   buildState,
   buildDays,
+  rememberDefended,
   buildYesterday,
   rememberPost,
   clearFlag,
@@ -176,7 +177,8 @@ api.post('/comment', async (c) => {
       try {
         const comment = await reddit.submitComment({ id: postId, text, runAs: 'USER' });
         console.log(`comment defend ${comment.id}`);
-        return c.json<CommentResponse>({ type: 'comment', commentId: comment.id });
+        await rememberDefended(day, comment.url).catch(() => undefined);
+        return c.json<CommentResponse>({ type: 'comment', commentId: comment.id, url: comment.url });
       } catch (error) {
         await clearFlag(day, 'df');
         throw error;

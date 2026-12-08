@@ -97,3 +97,21 @@ export const Loading = ({ text = 'Pegging out the line…' }: { text?: string })
     <div className="text-[15px]">{text}</div>
   </div>
 );
+
+const SHIRT_MASK = 'radial-gradient(ellipse 19% 80% at 35% 50%, #000 68%, transparent 100%)';
+
+/**
+ * The theme illustration washed in the day's crowd colour, so each day's post looks different in the feed.
+ * The orange "you" shirt is masked back in untinted (it is the one constant).
+ */
+export const DayArt = ({ day, className = '', position = '50% 26%' }: { day: string; className?: string; position?: string }) => {
+  const tint = paletteFor(day).crowd[0];
+  const img = { objectPosition: position };
+  return (
+    <div className={`relative overflow-hidden ${className}`} aria-hidden="true">
+      <img className="art h-full" src="/art/laundry.webp" alt="" style={img} />
+      <div className="absolute inset-0" style={{ background: tint, mixBlendMode: 'color', opacity: 0.7 }} />
+      <img className="art h-full absolute inset-0 w-full" src="/art/laundry.webp" alt="" style={{ ...img, WebkitMaskImage: SHIRT_MASK, maskImage: SHIRT_MASK }} />
+    </div>
+  );
+};

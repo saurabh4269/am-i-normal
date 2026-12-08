@@ -130,9 +130,17 @@ export const App = () => {
         onPractice={() => setView({ name: 'play', mode: state.mine?.complete ? 'practice' : state.username ? 'scored' : 'guest', start: 0, run: Date.now() % 1e9 })}
         onYesterday={() => setView({ name: 'yesterday', back: view })}
         onLab={() => setView({ name: 'lab', back: view })}
-        onCommented={(kind) => {
+        onCommented={(kind, url) => {
           if (!state.mine) return;
-          setState({ ...state, mine: { ...state.mine, sharedResult: state.mine.sharedResult || kind === 'result', defended: state.mine.defended || kind === 'defend' } });
+          setState({
+            ...state,
+            mine: {
+              ...state.mine,
+              sharedResult: state.mine.sharedResult || kind === 'result',
+              defended: state.mine.defended || kind === 'defend',
+              defendedUrl: kind === 'defend' && url ? url : state.mine.defendedUrl,
+            },
+          });
         }}
       />
     </Shell>
