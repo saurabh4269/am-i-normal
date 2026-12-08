@@ -9,7 +9,7 @@ const weekday = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleString('en
 const takes = (n: number) => (n === 0 ? 'No takes yet' : `${n} ${n === 1 ? 'take' : 'takes'}`);
 
 /** Yesterday's biggest split (or, below six takes, its busiest card) with its real middle. Hidden with no data. */
-export const YesterdayStrip = ({ onOpen }: { onOpen: () => void }) => {
+export const YesterdayStrip = ({ onOpen, isToday }: { onOpen: () => void; isToday: boolean }) => {
   const [y, setY] = useState<YesterdayResponse | null>(null);
   useEffect(() => {
     api<YesterdayResponse>('/api/yesterday')
@@ -32,7 +32,7 @@ export const YesterdayStrip = ({ onOpen }: { onOpen: () => void }) => {
   if (!card || !crowd || crowd.n === 0) return null;
   return (
     <section className="pt-6">
-      <div className="eyebrow">Yesterday’s line · No. {y.number}</div>
+      <div className="eyebrow">{isToday ? 'Yesterday’s line' : 'The day before'} · No. {y.number}</div>
       <button type="button" className="w-full text-left bg-transparent border-0 p-0 mt-2 cursor-pointer" onClick={onOpen}>
         <div className="text-[18px] font-[650] leading-snug">{card.subject}</div>
         <div className="-mx-5 mt-2">
@@ -80,7 +80,7 @@ export const PastLines = () => {
   const days = d.days.slice().reverse();
   return (
     <section className="pt-6">
-      <div className="eyebrow mb-2">Past lines</div>
+      <div className="eyebrow mb-2">This week’s lines</div>
       <ul className='flex gap-3 overflow-x-auto list-none' style={{ scrollSnapType: 'x mandatory', overscrollBehaviorX: 'contain', margin: '0 -20px', padding: '0 20px 8px', scrollPaddingLeft: 20 }}>
         {days.map((x) => {
           const body = (

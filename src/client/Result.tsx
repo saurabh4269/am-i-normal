@@ -236,7 +236,7 @@ export const Result = ({
       </section>
 
       <TomorrowTeaser isToday={m.isToday} />
-      <YesterdayStrip onOpen={onYesterday} />
+      <YesterdayStrip isToday={m.isToday} onOpen={onYesterday} />
 
       {m.top.length > 0 && (
         <section className="pt-6">
@@ -267,7 +267,7 @@ export const Result = ({
           Practice run
         </button>
         <button type="button" className="btn btn-quiet" onClick={onYesterday}>
-          Yesterday’s line
+          {m.isToday ? 'Yesterday’s line' : 'The day before'}
         </button>
       </section>
 

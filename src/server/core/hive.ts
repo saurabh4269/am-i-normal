@@ -425,9 +425,11 @@ export const buildDays = async (day: string): Promise<DaysResponse> => {
   const posts = (await redis.hGetAll('posts')) ?? {};
   const today = todayKey();
   const days: DaySummary[] = [];
-  for (let k = 6; k >= 0; k--) {
-    const d = addDays(day, -k);
-    if (d < EPOCH_DAY || d > today) continue;
+  // the newest week of posted days up to today (so an old post can reach newer ones); days with no post are skipped
+  for (let k = 13; k >= 0; k--) {
+    const d = addDays(today, -k);
+    if (d < EPOCH_DAY) continue;
+    if (!posts[d] && d !== day) continue;
     const frozen = await redis.get(`cards:${d}`);
     let cards: Card[] = baseCardsFor(d);
     if (frozen) {
@@ -450,5 +452,5 @@ export const buildDays = async (day: string): Promise<DaysResponse> => {
       current: d === day,
     });
   }
-  return { type: 'days', days };
+  return { type: 'days', days: days.slice(-7) };
 };
