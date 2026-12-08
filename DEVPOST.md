@@ -6,8 +6,8 @@
 
 - App listing: https://developers.reddit.com/apps/wait-am-i-normal
 - Demo subreddit (public): https://www.reddit.com/r/AmINormalDaily/
-- Demo post (today): DEMO_POST_TODAY
-- Earlier days (each still plays its own day): DEMO_POSTS_EARLIER
+- Demo post (today): https://www.reddit.com/r/AmINormalDaily/comments/1yg27w1/ (#8, Dec 8; pinned, and replaced by #9 at 00:02 UTC)
+- Earlier days (each still plays its own day): #7, Dec 7: https://www.reddit.com/r/AmINormalDaily/comments/1yg2dir/ · #6, Dec 6: https://www.reddit.com/r/AmINormalDaily/comments/1yg2cw6/
 - Code: not public yet (a public repo needs the owner's OK)
 
 An honest note on numbers: the demo posts have real plays only, with nothing seeded. When you are the first player, the game says so ("First mark") and holds your score and title until someone else plays.

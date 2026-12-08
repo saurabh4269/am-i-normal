@@ -135,7 +135,7 @@ export const Splash = () => {
               {card.subject}
             </h1>
             <p className="text-[16px] mt-2.5 mb-0">
-              Hang your take. Guess the crowd’s middle.
+              Peg your take. Guess the crowd’s middle.
             </p>
             <div className="-mx-5 mt-3">
               <EmptyLine left={card.left} right={card.right} />
