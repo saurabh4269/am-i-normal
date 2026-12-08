@@ -5,7 +5,7 @@
 A daily Reddit game built on Devvit Web. Every day there are five cards. Each card is a small, arguable habit: *"Leaving a pan to 'soak' for three days"*, from **Nobody does it** at 0 to **Everyone does it** at 100. You peg two socks on a rail: the plain orange sock where **you** stand, and the striped sock where you think **the crowd's middle** is. Then every real take from that day's players hangs on the rail. You score on how well you read the room, not on being right.
 
 - App: `wait-am-i-normal` · https://developers.reddit.com/apps/wait-am-i-normal
-- Demo subreddit (public): https://www.reddit.com/r/AmINormalDaily/ · today #8 (pinned): https://www.reddit.com/r/AmINormalDaily/comments/1yg27w1/ · #7: https://www.reddit.com/r/AmINormalDaily/comments/1yg2dir/ · #6: https://www.reddit.com/r/AmINormalDaily/comments/1yg2cw6/ · the scheduler adds a new pinned post every day at 00:02 UTC
+- Demo subreddit (public): https://www.reddit.com/r/AmINormalDaily/ · today #8 (pinned): https://www.reddit.com/r/AmINormalDaily/comments/1yg2q9i/ · #7: https://www.reddit.com/r/AmINormalDaily/comments/1yg2dir/ · #6: https://www.reddit.com/r/AmINormalDaily/comments/1yg2cw6/ · the scheduler adds a new pinned post every day at 00:02 UTC
 - Playtest subreddit: https://www.reddit.com/r/wait_am_i_normal_dev/ (posts #6, #7, #8 with real plays)
 - Screenshots: `media/` (real, from reddit.com). `media/before-honey/` and the Laundry Line shots keep the retired designs for comparison.
 
