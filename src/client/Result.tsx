@@ -144,14 +144,14 @@ export const Result = ({
           </div>
           {scored && m.stats && m.stats.streak > 1 && <div className="text-[15px] font-[650] pb-1">{m.stats.streak}-day streak</div>}
         </div>
-        <div className="text-[15px] font-[600] mt-2">{m.final ? 'Final · the day is settled' : 'Provisional · final at the daily close (00:00 UTC)'}</div>
+        <div className="text-[15px] font-[600] mt-2">{m.final ? 'Final · the day is settled' : m.isToday ? 'Provisional · final at the daily close (00:00 UTC)' : 'Provisional · late plays still move this day’s middle'}</div>
         {scored && (
           <p className="text-[15px] muted leading-snug mt-2 mb-0">
             {m.standing?.percentile != null
               ? `You read the crowd better than ${m.standing.percentile}% of ${m.players} players ${when}.`
               : m.final
                 ? `${m.players <= 1 ? 'You’re the only player on this day' : `Only ${m.players} players on this day`}, so the crowd is tiny and your title is a first read.`
-                : `${m.players <= 1 ? 'You’re the first player today' : `Only ${m.players} players so far`}, so the crowd is still tiny and your title is a first read. Come back later to see how the middle moved.`}
+                : `${m.players <= 1 ? (m.isToday ? 'You’re the first player today' : 'You’re the first to play this day') : `Only ${m.players} players so far`}, so the crowd is still tiny and your title is a first read. Come back later to see how the middle moved.`}
           </p>
         )}
         {m.kind === 'guest' && (

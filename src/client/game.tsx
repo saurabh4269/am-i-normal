@@ -76,7 +76,7 @@ export const App = () => {
     );
   }
 
-  const date = `${editionLabel(state.day)}${state.isToday ? '' : ' · archive'}`;
+  const date = state.isToday ? editionLabel(state.day) : `${editionLabel(state.day).replace(/^Line /, '')} · archive`;
   const header = (onBack?: () => void, meta: string = date) => <Masthead meta={meta} onBack={onBack} />;
 
   if (view.name === 'play') {

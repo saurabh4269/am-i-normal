@@ -114,6 +114,7 @@ button {
   font-size: 22px;
   letter-spacing: -0.035em;
   line-height: 1;
+  white-space: nowrap;
 }
 .masthead .meta {
   font-weight: 600;
