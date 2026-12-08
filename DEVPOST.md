@@ -34,7 +34,7 @@ There are five cards a day. Each card is a small, arguable habit, on a rail from
 
 ![Step 4 of 4, "Your card". The puppet says: Read the room, or don't. Either way you get one card a day for your drawer. Four collectible cards are fanned out: Telepath, Certified Weird, Secret Normie and Fence Sitter.](devpost/images/04-step4.png)
 
-**4. Your card.** Finish the day and a verdict card flips in with a rubber-stamp thud. It shows that day's number, your real score and the date:
+**4. Your card.** Finish the day and a verdict card flips in with a rubber-stamp thud. It shows that day's number, your real score and the date. If nobody else has played that day yet, the card goes into your drawer face down and flips when a second player arrives:
 
 | Card | When |
 |---|---|
