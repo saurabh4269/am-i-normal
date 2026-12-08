@@ -42,18 +42,27 @@ if (flow.startsWith('splash')) {
   await shot('1');
   for (let i = 0; i < 5; i++) {
     await place(0, 22 + i * 13);
-    await page.waitForTimeout(200);
+    await page.waitForTimeout(450);
+    if (i === 0) await shot('2-step2');
     await place(1, 64 - i * 6);
     await page.waitForTimeout(300);
     if (i === 0) await shot('2-set');
-    await page.getByRole('button', { name: 'Lock in both pegs' }).click();
-    await page.waitForTimeout(1200);
+    await page.getByRole('button', { name: 'Hang it' }).click();
+    await page.waitForTimeout(1700);
     if (i === 0 || i === 4) await shot(`reveal${i}`);
     await page.getByRole('button', { name: i === 4 ? 'See my result' : 'Next card' }).click();
     await page.waitForTimeout(500);
   }
-  await page.waitForTimeout(1200);
+  await page.waitForTimeout(1400);
   await shot('result');
+  // story cards: tap Next until the summary
+  for (let k = 1; k <= 4; k++) {
+    const next = page.getByRole('button', { name: /^(Next|To the summary)/ });
+    if (!(await next.count())) break;
+    await next.first().click();
+    await page.waitForTimeout(900);
+    await shot(`story${k}`);
+  }
   await shot('result-full', true);
 }
 console.log(tag, errors.length ? errors : 'no console errors');

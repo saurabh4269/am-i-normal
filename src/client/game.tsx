@@ -12,12 +12,24 @@ import { Arrow, Loading, Masthead, useDayPalette } from './ui';
 
 type View =
   | { name: 'play'; mode: Mode; start: number; run: number }
-  | { name: 'result'; local?: ResultModel }
+  | { name: 'result'; local?: ResultModel; fresh?: boolean }
   | { name: 'yesterday'; back: View }
   | { name: 'lab'; back: View };
 
+/** The feed card can ask for a practice run ("Try a practice card"); the flag is read once. */
+const wantsPractice = () => {
+  try {
+    const v = localStorage.getItem('aminormal:intent');
+    localStorage.removeItem('aminormal:intent');
+    return v === 'practice';
+  } catch {
+    return false;
+  }
+};
+
 const firstView = (s: InitResponse): View => {
-  if (s.mine?.complete) return { name: 'result' };
+  if (s.mine?.complete && wantsPractice()) return { name: 'play', mode: 'practice', start: 0, run: 1 };
+  if (s.mine?.complete) return { name: 'result', fresh: false };
   return { name: 'play', mode: s.username ? 'scored' : 'guest', start: s.mine?.plays.length ?? 0, run: 0 };
 };
 
@@ -91,12 +103,12 @@ export const App = () => {
           onPips={onPips}
           onState={(s) => {
             setState(s);
-            setView({ name: 'result' });
+            setView({ name: 'result', fresh: true });
           }}
           onLocalDone={(run: LocalRun) => {
             const plays = run.plays.filter(Boolean) as CardPlay[];
             const crowds = run.crowds.filter(Boolean) as Crowd[];
-            setView({ name: 'result', local: modelFromLocal(state, plays, crowds, view.mode === 'practice' ? 'practice' : 'guest') });
+            setView({ name: 'result', fresh: true, local: modelFromLocal(state, plays, crowds, view.mode === 'practice' ? 'practice' : 'guest') });
           }}
         />
       </Shell>
@@ -126,7 +138,9 @@ export const App = () => {
     <Shell>
       {header(undefined, date)}
       <Result
+        key={view.local ? 'local' : 'scored'}
         m={model}
+        fresh={view.fresh ?? false}
         onPractice={() => setView({ name: 'play', mode: state.mine?.complete ? 'practice' : state.username ? 'scored' : 'guest', start: 0, run: Date.now() % 1e9 })}
         onYesterday={() => setView({ name: 'yesterday', back: view })}
         onLab={() => setView({ name: 'lab', back: view })}

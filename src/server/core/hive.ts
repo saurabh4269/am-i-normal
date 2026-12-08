@@ -255,7 +255,8 @@ const myDayOf = (plays: StoredPlay[], flags: Record<string, string>, finalMeds: 
   const cardPlays: CardPlay[] = plays.map((p, i) => ({
     take: p.t,
     guess: p.g,
-    score: final ? cardScore(p.g, finalMeds![i] ?? 50, i) : p.s,
+    // provisional scores follow the live crowd (the first player's guess is only really scored once others arrive)
+    score: final ? cardScore(p.g, finalMeds![i] ?? 50, i) : liveMeds.length ? cardScore(p.g, liveMeds[i] ?? 50, i) : p.s,
   }));
   const medsForType = finalMeds ?? liveMeds;
   return {
@@ -301,6 +302,11 @@ export const buildState = async (day: string): Promise<InitResponse> => {
         standing = await standingIn(boardKey, userId);
       }
       mine = myDayOf(plays, flags, finalMeds, liveMeds);
+      if (mine.complete && !finalMeds) {
+        // keep the provisional board in step with the live rescore
+        const was = await redis.zScore(`lb:${day}`, userId);
+        if (was !== undefined && was !== null && was !== mine.total) await redis.zAdd(`lb:${day}`, { member: userId, score: mine.total });
+      }
     }
   }
 

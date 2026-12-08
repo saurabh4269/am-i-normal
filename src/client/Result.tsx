@@ -1,10 +1,10 @@
 import { context, navigateTo, showLoginPrompt, showShareSheet, showToast } from '@devvit/web/client';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { CardPlay, CivilWar, CommentResponse, Crowd, InitResponse, LeaderRow, PlayerStats, Standing } from '../shared/api';
 import { BOSS_INDEX, CIVIL_WAR_MIN, archetypeFor, describeValue, shareNear, unpackHist, type Card } from '../shared/game';
 import { api } from './lib';
-import { Line, ShirtIcon, fmtMedian } from './Line';
-import { Arrow, CountUp } from './ui';
+import { InlineShirt, Line } from './Line';
+import { Arrow, CountUp, editionStatus, settlesAt } from './ui';
 import { PastLines, TomorrowTeaser, YesterdayStrip } from './Days';
 
 export type ResultModel = {
@@ -86,23 +86,94 @@ const shareText = (m: ResultModel) =>
 const resultLine = (m: ResultModel) =>
   `Am I Normal? #${m.number} · ${m.archetype.name} · ${m.total}/600 ${m.final ? '' : '(provisional)'}\n\nMy five reads: ${m.plays.map((p) => p.score).join(' · ')}`;
 
+const STORY = ['verdict', 'reads', 'split', 'tomorrow'] as const;
+
+/** A full-screen story card: progress at the top, one idea in the middle, one primary action at the bottom. */
+const Story = ({ at, onSkip, children, cta }: { at: number; onSkip: () => void; children: ReactNode; cta: ReactNode }) => (
+  <div className="flex flex-col min-h-[calc(100dvh-64px)] pt-3 pb-1" key={at}>
+    <div className="flex items-center gap-3">
+      <div className="flex gap-1.5 flex-1" aria-label={`Card ${at + 1} of ${STORY.length}`}>
+        {STORY.map((k, i) => (
+          <span key={k} className="h-[4px] flex-1 rounded-full" style={{ background: i <= at ? 'var(--ink)' : 'rgba(21,63,67,0.18)' }} />
+        ))}
+      </div>
+      <button type="button" className="text-[13px] font-[650] underline underline-offset-4 bg-transparent border-0 p-1 cursor-pointer text-[var(--ink)]" onClick={onSkip}>
+        Skip to summary
+      </button>
+    </div>
+    <div className="flex flex-col flex-1 justify-center py-6 rise">{children}</div>
+    <div className="flex flex-col gap-1">{cta}</div>
+  </div>
+);
+
+const Primary = ({ children, onClick }: { children: ReactNode; onClick: () => void }) => (
+  <button type="button" className="btn btn-primary w-full" onClick={onClick}>
+    <span>{children}</span>
+    <Arrow />
+  </button>
+);
+
+const TextLink = ({ children, onClick }: { children: ReactNode; onClick: () => void }) => (
+  <button type="button" className="link self-center" onClick={onClick}>
+    {children}
+  </button>
+);
+
+/** One read: a short rope, the crowd middle as a dashed tick, your striped guess where you put it. */
+const ReadRow = ({ i, m }: { i: number; m: ResultModel }) => {
+  const c = m.cards[i]!;
+  const p = m.plays[i]!;
+  const crowd = m.crowds[i]!;
+  const pending = crowd.n <= 1;
+  const x = (v: number) => 14 + v * 2.72;
+  return (
+    <div className="flex items-center gap-3">
+      <div className="flex-1 min-w-0">
+        <div className="text-[14px] font-[650] truncate">
+          {i === BOSS_INDEX ? '★ ' : ''}
+          {c.subject}
+        </div>
+        <svg viewBox="0 0 300 40" className="w-full block mt-0.5" aria-hidden="true">
+          <path d="M14 10 Q150 22 286 10" fill="none" stroke="var(--rope)" strokeWidth={2} />
+          {!pending && <line x1={x(crowd.median)} x2={x(crowd.median)} y1={2} y2={38} stroke="var(--ink)" strokeWidth={1.6} strokeDasharray="3 3" />}
+          <g transform={`translate(${x(p.guess)} ${10 + 24 * (p.guess / 100) * (1 - p.guess / 100)}) scale(0.62)`}>
+            <InlineShirt kind="guess" />
+          </g>
+        </svg>
+      </div>
+      <div className="num text-[24px] w-[64px] text-right" style={pending ? { color: 'var(--ink-2)' } : undefined}>
+        {pending ? '—' : `+${p.score}`}
+      </div>
+    </div>
+  );
+};
+
 export const Result = ({
   m,
+  fresh = true,
   onPractice,
   onYesterday,
   onLab,
   onCommented,
 }: {
   m: ResultModel;
+  fresh?: boolean;
   onPractice: () => void;
   onYesterday: () => void;
   onLab: () => void;
   onCommented: (kind: 'result' | 'defend', url?: string) => void;
 }) => {
-  const [open, setOpen] = useState<number | null>(null);
+  const [at, setAt] = useState(fresh ? 0 : STORY.length);
   const [sheet, setSheet] = useState<'result' | 'defend' | null>(null);
   const scored = m.kind === 'scored';
-  const when = m.isToday ? 'today' : 'on this day';
+  const pending = !m.final && m.players <= 1 && m.kind !== 'practice';
+
+  const go = (n: number) => {
+    setAt(n);
+    window.scrollTo({ top: 0 });
+  };
+  const next = () => go(at + 1);
+  const skip = () => go(STORY.length);
 
   const share = () => {
     showShareSheet({ title: 'Am I Normal?', text: shareText(m) }).catch(() => showToast('Sharing isn’t available here'));
@@ -115,158 +186,183 @@ export const Result = ({
     setSheet(kind);
   };
 
-  const most = m.crowds.length ? Math.max(...m.crowds.map((c) => c.n)) : 0;
-  const splitCard = m.split ? m.cards[m.split.index] : undefined;
-
-  // the card where your own take sat furthest from the crowd: the one worth defending
+  // the card worth arguing about: the day's split, else where you stood furthest from the crowd
   const far = m.plays.reduce(
     (best, p, i) => {
       const d = Math.abs(p.take - (m.crowds[i]?.median ?? p.take));
       return d > best.d ? { i, d } : best;
     },
-    { i: -1, d: -1 }
+    { i: 0, d: -1 }
   );
-  const farCard = far.i >= 0 && far.d >= 15 && (m.crowds[far.i]?.n ?? 0) > 1 ? m.cards[far.i] : undefined;
+  const focusIndex = m.split ? m.split.index : far.i;
+  const focusCard = m.cards[focusIndex];
+  const focusCrowd = m.crowds[focusIndex];
+  const focusPlay = m.plays[focusIndex];
 
-  return (
-    <div className="flex flex-col pb-8">
-      {/* verdict: the word you feared, struck through, then what you are */}
-      <section className="pt-5">
-        <div className="eyebrow">
-          {m.kind === 'practice' ? 'Practice run · not counted' : m.kind === 'guest' ? 'Not saved · you’re logged out' : '5 cards complete'}
-        </div>
-        <div className="mt-2 relative inline-block self-start" aria-hidden="true">
-          <span className="display text-[clamp(34px,10vw,44px)] leading-none" style={{ color: '#7d918c' }}>{struckFor(m.archetype.id)}</span>
-          <svg className="absolute left-[-4%] top-[36%] w-[108%] h-[0.5em] overflow-visible" viewBox="0 0 100 10" preserveAspectRatio="none">
-            <path className="marker" pathLength={1} d="M1 6 C 20 3, 45 7, 62 4.5 S 90 3.5, 99 5.5" fill="none" stroke="var(--marker)" strokeWidth="6" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-          </svg>
-        </div>
-        <h1 className="display text-[clamp(48px,14vw,64px)] leading-[0.92] tracking-[-0.045em] m-0 mt-1 rise" style={{ ['--d' as string]: '120ms' }}>
-          {m.archetype.name}.
-        </h1>
-        <div className="flex items-baseline justify-between gap-4 mt-4">
-          <div className="num text-[36px] leading-none">
-            <CountUp to={m.total} ms={700} delay={200} />
-            <span> / 600</span>
-          </div>
-          {scored && m.stats && m.stats.streak > 1 && <div className="text-[15px] font-[650]">{m.stats.streak}-day streak</div>}
-        </div>
-        <div className="text-[14px] font-[600] mt-1.5">{m.final ? 'Final · the day is settled' : m.isToday ? 'Provisional · final at the daily close (00:00 UTC)' : 'Provisional · late plays still move this day’s middle'}</div>
-        {m.kind === 'guest' && (
-          <button type="button" className="btn btn-primary w-full mt-4" onClick={() => showLoginPrompt()}>
-            <span>Log in to hang your takes for real</span>
-            <Arrow />
-          </button>
-        )}
-      </section>
+  const sheetEl = sheet && (
+    <CommentSheet
+      kind={sheet}
+      m={m}
+      onClose={() => setSheet(null)}
+      onDone={(url) => {
+        onCommented(sheet, url);
+        setSheet(null);
+      }}
+    />
+  );
 
-      <hr className="hair mt-5" />
+  const verdictBlock = (size: 'story' | 'hub') => (
+    <>
+      <div className="relative inline-block self-start" aria-hidden="true">
+        <span className={`display leading-none ${size === 'story' ? 'text-[clamp(38px,11vw,48px)]' : 'text-[28px]'}`} style={{ color: '#7d918c' }}>
+          {struckFor(m.archetype.id)}
+        </span>
+        <svg className="absolute left-[-4%] top-[36%] w-[108%] h-[0.5em] overflow-visible" viewBox="0 0 100 10" preserveAspectRatio="none">
+          <path className="marker" pathLength={1} d="M1 6 C 20 3, 45 7, 62 4.5 S 90 3.5, 99 5.5" fill="none" stroke="var(--marker)" strokeWidth={size === 'story' ? 6 : 4} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        </svg>
+      </div>
+      <h1 className={`display leading-[0.92] tracking-[-0.045em] m-0 mt-1 ${size === 'story' ? 'text-[clamp(56px,17vw,80px)]' : 'text-[40px]'}`}>
+        {pending ? 'First mark.' : `${m.archetype.name}.`}
+      </h1>
+    </>
+  );
 
-      {/* the day's biggest split, and the conversation it should start */}
-      <section className="pt-4">
-        <div className="eyebrow">{m.isToday ? 'Today’s biggest split' : 'This day’s biggest split'}</div>
-        {m.split && splitCard ? (
-          <>
-            <h2 className="display text-[26px] leading-[1.05] m-0 mt-1.5">{splitCard.subject}</h2>
-            <p className="text-[14px] muted mt-1.5 mb-0">
-              The crowd pulled hardest in both directions here · {m.split.crowd.n} takes, middle {fmtMedian(m.split.crowd.median)}.
-            </p>
-          </>
+  // ----- the story -----
+  if (at === 0) {
+    return (
+      <Story at={0} onSkip={skip} cta={<Primary onClick={next}>Next: your five reads</Primary>}>
+        <div className="eyebrow mb-3">
+          {m.kind === 'practice' ? 'Practice run · not counted' : m.kind === 'guest' ? 'Not saved · you’re logged out' : '5 cards completed'}
+        </div>
+        {verdictBlock('story')}
+        {pending ? (
+          <p className="text-[19px] leading-snug mt-5 mb-0">Your title and score arrive with the crowd. Check back later.</p>
         ) : (
-          <p className="text-[16px] leading-snug mt-1.5 mb-0">
-            Appears once a card has six takes <span className="muted">· {most} of {CIVIL_WAR_MIN} so far</span>
-          </p>
-        )}
-        {scored && !m.defended && (
           <>
-            <button type="button" className="btn btn-primary w-full mt-3" onClick={() => openSheet('defend')}>
-              <span>Defend your take</span>
-              <Arrow />
-            </button>
-            {farCard && (
-              <p className="text-[14px] muted mt-1.5 mb-0">
-                You stood {Math.round(far.d)} from the middle on “{farCard.subject}”.
-              </p>
-            )}
+            <p className="text-[19px] leading-snug mt-4 mb-0">{m.archetype.line}</p>
+            <div className="num text-[48px] leading-none mt-6">
+              <CountUp to={m.total} ms={700} delay={300} />
+              <span className="text-[28px]"> / 600</span>
+            </div>
           </>
         )}
-        {scored && m.defended && (
-          <button
-            type="button"
-            className="btn btn-primary w-full mt-3"
-            onClick={() => navigateTo(m.defendedUrl ?? (context.postId ? `https://www.reddit.com/comments/${context.postId.replace(/^t3_/, '')}/` : 'https://www.reddit.com/'))}
-          >
-            <span>{m.defendedUrl ? 'View my comment' : 'Your take is in the comments'}</span>
-            <Arrow />
+        <div className="text-[14px] font-[600] mt-3">{m.kind === 'scored' ? editionStatus(m.final) : m.kind === 'practice' ? 'Practice: your real score is unchanged' : 'Log in to keep a score'}</div>
+        {m.kind === 'guest' && (
+          <button type="button" className="link self-start" onClick={() => showLoginPrompt()}>
+            Log in to play for real
           </button>
         )}
-        <div className="flex items-center gap-5 mt-1">
-          <button type="button" className="link" onClick={onLab}>
-            Pitch tomorrow’s card
-          </button>
-          <button type="button" className="link" onClick={onPractice}>
-            Practice run
-          </button>
-        </div>
-      </section>
+      </Story>
+    );
+  }
 
-      <hr className="hair mt-4" />
-
-      {/* what the title means, how sure it is, and the five reads behind it */}
-      <section className="pt-4">
-        <p className="text-[17px] leading-snug m-0">{m.archetype.line}</p>
-        {scored && (
-          <p className="text-[14px] muted leading-snug mt-2 mb-0">
-            {m.standing?.percentile != null
-              ? `You read the crowd better than ${m.standing.percentile}% of ${m.players} players ${when}.`
-              : m.final
-                ? `${m.players <= 1 ? 'You’re the only player on this day' : `Only ${m.players} players on this day`}, so the crowd is tiny and your title is a first read.`
-                : `${m.players <= 1 ? (m.isToday ? 'You’re the first player today' : 'You’re the first to play this day') : `Only ${m.players} players so far`}, so the crowd is still tiny and your title is a first read. Come back later to see how the middle moved.`}
-          </p>
-        )}
-      </section>
-
-      <section className="mt-5" aria-label="Your five reads">
-        <div className="grid grid-cols-5 gap-1">
-          {m.plays.map((p, i) => (
-            <button
-              type="button"
-              key={i}
-              className="shirt-btn flex flex-col items-center"
-              aria-pressed={open === i}
-              aria-label={i === BOSS_INDEX ? `Card five, double points, ${p.score} points` : `Card ${i + 1}, ${m.cards[i]?.subject}, ${p.score} points`}
-              onClick={() => setOpen(open === i ? null : i)}
-            >
-              <ShirtIcon kind={i === BOSS_INDEX ? 'boss' : 'crowd'} shade={1} size={40} />
-              <span className="num text-[20px] mt-1">{p.score}</span>
-            </button>
+  if (at === 1) {
+    return (
+      <Story at={1} onSkip={skip} cta={<Primary onClick={next}>{m.isToday ? 'Next: today’s biggest split' : 'Next: the biggest split'}</Primary>}>
+        <h2 className="display text-[34px] leading-none m-0">Your five reads</h2>
+        <p className="text-[15px] muted mt-2 mb-4">Striped shirt: your guess. Dashed line: the crowd’s middle.</p>
+        <div className="flex flex-col gap-3">
+          {m.plays.map((_, i) => (
+            <ReadRow key={i} i={i} m={m} />
           ))}
         </div>
-        <div className="text-[13px] muted text-center mt-1">Tap a shirt to see that card’s line</div>
-        {open !== null && m.cards[open] && m.crowds[open] && m.plays[open] && (
-          <div className="mt-3 fade-in">
-            <div className="text-[17px] font-[650] leading-snug mb-2">{m.cards[open].subject}</div>
-            <div className="-mx-5">
-              <Line
-                take={m.plays[open].take}
-                guess={m.plays[open].guess}
-                phase="revealed"
-                animate={false}
-                reveal={{ hist: m.crowds[open].hist, median: m.crowds[open].median, n: m.crowds[open].n, includesYou: true }}
-                left={m.cards[open].left}
-                right={m.cards[open].right}
-                subject={m.cards[open].subject}
-              />
-            </div>
-            <div className="text-[15px] mt-2">
-              Middle <b>{fmtMedian(m.crowds[open].median)}</b> · you guessed {m.plays[open].guess} · +{m.plays[open].score} · {m.crowds[open].n}{' '}
-              {m.crowds[open].n === 1 ? 'take' : 'takes'}
-            </div>
+        {pending && <p className="text-[15px] mt-4 mb-0">— means no one else has hung a take on that card yet.</p>}
+      </Story>
+    );
+  }
+
+  if (at === 2 && focusCard && focusCrowd && focusPlay) {
+    const cta =
+      scored && !m.defended ? (
+        <>
+          <Primary onClick={() => openSheet('defend')}>Defend your take</Primary>
+          <TextLink onClick={next}>Next</TextLink>
+        </>
+      ) : scored && m.defended ? (
+        <>
+          <Primary
+            onClick={() =>
+              navigateTo(m.defendedUrl ?? (context.postId ? `https://www.reddit.com/comments/${context.postId.replace(/^t3_/, '')}/` : 'https://www.reddit.com/'))
+            }
+          >
+            {m.defendedUrl ? 'View my comment' : 'See the comments'}
+          </Primary>
+          <TextLink onClick={next}>Next</TextLink>
+        </>
+      ) : (
+        <Primary onClick={next}>Next</Primary>
+      );
+    return (
+      <>
+        <Story at={2} onSkip={skip} cta={cta}>
+          <div className="eyebrow">{m.split ? (m.isToday ? 'Today’s biggest split' : 'This day’s biggest split') : 'Where you stood furthest from the crowd'}</div>
+          <h2 className="display text-[30px] leading-[1.04] m-0 mt-2">{focusCard.subject}</h2>
+          {focusCard.author && <div className="text-[14px] font-[650] mt-1.5">Pitched by u/{focusCard.author}</div>}
+          <div className="-mx-5 mt-4">
+            <Line
+              take={focusPlay.take}
+              guess={focusPlay.guess}
+              phase="revealed"
+              animate={false}
+              reveal={{ hist: focusCrowd.hist, median: focusCrowd.median, n: focusCrowd.n, includesYou: true }}
+              left={focusCard.left}
+              right={focusCard.right}
+              subject={focusCard.subject}
+            />
           </div>
+          {!m.split && <p className="text-[14px] muted mt-3 mb-0">The biggest split appears once a card has {CIVIL_WAR_MIN} takes.</p>}
+        </Story>
+        {sheetEl}
+      </>
+    );
+  }
+
+  if (at <= 3) {
+    const streak = m.stats?.streak ?? 0;
+    return (
+      <Story
+        at={3}
+        onSkip={skip}
+        cta={
+          <>
+            <Primary onClick={onLab}>Pitch tomorrow’s card</Primary>
+            <div className="flex justify-center gap-6">
+              <TextLink onClick={onPractice}>Practice run</TextLink>
+              <TextLink onClick={skip}>To the summary</TextLink>
+            </div>
+          </>
+        }
+      >
+        <div className="eyebrow">Tomorrow</div>
+        {scored && streak > 0 ? (
+          <div className="display text-[clamp(56px,17vw,80px)] leading-[0.92] mt-2">{streak}-day streak</div>
+        ) : (
+          <div className="display text-[clamp(44px,13vw,60px)] leading-[0.95] mt-2">New line at 00:00 UTC.</div>
         )}
+        <p className="text-[18px] leading-snug mt-4 mb-0">Next line goes up {settlesAt()} your time. Five new cards.</p>
+        <TomorrowTeaser isToday={m.isToday} />
+      </Story>
+    );
+  }
+
+  // ----- the summary hub -----
+  return (
+    <div className="flex flex-col pb-8">
+      <section className="pt-5">
+        {verdictBlock('hub')}
+        <div className="flex items-baseline justify-between gap-3 mt-3">
+          <div className="num text-[28px]">{pending ? 'Score pending' : `${m.total} / 600`}</div>
+          <button type="button" className="text-[14px] font-[650] underline underline-offset-4 bg-transparent border-0 p-1 cursor-pointer text-[var(--ink)]" onClick={() => go(0)}>
+            Replay my story
+          </button>
+        </div>
+        <div className="text-[14px] font-[600] mt-1">{m.kind === 'scored' ? editionStatus(m.final) : 'Not counted'}</div>
+        <div className="mt-4">
+          <Primary onClick={share}>Share my result</Primary>
+        </div>
       </section>
 
-      <TomorrowTeaser isToday={m.isToday} />
+      <PastLines />
       <YesterdayStrip isToday={m.isToday} onOpen={onYesterday} />
 
       {m.top.length > 0 && (
@@ -285,33 +381,14 @@ export const Result = ({
         </section>
       )}
 
-      <section className="grid grid-cols-2 gap-2 pt-6">
-        {scored && !m.sharedResult && (
-          <button type="button" className="btn btn-quiet" onClick={() => openSheet('result')}>
-            Comment my score
-          </button>
-        )}
-        <button type="button" className="btn btn-quiet" onClick={share}>
-          Share result
-        </button>
-        <button type="button" className="btn btn-quiet" onClick={onYesterday}>
-          {m.isToday ? 'Yesterday’s line' : 'The day before'}
-        </button>
+      <section className="flex flex-wrap gap-x-6 pt-4">
+        {scored && !m.sharedResult && <TextLink onClick={() => openSheet('result')}>Comment my score</TextLink>}
+        {scored && !m.defended && <TextLink onClick={() => openSheet('defend')}>Defend your take</TextLink>}
+        <TextLink onClick={onPractice}>Practice run</TextLink>
+        <TextLink onClick={onLab}>Pitch a card</TextLink>
+        <TextLink onClick={onYesterday}>{m.isToday ? 'Yesterday’s line' : 'The day before'}</TextLink>
       </section>
-
-      <PastLines />
-
-      {sheet && (
-        <CommentSheet
-          kind={sheet}
-          m={m}
-          onClose={() => setSheet(null)}
-          onDone={(url) => {
-            onCommented(sheet, url);
-            setSheet(null);
-          }}
-        />
-      )}
+      {sheetEl}
     </div>
   );
 };

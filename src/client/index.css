@@ -235,11 +235,11 @@ button {
   fill: var(--ink);
 }
 .line-svg .t-label {
-  font-size: 17px;
+  font-size: 18px;
   letter-spacing: -0.01em;
 }
 .line-svg .t-value {
-  font-size: 22px;
+  font-size: 26px;
   font-variant-numeric: tabular-nums;
 }
 .line-svg .t-small {
@@ -295,8 +295,34 @@ button {
   transform: translateY(2px);
   transition: transform 90ms var(--ease-out);
 }
-.ghost-slide {
-  transition: transform 170ms var(--ease-out) 420ms;
+/* the striped guess shirt drops straight down from its rope to the guess lane; its x never changes */
+.ghost-drop {
+  transition: transform 220ms var(--ease-out) 60ms;
+}
+/* an unplaced shirt breathes until you touch it */
+.pulse {
+  animation: pulse 1400ms ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+}
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08) rotate(-2deg);
+  }
+}
+/* step 2: the crowd rope swings in from the right */
+.slide-in {
+  animation: slide-in 320ms var(--ease-out) both;
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
 }
 
 /* ---------- reveal choreography (timings from the build sheet) ---------- */
@@ -447,5 +473,8 @@ input[type='text']:focus {
     animation-delay: 0ms !important;
     transition-duration: 1ms !important;
     transition-delay: 0ms !important;
+  }
+  .pulse {
+    animation: none !important;
   }
 }

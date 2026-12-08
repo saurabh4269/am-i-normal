@@ -7,7 +7,7 @@ import type { InitResponse } from '../shared/api';
 import { baseCardsFor, dayKeyOf, editionLabel, isDayKey, paletteFor } from '../shared/game';
 import { api, clock } from './lib';
 import { EmptyLine, MiniLine } from './Line';
-import { Arrow, DayArt, Masthead, useDayPalette } from './ui';
+import { Arrow, DayArt, Masthead, settlesAt, useDayPalette } from './ui';
 
 const postDay = (): string => {
   const data = context?.postData as { dayKey?: unknown } | undefined;
@@ -48,13 +48,21 @@ export const Splash = () => {
   })();
 
   const play = (e: MouseEvent<HTMLButtonElement>) => requestExpandedMode(e.nativeEvent, 'game');
+  const practice = (e: MouseEvent<HTMLButtonElement>) => {
+    try {
+      localStorage.setItem('aminormal:intent', 'practice');
+    } catch {
+      // no storage: the game opens on the result, which also offers practice
+    }
+    requestExpandedMode(e.nativeEvent, 'game');
+  };
 
   const crowdLine =
     players === null
       ? '5 cards · about 2 minutes'
       : players === 0
-        ? 'Be the first to hang a take.'
-        : `${players.toLocaleString('en-US')} ${players === 1 ? 'person has' : 'people have'} played ${isToday ? 'today' : 'this day'} · 5 cards`;
+        ? `Be the first to hang a take · settles ${settlesAt()}`
+        : `${players.toLocaleString('en-US')} ${players === 1 ? 'player' : 'players'} · ${info?.settled ? 'Settled' : `Open · settles ${settlesAt()}`}`;
 
   return (
     <main className="h-[100dvh] flex flex-col max-w-[560px] mx-auto overflow-hidden">
@@ -66,7 +74,7 @@ export const Splash = () => {
       <div className="px-5 pt-4 pb-4 flex flex-col">
         {done ? (
           <>
-            <div className="eyebrow">Your result · 5 / 5</div>
+            <div className="eyebrow">5 cards completed</div>
             <div className="display text-[clamp(30px,9vw,40px)] leading-[1] mt-2">{done.archetype?.name ?? 'Done'}.</div>
             <p className="text-[16px] mt-2 mb-0">
               <b>{done.total} / 600</b> · {done.final ? 'Final' : 'Provisional'}
@@ -96,10 +104,22 @@ export const Splash = () => {
       </div>
 
       <div className="px-5 pb-4 mt-auto">
-        <button type="button" onClick={play} className="btn btn-primary w-full">
-          <span>{done ? 'See my result' : mine && mine.plays.length > 0 ? 'Finish my cards' : 'Hang my take'}</span>
-          <Arrow />
-        </button>
+        {done ? (
+          <div className="grid grid-cols-[1fr_auto] gap-2">
+            <button type="button" onClick={play} className="btn btn-primary">
+              <span>See my result</span>
+              <Arrow />
+            </button>
+            <button type="button" onClick={practice} className="btn btn-quiet px-4">
+              Practice card
+            </button>
+          </div>
+        ) : (
+          <button type="button" onClick={play} className="btn btn-primary w-full">
+            <span>{mine && mine.plays.length > 0 ? 'Finish my cards' : 'Hang my take'}</span>
+            <Arrow />
+          </button>
+        )}
       </div>
     </main>
   );

@@ -1,10 +1,11 @@
+import { context } from '@devvit/web/client';
 import { useEffect, useRef, useState } from 'react';
 import type { CardPlay, Crowd, InitResponse, LockResponse, PeekResponse } from '../shared/api';
 import { BOSS_INDEX, CARDS_PER_DAY, cardScore, histMedian, histTotal, packHist, unpackHist, type Card } from '../shared/game';
 import { chime, clunk, haptic } from './fx';
 import { api } from './lib';
 import { Line, fmtMedian } from './Line';
-import { Arrow } from './ui';
+import { Arrow, CountUp } from './ui';
 
 export type Mode = 'scored' | 'guest' | 'practice';
 
@@ -135,21 +136,21 @@ export const Play = ({
 
   const r = revealed;
   const off = r ? Math.abs(r.play.guess - r.crowd.median) : 0;
-  const offText = off === 0 ? 'Right on the peg!' : `${Number.isInteger(off) ? off : off.toFixed(1)} away`;
+  const offText = off === 0 ? 'Right on the middle!' : `${Number.isInteger(off) ? off : off.toFixed(1)} away`;
   const first = r ? r.crowd.n <= 1 : false;
-  const eyebrow = boss ? 'Double points · card 5 of 5' : index === 0 && startIndex === 0 ? (state.isToday ? 'Today’s first card' : 'First card') : `Card ${index + 1} of 5`;
+  const eyebrow = boss ? 'Double points · card 5 of 5' : `Card ${index + 1} of 5`;
   const tag = mode === 'practice' ? ' · practice' : mode === 'guest' ? ' · not saved' : '';
+  const sub = (context as { subredditName?: string } | undefined)?.subredditName;
 
   return (
     <div className="flex flex-col flex-1" key={index}>
-      <div className="pt-5 pb-5">
+      <div className="pt-4 pb-4">
         <div className="eyebrow" style={boss ? { color: 'var(--sun)' } : undefined}>
           {eyebrow}
-          {phase === 'revealed' ? ' · reveal' : ''}
           {tag}
         </div>
-        <h2 className="display text-[clamp(30px,8.6vw,38px)] leading-[1.04] m-0 mt-2.5 min-h-[2.08em]">{card.subject}</h2>
-        {card.author && <div className="text-[14px] muted mt-2">Card by u/{card.author}</div>}
+        <h2 className="display text-[clamp(30px,8.6vw,38px)] leading-[1.04] m-0 mt-2">{card.subject}</h2>
+        {card.author && <div className="text-[14px] font-[600] mt-1.5">Pitched by u/{card.author}</div>}
       </div>
 
       <div className="-mx-5">
@@ -160,6 +161,8 @@ export const Play = ({
           touched={touched}
           onTake={setT}
           onGuess={setG}
+          step={touched.take ? 2 : 1}
+          crowdLabel={sub ? `r/${sub}’s` : 'the crowd’s'}
           reveal={r ? { hist: r.crowd.hist, median: r.crowd.median, n: r.crowd.n, includesYou: true } : null}
           left={card.left}
           right={card.right}
@@ -168,46 +171,52 @@ export const Play = ({
       </div>
 
       {phase !== 'revealed' || !r ? (
-        <div className="flex flex-col flex-1 pt-5">
-          <h3 className="display text-[24px] leading-tight m-0">Where do you stand?</h3>
-          <p className="text-[16px] leading-snug mt-2 mb-0">
-            Slide either shirt, or tap its line. Only the crowd guess earns points{boss ? ', and this card counts double' : ''}.
-          </p>
-          <p className="text-[15px] mt-3 mb-0 min-h-[1.4em]" aria-live="polite" style={error ? { color: 'var(--ink)', fontWeight: 650 } : { color: 'var(--ink-2)' }}>
-            {error ? `Your take wasn’t saved. ${error}` : phase === 'locking' ? 'Hanging your take…' : ready ? 'Both pegs are out. Lock them in when you’re happy.' : 'Place both shirts to lock in.'}
-          </p>
+        <div className="flex flex-col flex-1">
+          {error && (
+            <p className="text-[15px] font-[650] mt-4 mb-0" role="alert">
+              Not saved. {error}
+            </p>
+          )}
           <div className="mt-auto pt-5 pb-1">
             <button ref={lockBtn} type="button" className="btn btn-primary w-full" disabled={!ready || phase === 'locking'} onClick={lock}>
-              <span>{phase === 'locking' ? 'Hanging your take…' : error ? 'Try again' : 'Lock in both pegs'}</span>
+              <span>{phase === 'locking' ? 'Hanging…' : error ? 'Try again' : 'Hang it'}</span>
+              <Arrow />
+            </button>
+          </div>
+        </div>
+      ) : first ? (
+        <div className="flex flex-col flex-1 pt-5" aria-live="polite">
+          <div className="display text-[44px] leading-[0.95] fade-late" style={{ ['--d' as string]: '420ms' }}>
+            First mark.
+          </div>
+          <p className="text-[17px] leading-snug mt-2 mb-0 fade-late" style={{ ['--d' as string]: '520ms' }}>
+            Your guess is saved. It’s scored when the crowd arrives.
+          </p>
+          <div className="mt-auto pt-5 pb-1 fade-late" style={{ ['--d' as string]: '600ms' }}>
+            <button ref={nextBtn} type="button" className="btn btn-primary w-full" onClick={next}>
+              <span>{last ? 'See my result' : 'Next card'}</span>
               <Arrow />
             </button>
           </div>
         </div>
       ) : (
-        <div className="flex flex-col flex-1 pt-5">
-          <div className="eyebrow fade-late" style={{ ['--d' as string]: '540ms' }}>
-            Crowd middle
-          </div>
-          <div className="flex items-center gap-5 mt-1 fade-late" style={{ ['--d' as string]: '550ms' }} aria-live="polite">
-            <div className="num text-[82px] leading-[0.9] tracking-[-0.04em] shrink-0" aria-label={`Crowd middle ${fmtMedian(r.crowd.median)}`}>
-              {fmtMedian(r.crowd.median)}
+        <div className="flex flex-col flex-1 pt-4">
+          <div className="flex items-end gap-5" aria-live="polite">
+            <div className="fade-late" style={{ ['--d' as string]: '520ms' }}>
+              <div className="eyebrow">Crowd middle</div>
+              <div className="num text-[84px] leading-[0.88] tracking-[-0.04em]" aria-label={`Crowd middle ${fmtMedian(r.crowd.median)}`}>
+                {Number.isInteger(r.crowd.median) ? <CountUp to={r.crowd.median} ms={520} delay={560} /> : fmtMedian(r.crowd.median)}
+              </div>
             </div>
-            <div className="text-[20px] leading-snug">
+            <div className="text-[19px] leading-snug pb-1 fade-late" style={{ ['--d' as string]: '900ms' }}>
               <div>You guessed {r.play.guess}.</div>
               <div className="font-[700]">
-                {offText} · +{r.play.score}
+                {offText} · <span style={{ color: 'var(--sun)' }}>+{r.play.score}</span>
                 {boss && <span className="font-[600] text-[15px]"> (double)</span>}
               </div>
             </div>
           </div>
-          <hr className="hair mt-5" />
-          <p className="text-[16px] mt-3 mb-0 fade-late" style={{ ['--d' as string]: '600ms' }}>
-            {first
-              ? 'You’re first. The middle will move as people play.'
-              : `${r.crowd.n} takes · ${mode === 'scored' ? 'Provisional score' : mode === 'practice' ? 'Practice, not counted' : 'Not saved'}`}
-            {r.crowd.n - 1 > 120 && <span className="muted"> · Shirts show the distribution of {r.crowd.n} takes</span>}
-          </p>
-          <div className="mt-auto pt-5 pb-1 fade-late" style={{ ['--d' as string]: '620ms' }}>
+          <div className="mt-auto pt-5 pb-1 fade-late" style={{ ['--d' as string]: '1000ms' }}>
             <button ref={nextBtn} type="button" className="btn btn-primary w-full" onClick={next}>
               <span>{last ? 'See my result' : 'Next card'}</span>
               <Arrow />

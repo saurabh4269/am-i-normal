@@ -115,3 +115,13 @@ export const DayArt = ({ day, className = '', position = '50% 26%' }: { day: str
     </div>
   );
 };
+
+/** When the open edition settles: the next 00:00 UTC, in the viewer's own time ("Wed 5:30 AM"). */
+export const settlesAt = (now: number = clock()): string => {
+  const d = new Date(now);
+  const next = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1);
+  return new Date(next).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+};
+
+/** One line that says whether this edition is open or settled. */
+export const editionStatus = (final: boolean) => (final ? 'Settled · final scores' : `Open · settles ${settlesAt()}`);
