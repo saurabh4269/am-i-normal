@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 64">
+  <!-- Anchor at ankle top centre (32, 4), in viewBox units. -->
+  <path fill="#FF874D" stroke="#201A20" stroke-width="3" stroke-linejoin="round"
+    d="M22 4 H42 V36 Q42 42 37 45 L20 57 C14 62 7 60 4 55 C1 50 3 45 8 42 L19 34 Q22 32 22 28 Z"/>
+</svg>
