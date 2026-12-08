@@ -278,6 +278,7 @@ export const Play = ({
               <div className="text-[15px] mt-2 text-[var(--wax)]">{tagLine(r)}</div>
               <div className="text-[13px] mt-1 text-[var(--wax-dim)]">
                 Hive median: {describeValue(r.crowd.median, card)} · {r.crowd.n} {r.crowd.n === 1 ? 'take' : 'takes'}
+                {r.crowd.n > 160 && ` · each bee ≈ ${Math.ceil(r.crowd.n / 160)} players`}
               </div>
             </div>
             <button type="button" className="btn btn-honey w-full fade-up" style={{ ['--d' as string]: '1200ms' }} onClick={next}>
