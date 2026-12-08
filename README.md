@@ -113,9 +113,9 @@ Checks and a local UI harness (no Reddit needed; the mock server serves canned A
 ```
 npm run test:types && npm run lint && npm run test:unit
 npm run build && node tools/mock-api.mjs 5181   # http://localhost:5181
+```
 
 Screenshot scripts (`tools/shots2.mjs`, `tools/reddit.mjs`) need Playwright, which is not a project dependency: `npm i -D playwright`, or point `PLAYWRIGHT_NODE_MODULES` at any node_modules folder that has it.
-```
 
 Release: `npm run deploy` (type-check, lint, `devvit upload`), then `npx devvit install <subreddit>`.
 
