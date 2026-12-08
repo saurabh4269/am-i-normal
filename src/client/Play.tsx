@@ -181,7 +181,7 @@ export const Play = ({
           {mode === 'practice' && <span className="label text-[var(--pollen)]">· practice</span>}
           {mode === 'guest' && <span className="label text-[var(--pollen)]">· not saved</span>}
         </div>
-        <h2 className="display text-[clamp(24px,7.2vw,32px)] leading-[1.1] font-[620] mt-1.5 min-h-[2.2em]">
+        <h2 className="display text-[clamp(24px,7.2vw,32px)] leading-[1.1] font-[620] mt-1.5 min-h-[3.3em] flex items-end">
           {card.subject}
         </h2>
         {card.author && <div className="text-[13px] text-[var(--honey-hi)] mt-1">Card by u/{card.author}</div>}
