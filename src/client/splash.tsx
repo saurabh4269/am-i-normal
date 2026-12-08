@@ -31,6 +31,7 @@ export const Splash = () => {
   // Before you play, never show today's crowd: it would spoil your guess.
   const crowd = war ? war.crowd : null;
   const players = info?.players ?? null;
+  const when = info && !info.isToday ? 'on this day' : 'today';
 
   const play = (e: MouseEvent<HTMLButtonElement>) => requestExpandedMode(e.nativeEvent, 'game');
 
@@ -50,7 +51,7 @@ export const Splash = () => {
           <Badge size="sm" name={played.archetype?.name ?? 'Bee'} />
           <div className="text-[14px] text-[var(--wax-dim)] mt-1">
             <b className="text-[var(--honey)]">{played.total}/600</b> · {played.final ? 'final' : 'provisional'}
-            {war && <> · today’s civil war:</>}
+            {war && <> · {info?.isToday === false ? 'the' : 'today’s'} civil war:</>}
           </div>
         </div>
       ) : (
@@ -76,8 +77,8 @@ export const Splash = () => {
           {players === null
             ? '5 cards · about 2 minutes'
             : players === 0
-              ? 'Be the first bee today · 5 cards · about 2 minutes'
-              : `${players.toLocaleString('en-US')} ${players === 1 ? 'player' : 'players'} today · 5 cards · about 2 minutes`}
+              ? `Be the first bee ${when} · 5 cards · about 2 minutes`
+              : `${players.toLocaleString('en-US')} ${players === 1 ? 'player' : 'players'} ${when} · 5 cards · about 2 minutes`}
         </div>
         <button type="button" onClick={play} className="btn btn-honey w-full">
           {played ? 'See the hive' : info?.mine ? 'Finish your cards' : 'Take your stand'}

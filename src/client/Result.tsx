@@ -144,7 +144,9 @@ export const Result = ({
               </>
             ) : (
               <>
-                {m.players <= 1 ? 'You’re the first player today' : `Only ${m.players} players so far`}, so the hive is still tiny and your badge is a first read. Come back later to see how the hive moved.
+                {m.final
+                  ? `${m.players <= 1 ? 'You’re the only player on this day' : `Only ${m.players} players on this day`}, so the hive is tiny and your badge is a first read.`
+                  : `${m.players <= 1 ? 'You’re the first player today' : `Only ${m.players} players so far`}, so the hive is still tiny and your badge is a first read. Come back later to see how the hive moved.`}
               </>
             )}
           </div>

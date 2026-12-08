@@ -23,9 +23,14 @@ export type LocalRun = { plays: CardPlay[]; crowds: Crowd[] };
 
 type Revealed = { crowd: Crowd; play: CardPlay; near: number };
 
-/** Adds the player's own take to a crowd they only peeked at (guest / practice). */
-const withSelf = (crowd: Crowd, take: number): Crowd => {
+/**
+ * Adds the player's own take to a crowd they only peeked at (guest / practice).
+ * In practice, a player who already locked this card is in the crowd already,
+ * so their real take is swapped out for the practice one instead of counted twice.
+ */
+const withSelf = (crowd: Crowd, take: number, replaces?: number): Crowd => {
   const h = unpackHist(crowd.hist);
+  if (replaces != null && (h[replaces] ?? 0) > 0) h[replaces] = (h[replaces] ?? 0) - 1;
   h[take] = (h[take] ?? 0) + 1;
   return { hist: packHist(h), n: histTotal(h), median: histMedian(h) };
 };
@@ -133,7 +138,7 @@ export const Play = ({
       api<PeekResponse>('/api/peek', { day: state.day, index })
         .then((res) => {
           done();
-          const crowd = withSelf(res.crowd, take);
+          const crowd = withSelf(res.crowd, take, state.mine?.plays[index]?.take);
           const score = cardScore(guess, crowd.median, index);
           const r: Revealed = { crowd, play: { take, guess, score }, near: shareNear(unpackHist(crowd.hist), take) };
           local.current.plays[index] = r.play;
