@@ -41,6 +41,13 @@
         "location": "subreddit",
         "forUserType": "moderator",
         "endpoint": "/internal/menu/post-day"
+      },
+      {
+        "label": "Am I Normal?: settle finished days now",
+        "description": "Run the daily close early: freeze the final middles of past days that have real takes",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/settle-now"
       }
     ]
   },

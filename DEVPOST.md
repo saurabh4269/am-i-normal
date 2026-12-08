@@ -20,13 +20,13 @@ Every comment section has the same question underneath it: *am I the weird one h
 
 There are five cards a day. Each card is a small, arguable habit, on a rail from **Nobody does it** (0) to **Everyone does it** (100). Our resident sock explains one card.
 
-![Step 1 of 4, "Your take". The smug sock puppet says: Here's today's card. Drag the plain sock to where you stand. Below it is the card "Leaving a pan to soak for three days" with an orange plain sock on a rail from Nobody does it to Everyone does it.](devpost/images/01-step1.png)
+![Step 1 of 4, "Your take". The smug sock puppet says: Here's a card. Tap or drag the plain sock to where you stand. Beside it is a real 390 px screen from r/AmINormalDaily: the warm-up card "Living with your phone at 1% all day", marked not counted, with the plain sock tapped at 70.](devpost/images/01-step1.png)
 
 Want a try first? **Practice card** on the feed card gives you one warm-up card from an earlier day, scored against that day's real crowd and not counted. Today's crowd stays hidden until you play.
 
-**1. Your take.** Drag the plain orange sock to where **you** stand.
+**1. Your take.** Tap the rail or drag the plain orange sock to where **you** stand.
 
-![Step 2 of 4, "Your guess". The shrugging puppet asks: Now the striped sock. Where will everyone else's middle land? A second rail shows a striped sock placed to the right of the plain sock.](devpost/images/02-step2.png)
+![Step 2 of 4, "Your guess". The shrugging puppet asks: Now the striped sock. Where will everyone else's middle land? The same real screen a tap later, with the striped sock at 40 and a Peg both socks button.](devpost/images/02-step2.png)
 
 **2. Your guess.** Drag the striped sock to where you think **the crowd's middle** will land.
 
@@ -93,6 +93,7 @@ Devvit Web, React, TypeScript, Hono, Redis, Tailwind CSS, SVG, Web Audio API.
 | 23:14 | Bug fix: a past day nobody played is no longer frozen with placeholder middles; the daily job repairs days frozen too early (**0.0.20**) |
 | 23:21 | One-card warm-up before the official run, scored against an earlier day's real crowd, so today's crowd stays hidden (**0.0.21**) |
 | 00:24 (Dec 9) | Warm-up on a card nobody has played yet: no middle line drawn, "No takes on this card yet", and the button reads "Start my real cards". Community banner, lemon key and pinned-post colours and an ink base colour saved on r/AmINormalDaily (**0.0.22**) |
+| 00:50 (Dec 9) | Mod menu "settle finished days now" (runs the daily close early, for demoing a settled day). Installed on the playtest sub only (**0.0.23**) |
 
 ## Built during the submission period
 
@@ -102,4 +103,4 @@ The project started from the Devvit React template on 2026-12-08 (first commit `
 
 We built this with Claude (Anthropic) as a coding agent. Code, card writing, design iterations and docs were made with AI assistance, then directed and reviewed by the team. The sock-puppet illustrations, the collectible verdict cards and the stickers were made with image models. The rail, socks, layout and type are hand-built SVG and CSS. The numbers on the cards are drawn by the app. No AI runs in the app.
 
-The explainer images in this write-up (`devpost/images/01`–`04`) are built from HTML by `devpost/_build/ain_steps.py`. Step 3 and image 5 are real screenshots from r/AmINormalDaily.
+The explainer frames are built from HTML (`devpost/_build/ain_real.py` and `ain_steps.py`) around real screenshots: steps 1–3 and image 5 are real 390 px screens from r/AmINormalDaily, and step 4 shows the four card designs from the app. The paste-ready story with images is [`devpost/DEVPOST-STORY.md`](devpost/DEVPOST-STORY.md).

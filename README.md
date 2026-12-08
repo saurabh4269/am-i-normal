@@ -41,7 +41,7 @@ The card flips in with a rubber-stamp thud. The edition number, score and date a
 - **Every day looks like a new day:** the page colour rotates through seven neo-brutal pairs (lemon, mint, lavender, sky, pink, lime, cream). The orange "you" sock never changes. Each day has an edition label ("Drawer No. 9 · Wed"). The feed card leads with that day's first card; after you play it shows your title and a mini rail. The summary shows *This week's drawers*, *Yesterday's drawer* and a tomorrow teaser.
 - **Comments the allowed way:** the app pins one prompt comment per post. *Comment my score* posts a score-only reply under it, as the player, after a preview. *Defend your take* posts the player's own words as a top-level comment. Neither is automatic.
 - **Card Lab:** players pitch tomorrow's card (subject plus one of 22 scales), vote and report. Mods approve in the app, and the top card runs the next day as "Pitched by u/name".
-- **Daily engine:** a scheduler job settles every open day and posts today's cards just after 00:00 UTC (idempotent). A mod menu posts today's or any earlier day, and the install trigger posts the first one. Old posts keep playing their own day.
+- **Daily engine:** a scheduler job settles every open day and posts today's cards just after 00:00 UTC (idempotent). A mod menu posts today's or any earlier day, or runs the daily close early ("settle finished days now"), and the install trigger posts the first one. Old posts keep playing their own day.
 - **Practice:** before your scored run, **Practice card** (feed card) or *Practise first on an earlier card* (card 1) opens one warm-up card from the busiest earlier day of the past week, scored against that day's real crowd and marked *not counted*. If nobody played that day it says *No crowd yet*. After your run, replays are practice. **Guest play** when logged out.
 - **Pending days:** finish a day nobody else has played and its card goes into Your drawer face down; it flips when a second player arrives.
 
@@ -83,6 +83,7 @@ Each card's crowd is a Redis hash of 101 buckets, so a take is one `hIncrBy`, an
 | 23:14 | Bug fix: a past day nobody played is no longer frozen with placeholder middles; the daily job repairs days frozen too early (**0.0.20**) |
 | 23:21 | One-card warm-up before the official run, scored against an earlier day's real crowd, so today's crowd stays hidden (**0.0.21**) |
 | 00:24 (Dec 9) | Warm-up on a card nobody has played yet: no middle line drawn, "No takes on this card yet", and the button reads "Start my real cards". Community banner, lemon key and pinned-post colours and an ink base colour saved on r/AmINormalDaily (**0.0.22**) |
+| 00:50 (Dec 9) | Mod menu "settle finished days now" (runs the daily close early, for demoing a settled day). Installed on the playtest sub only (**0.0.23**) |
 
 ## Built during the submission period
 
