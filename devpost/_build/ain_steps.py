@@ -54,7 +54,7 @@ pages={
 # step 3 is a real screenshot from r/AmINormalDaily (crop of the rail card), not a drawing.
 'step3':page('3 OF 4 · THE REVEAL','puppet-gasp.webp','Peg both, and <b>every real take</b> hangs on the rail at once.',
    f'<div style="height:{S3H}px;overflow:hidden;border:3px solid {INK}"><img src="{S3}" style="display:block;width:{S3W}px;margin:-{S3Y}px 0 0 -{S3X}px"></div>'+
-   '<div style="font-size:22px;font-weight:800;margin-top:12px">Your points = 100 − the gap between your striped sock and the crowd middle. Card 5 counts double.</div><div class="note" style="font-size:13px">Real screen from r/AmINormalDaily, u/saurabh42.</div>'),
+   '<div style="font-size:22px;font-weight:800;margin-top:12px">Your points = 100 − the gap between your striped sock and the crowd middle. Card 5 counts double.</div><div class="note" style="font-size:13px">Real screen from r/AmINormalDaily, Dec 8: a practice card. The “crowd” so far is one real take (30), so the dashed middle sits on it. Your guess 45 → 15 away → +85.</div>'),
 }
 for k,v in pages.items(): open(os.path.join(D,k+'.html'),'w').write(v)
 cards=''.join(f'<img src="card-{c}.png" style="width:150px;border:3px solid {INK};box-shadow:4px 4px 0 {INK};transform:rotate({r}deg);margin:0 -6px">' for c,r in (('telepath',-6),('certified-weird',-2),('secret-normie',2),('fence-sitter',6)))

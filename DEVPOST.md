@@ -28,7 +28,7 @@ There are five cards a day. Each card is a small, arguable habit, on a rail from
 
 **2. Your guess.** Drag the striped sock to where you think **the crowd's middle** will land.
 
-![Step 3 of 4, "The reveal". The gasping puppet says: Peg both, and every real take hangs on the rail at once. Below is a real screenshot from r/AmINormalDaily: the rail with the crowd's socks, the dashed crowd middle and the striped guess sock. Caption: your points are 100 minus the gap between your striped sock and the crowd middle. Card 5 counts double.](devpost/images/03-step3.png)
+![Step 3 of 4, "The reveal". The gasping puppet says: Peg both, and every real take hangs on the rail at once. Below is a real screenshot from r/AmINormalDaily on Dec 8, a practice card: one real crowd take at 30 with the dashed middle on it, the orange 'you' sock at 20, and the striped guess at 45. The readout says Crowd middle 30, You guessed 45, 15 away, +85. Caption: your points are 100 minus the gap between your striped sock and the crowd middle; card 5 counts double](devpost/images/03-step3.png)
 
 **3. The reveal.** Peg both, and every real take from that day's players hangs on the rail at once. Each sock plucks a string, pitched and panned by where it hangs, so agreement sounds like one chord and a split sounds like two clusters. The middle counts up and lands as a dashed line. You score `100 − the gap` between your striped sock and the middle. You score on how well you read the room, not on being "right". Card 5 counts double, so the maximum is 600.
 
@@ -45,7 +45,7 @@ There are five cards a day. Each card is a small, arguable habit, on a rail from
 
 Your result plays as four tap-through story cards: the verdict card, your five reads, today's biggest split (with **Defend your take**, in your own words as a comment), and tomorrow. The summary keeps **Your drawer**: a fanned hand of every card you have earned, one per day you play.
 
-![Real screens from r/AmINormalDaily at phone width: the feed card, the reveal, the verdict card and Your drawer.](devpost/images/05-real-screens.png)
+![Three real screens from r/AmINormalDaily at phone width: the feed card for archive day #7 with one Air it out button; a practice card where one tap placed the plain sock at 20 and the striped rail is next; and the summary after a finished day nobody else has played yet, with card No. 8 face down in Your drawer](devpost/images/05-real-screens.png)
 
 ## How we built it
 
