@@ -489,7 +489,11 @@ export const buildDays = async (day: string): Promise<DaysResponse> => {
       const fm = await finalMedians(d.day);
       const hists = await readAllHists(d.day);
       const players = histTotal(hists[0]!);
-      if (!fm && players <= 1) continue; // held back until the crowd arrives, as on the result screen
+      if (!fm && players <= 1) {
+        // held back until the crowd arrives, as on the result screen: the card goes in face down
+        drawer.push({ day: d.day, number: d.number, id: 'pending', name: 'Face down', total: 0, final: false, pending: true });
+        continue;
+      }
       const mine = myDayOf(plays, flags, fm, hists.map((h) => crowdOf(h).median));
       if (!mine.archetype) continue;
       drawer.push({ day: d.day, number: d.number, id: mine.archetype.id, name: mine.archetype.name, total: mine.total, final: mine.final });

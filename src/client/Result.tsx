@@ -29,7 +29,7 @@ import {
 import { api } from './lib';
 import { InlineShirt, Line } from './Line';
 import { Arrow, editionStatus, settlesAt } from './ui';
-import { Drawer, VerdictCard } from './Cards';
+import { CardBack, Drawer, VerdictCard } from './Cards';
 import { PastLines, TomorrowTeaser, YesterdayStrip } from './Days';
 
 export type ResultModel = {
@@ -206,7 +206,7 @@ const ReadRow = ({ i, m }: { i: number; m: ResultModel }) => {
   return (
     <div className="flex items-center gap-3">
       <div className="flex-1 min-w-0">
-        <div className="text-[14px] font-[650] truncate">
+        <div className="text-[14px] font-[650] leading-snug line-clamp-2">
           {i === BOSS_INDEX ? '★ ' : ''}
           {c.subject}
         </div>
@@ -315,7 +315,9 @@ export const Result = ({
   // the card worth arguing about: the day's split, else where you stood furthest from the crowd
   const far = m.plays.reduce(
     (best, p, i) => {
-      const d = Math.abs(p.take - (m.crowds[i]?.median ?? p.take));
+      const c = m.crowds[i];
+      // with no crowd yet, your boldest take is the one furthest from the fence (50)
+      const d = Math.abs(p.take - (c && c.n > 1 ? c.median : 50));
       return d > best.d ? { i, d } : best;
     },
     { i: 0, d: -1 }
@@ -394,7 +396,11 @@ export const Result = ({
               ? 'Not saved · you’re logged out'
               : '5 cards completed'}
         </div>
-        {pending ? (
+        {pending && scored ? (
+          <div className="self-center w-[min(40vw,150px)] mb-4 pop-in" style={{ filter: 'drop-shadow(4px 4px 0 var(--ink))' }} aria-hidden="true">
+            <CardBack number={m.number} />
+          </div>
+        ) : pending ? (
           <img
             className="framed self-center w-[min(62vw,240px)] aspect-square object-cover mb-4 pop-in"
             src={`/art/puppet-${puppet}.webp`}
@@ -416,7 +422,9 @@ export const Result = ({
         )}
         {pending ? (
           <p className="text-[19px] leading-snug mt-5 mb-0">
-            Your title and score arrive with the crowd. Check back later.
+            {scored
+              ? `Card No. ${m.number} is in your drawer, face down. It flips to your title and score when a second player arrives.`
+              : 'Your title and score arrive with the crowd. Check back later.'}
           </p>
         ) : (
           <>
@@ -473,11 +481,7 @@ export const Result = ({
             <ReadRow key={i} i={i} m={m} />
           ))}
         </div>
-        {pending && (
-          <p className="text-[15px] mt-4 mb-0">
-            — means no one else has hung a take on that card yet.
-          </p>
-        )}
+
       </Story>
     );
   }
@@ -486,10 +490,10 @@ export const Result = ({
     const cta =
       scored && !m.defended ? (
         <>
-          <Primary onClick={() => openSheet('defend')}>
-            Defend your take
-          </Primary>
-          <TextLink onClick={next}>Next</TextLink>
+          <Primary onClick={next}>Next: tomorrow</Primary>
+          <TextLink onClick={() => openSheet('defend')}>
+            Defend your take in the comments
+          </TextLink>
         </>
       ) : scored && m.defended ? (
         <>
@@ -505,10 +509,10 @@ export const Result = ({
           >
             {m.defendedUrl ? 'View my comment' : 'See the comments'}
           </Primary>
-          <TextLink onClick={next}>Next</TextLink>
+          <TextLink onClick={next}>Next: tomorrow</TextLink>
         </>
       ) : (
-        <Primary onClick={next}>Next</Primary>
+        <Primary onClick={next}>Next: tomorrow</Primary>
       );
     return (
       <>
@@ -518,7 +522,9 @@ export const Result = ({
               ? m.isToday
                 ? 'Today’s biggest split'
                 : 'This day’s biggest split'
-              : 'Where you stood furthest from the crowd'}
+              : (focusCrowd.n ?? 0) <= 1
+                ? 'Your boldest take'
+                : 'Where you stood furthest from the crowd'}
           </div>
           <h2 className="display text-[30px] leading-[1.04] m-0 mt-2">
             {focusCard.subject}
@@ -528,7 +534,7 @@ export const Result = ({
               Pitched by u/{focusCard.author}
             </div>
           )}
-          <div className="-mx-5 mt-4">
+          <div className="mt-4">
             <Line
               take={focusPlay.take}
               guess={focusPlay.guess}
@@ -831,13 +837,13 @@ const CommentSheet = ({
         {err && (
           <div className="text-[15px] font-[650] mt-2">Not posted. {err}</div>
         )}
-        <div className="grid grid-cols-2 gap-2 mt-4">
+        <div className="grid grid-cols-[auto_1fr] gap-2 mt-4">
           <button type="button" className="btn btn-quiet" onClick={onClose}>
             Cancel
           </button>
           <button
             type="button"
-            className="btn btn-primary justify-center"
+            className="btn btn-primary justify-center whitespace-nowrap"
             disabled={!ok || busy}
             onClick={post}
           >

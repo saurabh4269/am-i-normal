@@ -110,7 +110,12 @@ export const PastLines = () => {
   const days = d.days.slice().reverse();
   return (
     <section className="pt-6">
-      <div className="eyebrow mb-2">This week’s drawers</div>
+      <div className="flex items-baseline justify-between mb-2">
+        <div className="eyebrow">This week’s drawers</div>
+        <div className="mono text-[12px]" aria-hidden="true">
+          {days.length} days · swipe →
+        </div>
+      </div>
       <ul
         className="flex gap-3 overflow-x-auto list-none"
         style={{
@@ -119,6 +124,8 @@ export const PastLines = () => {
           margin: '0 -20px',
           padding: '0 20px 8px',
           scrollPaddingLeft: 20,
+          maskImage: 'linear-gradient(to right, #000 82%, transparent)',
+          WebkitMaskImage: 'linear-gradient(to right, #000 82%, transparent)',
         }}
       >
         {days.map((x) => {

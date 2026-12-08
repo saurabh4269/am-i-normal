@@ -465,11 +465,12 @@ export const Line = ({
     onFocus: () => setFocus({ lane: which, kbd: lastInputKbd }),
     onBlur: () => setFocus(null),
   });
-  const laneStyle = (center: number) => ({
+  // a click anywhere in a sock's band of the card places that sock (not just on the thin rail)
+  const laneStyle = (top: number, bottom: number) => ({
     left: `calc(${(PAD / W) * 100}% - 24px)`,
     width: `calc(${(SPAN / W) * 100}% + 48px)`,
-    top: `${((center - 34) / H) * 100}%`,
-    height: `${(68 / H) * 100}%`,
+    top: `${(top / H) * 100}%`,
+    height: `${((bottom - top) / H) * 100}%`,
   });
 
   const takeV = take ?? 50;
@@ -744,7 +745,7 @@ export const Line = ({
               max={100}
               step={1}
               value={takeV}
-              style={laneStyle(TOP + 26)}
+              style={laneStyle(TOP - 44, step >= 2 ? LOW - 52 : H - 8)}
               aria-label={`${q1} ${subject}, from ${left} (0) to ${right} (100)`}
               aria-valuetext={touched?.take ? `${takeV}` : 'not placed yet'}
               onChange={(e) => {
@@ -761,7 +762,7 @@ export const Line = ({
                 max={100}
                 step={1}
                 value={guessV}
-                style={laneStyle(LOW + 26)}
+                style={laneStyle(LOW - 52, H - 8)}
                 aria-label={`${q2} From ${left} (0) to ${right} (100)`}
                 aria-valuetext={touched?.guess ? `${guessV}` : 'not placed yet'}
                 onChange={(e) => {

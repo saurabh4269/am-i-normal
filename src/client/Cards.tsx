@@ -65,6 +65,34 @@ const Face = ({
   );
 };
 
+/** A finished day whose card waits for the crowd: the lavender card back, face down, with the real edition number. */
+export const CardBack = ({ number, small = false }: { number: number; small?: boolean }) => (
+  <div
+    className="relative w-full aspect-[3/4] framed flex flex-col items-center justify-center gap-1"
+    style={{
+      containerType: 'inline-size',
+      background: 'repeating-linear-gradient(-45deg, var(--lav) 0 14px, #b391f0 14px 28px)',
+    }}
+  >
+    <span
+      className="mono rounded-full flex items-center justify-center"
+      style={{
+        width: '42%',
+        aspectRatio: '1',
+        background: '#fffae9',
+        border: `${small ? 2 : 3}px solid var(--ink)`,
+        fontSize: '16cqw',
+        lineHeight: 1,
+      }}
+    >
+      ?
+    </span>
+    <span className="mono" style={{ fontSize: small ? '11cqw' : '9cqw', background: '#fffae9', padding: '1px 6px', border: '2px solid var(--ink)' }}>
+      No.{number}
+    </span>
+  </div>
+);
+
 /** The day's verdict card, flipped in. Score and date ride on a tag under the card. */
 export const VerdictCard = ({
   id,
@@ -122,6 +150,9 @@ export const Drawer = () => {
         <div className="eyebrow">Your drawer</div>
         <div className="mono text-[13px]">
           {n} {n === 1 ? 'card' : 'cards'}
+          {cards.some((c) => c.pending)
+            ? ` · ${cards.filter((c) => c.pending).length} face down`
+            : ''}
         </div>
       </div>
       {n === 0 ? (
@@ -145,7 +176,11 @@ export const Drawer = () => {
                   type="button"
                   role="listitem"
                   className="fan-card"
-                  aria-label={`${c.name}, No. ${c.number}, ${c.total} of 600${c.final ? '' : ', provisional'}`}
+                  aria-label={
+                    c.pending
+                      ? `No. ${c.number}, face down until the crowd arrives`
+                      : `${c.name}, No. ${c.number}, ${c.total} of 600${c.final ? '' : ', provisional'}`
+                  }
                   aria-pressed={open === i}
                   style={{
                     transform: `translateX(${dx}px) rotate(${rot}deg) translateY(${open === i ? -18 : Math.abs(i - mid) * 4}px)`,
@@ -153,13 +188,22 @@ export const Drawer = () => {
                   }}
                   onClick={() => setOpen(open === i ? null : i)}
                 >
-                  <Face id={c.id} number={c.number} small />
+                  {c.pending ? (
+                    <CardBack number={c.number} small />
+                  ) : (
+                    <Face id={c.id} number={c.number} small />
+                  )}
                 </button>
               );
             })}
           </div>
           <p className="text-[14px] text-center mt-1 mb-0 min-h-[20px]">
-            {pick ? (
+            {pick?.pending ? (
+              <>
+                <b>No. {pick.number}</b> · face down. It flips when a second
+                player arrives.
+              </>
+            ) : pick ? (
               <>
                 <b>{pick.name}</b> · No. {pick.number} · {pick.total} / 600
                 {pick.final ? '' : ' (provisional)'}

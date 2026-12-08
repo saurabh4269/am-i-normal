@@ -233,7 +233,17 @@ export const Play = ({
       <div className="pt-4 pb-4">
         <div
           className="eyebrow"
-          style={boss ? { color: 'var(--sun)' } : undefined}
+          style={
+            boss
+              ? {
+                  background: 'var(--ink)',
+                  color: '#ffe548',
+                  padding: '3px 8px',
+                  display: 'inline-block',
+                  alignSelf: 'flex-start',
+                }
+              : undefined
+          }
         >
           {eyebrow}
           {tag}

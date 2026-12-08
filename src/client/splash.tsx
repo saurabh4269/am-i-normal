@@ -89,14 +89,27 @@ export const Splash = () => {
       <div className="px-5">
         <Masthead meta={editionLabel(day)} sound={false} />
       </div>
-      <DayArt day={day} className="flex-1 min-h-0 max-h-[190px]" />
+      <DayArt
+        day={day}
+        className={`flex-1 min-h-0 max-h-[190px] ${done ? '[@media(max-height:620px)]:hidden' : ''}`}
+      />
 
       <div className="px-5 pt-4 pb-4 flex flex-col">
         {done ? (
           <>
-            <div className="eyebrow">5 cards completed</div>
-            <div className="display text-[clamp(30px,9vw,40px)] leading-[1] mt-2">
-              {pending ? 'First mark' : (done.archetype?.name ?? 'Done')}.
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="eyebrow">5 cards completed</div>
+                <div className="display text-[clamp(30px,9vw,40px)] leading-[1] mt-2">
+                  {pending ? 'First mark' : (done.archetype?.name ?? 'Done')}.
+                </div>
+              </div>
+              <img
+                className="framed w-[64px] h-[64px] object-cover shrink-0 hidden [@media(max-height:620px)]:block"
+                src={`/art/puppet-${pending ? 'shrug' : 'smug'}.webp`}
+                alt=""
+                style={{ background: '#FFE548' }}
+              />
             </div>
             <p className="text-[16px] mt-2 mb-0">
               {pending ? (
