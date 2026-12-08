@@ -7,14 +7,14 @@
 - App listing: https://developers.reddit.com/apps/wait-am-i-normal
 - Subreddit: https://www.reddit.com/r/wait_am_i_normal_dev/
 - Demo post (today, #8): https://www.reddit.com/r/wait_am_i_normal_dev/comments/1yfn6xa/
-- Earlier day (#7, Dec 7): https://www.reddit.com/r/wait_am_i_normal_dev/comments/1yfnqo2/
+- Earlier days (each still playable): #7, Dec 7: https://www.reddit.com/r/wait_am_i_normal_dev/comments/1yfnqo2/ · #6, Dec 6: https://www.reddit.com/r/wait_am_i_normal_dev/comments/1yfzu78/
 - Code: not public yet (a public repo needs the owner's OK)
 
 Honest note on numbers: as of the demo, each post has real plays from one tester account (u/saurabh42). The game says so on screen ("You're first. The middle will move as people play."). The shirts on the line, medians and archetypes come only from real takes; nothing is seeded.
 
 ## Screenshots (real, from Reddit)
 
-`media/` holds the screenshots, all taken on reddit.com in Safari. `media/before-honey/` keeps the retired first design ("honey and ink" dial) for comparison.
+`media/` holds the screenshots, all taken on reddit.com in Safari: three days' feed cards (`1-phone-feed-d6/d7/d8`, and `compare-three-days.png` side by side), a card in play (`2-`), the first-respondent reveal and the boss reveal (`3-`), results and the week of lines (`4-`), and desktop (`0-`). `media/before-honey/` keeps the retired first design ("honey and ink" dial); `compare-before-after.png` puts the two side by side.
 
 ## Inspiration
 

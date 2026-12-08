@@ -6,7 +6,7 @@ A daily Reddit game built on Devvit Web. Every day there are five cards. Each ca
 
 - App: `wait-am-i-normal` · https://developers.reddit.com/apps/wait-am-i-normal
 - Demo subreddit: https://www.reddit.com/r/wait_am_i_normal_dev/
-- Daily posts: one per day in the demo subreddit; each old post keeps playing its own day
+- Daily posts: #8 https://www.reddit.com/r/wait_am_i_normal_dev/comments/1yfn6xa/ · #7 https://www.reddit.com/r/wait_am_i_normal_dev/comments/1yfnqo2/ · #6 https://www.reddit.com/r/wait_am_i_normal_dev/comments/1yfzu78/ (each old post keeps playing its own day)
 - Screenshots: `media/` (real, from reddit.com). `media/before-honey/` keeps the retired first design for comparison.
 
 ## How to play
