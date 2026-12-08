@@ -83,7 +83,7 @@ Each card's crowd is a Redis hash of 101 buckets, so a take is one `hIncrBy`, an
 | 23:14 | Bug fix: a past day nobody played is no longer frozen with placeholder middles; the daily job repairs days frozen too early (**0.0.20**) |
 | 23:21 | One-card warm-up before the official run, scored against an earlier day's real crowd, so today's crowd stays hidden (**0.0.21**) |
 | 00:24 (Dec 9) | Warm-up on a card nobody has played yet: no middle line drawn, "No takes on this card yet", and the button reads "Start my real cards". Community banner, lemon key and pinned-post colours and an ink base colour saved on r/AmINormalDaily (**0.0.22**) |
-| 00:50 (Dec 9) | Mod menu "settle finished days now" (runs the daily close early, for demoing a settled day). Installed on the playtest sub only (**0.0.23**) |
+| 00:36 (Dec 9) | Mod menu "settle finished days now" (runs the daily close early, for demoing a settled day). Installed on the playtest sub only (**0.0.23**) |
 | 00:44 (Dec 9) | Last fix batch from the round-4 judge: a pending day shows a provisional "Leaning …" title computed only from your own five answers (no crowd data); the warm-up uses the earlier card with the most real takes and is hidden when no earlier card has any; archive posts say "still open, settles with today's drawer"; the played feed card shows "you · middle · takes" in full. Installed on both subs (**0.0.24**) |
 | 01:00 (Dec 9) | Final end-to-end check on r/AmINormalDaily at 390 and 1280 px; evidence in `media/e2e/`. Build closed |
 
@@ -97,12 +97,27 @@ Built with Claude (Anthropic) as a coding agent: code, card writing, design iter
 
 ## Development
 
+From a fresh clone (Node 24, see `.nvmrc`; a Reddit account with access to developers.reddit.com):
+
 ```
 npm install
-npm run dev          # devvit playtest
-npm run test:types && npm run lint
-npm run build && node tools/mock-api.mjs 5181   # local UI harness at http://localhost:5181
+npx devvit login                      # once per machine
+# devvit.json → "dev.subreddit" is the playtest sub; change it to a small sub you moderate
+npm run dev                           # devvit playtest: builds, uploads a playtest version, installs it on that sub
 ```
+
+Open the sub, then use the subreddit menu **Am I Normal?: post today's cards** (or wait for the daily job at 00:02 UTC) to create the first post.
+
+Checks and a local UI harness (no Reddit needed; the mock server serves canned API responses):
+
+```
+npm run test:types && npm run lint && npm run test:unit
+npm run build && node tools/mock-api.mjs 5181   # http://localhost:5181
+```
+
+Release: `npm run deploy` (type-check, lint, `devvit upload`), then `npx devvit install <subreddit>`.
+
+No API keys or `.env` are needed: the app uses only Devvit's built-in Redis, scheduler and Reddit API.
 
 ## License
 

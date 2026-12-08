@@ -41,10 +41,17 @@ test('days', () => {
   assert.equal(G.baseCardsFor('2027-12-01').length, 5);
 });
 test('archetypes', () => {
-  assert.equal(G.archetypeFor([{ take: 50, guess: 50 }], [52]).id, 'queen');
-  assert.equal(G.archetypeFor([{ take: 95, guess: 60 }], [50]).id, 'oracle');
-  assert.equal(G.archetypeFor([{ take: 50, guess: 90 }], [50]).id, 'normie');
-  assert.equal(G.archetypeFor([{ take: 95, guess: 95 }], [50]).id, 'wolf');
+  assert.equal(G.archetypeFor([{ take: 50, guess: 50 }], [52]).id, 'fence-sitter');
+  assert.equal(G.archetypeFor([{ take: 80, guess: 75 }], [78]).id, 'telepath');
+  assert.equal(G.archetypeFor([{ take: 95, guess: 60 }], [50]).id, 'certified-weird');
+  assert.equal(G.archetypeFor([{ take: 60, guess: 90 }], [55]).id, 'secret-normie');
+  assert.equal(G.archetypeFor([{ take: 95, guess: 95 }], [50]).id, 'certified-weird');
+});
+test('provisional lean uses only your own answers', () => {
+  assert.equal(G.leanFor([]), null);
+  assert.equal(G.leanFor([{ take: 52, guess: 10 }]).archetype.id, 'fence-sitter');
+  assert.equal(G.leanFor([{ take: 30, guess: 30 }]).archetype.id, 'telepath');
+  assert.equal(G.leanFor([{ take: 90, guess: 40 }]).archetype.id, 'certified-weird');
 });
 test('content', () => {
   assert.equal(C.DAYS.length, 45);
