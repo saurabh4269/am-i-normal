@@ -1,3 +1,173 @@
-import { Hono } from 'hono';
+import { Hono, type Context as HonoContext } from 'hono';
+import { context, reddit } from '@devvit/web/server';
+import type {
+  CommentRequest,
+  CommentResponse,
+  ErrorResponse,
+  LabActionRequest,
+  LockRequest,
+  LockResponse,
+  PeekRequest,
+  PeekResponse,
+  PitchRequest,
+} from '../../shared/api';
+import { CARDS_PER_DAY, accuracyEmoji, clampValue, dayNumber, isDayKey } from '../../shared/game';
+import {
+  GameError,
+  buildState,
+  buildYesterday,
+  clearFlag,
+  getCards,
+  lockCard,
+  peekCrowd,
+  readOwnPlays,
+  readHist,
+  setFlag,
+  todayKey,
+} from '../core/hive';
+import { getLab, labAction, pitchCard } from '../core/lab';
+import { pinnedIdFor } from '../core/post';
+import { histMedian } from '../../shared/game';
+
 export const api = new Hono();
-api.get('/init', (c) => c.json({ ok: true }));
+
+const fail = (message: string): ErrorResponse => ({ status: 'error', message });
+
+/** The day this post plays. Posts without postData fall back to today. */
+const postDay = (): string => {
+  const data = context.postData as { dayKey?: unknown } | undefined;
+  return isDayKey(data?.dayKey) ? data.dayKey : todayKey();
+};
+
+const handle = (c: HonoContext, error: unknown) => {
+  if (error instanceof GameError) return c.json(fail(error.message), error.status);
+  console.error('api error', error);
+  return c.json(fail('The hive is buzzing too loudly. Try again in a moment.'), 500);
+};
+
+api.get('/init', async (c) => {
+  try {
+    return c.json(await buildState(postDay()));
+  } catch (error) {
+    return handle(c, error);
+  }
+});
+
+api.post('/lock', async (c) => {
+  try {
+    const body = await c.req.json<LockRequest>();
+    const day = postDay();
+    if (body.day !== day) throw new GameError('This post is for a different day.');
+    const index = Number(body.index);
+    const take = clampValue(body.take);
+    const guess = clampValue(body.guess);
+    if (!Number.isInteger(index) || index < 0 || index >= CARDS_PER_DAY || take === null || guess === null) {
+      throw new GameError('That take didn’t make sense to the hive.');
+    }
+    const reveal = await lockCard(day, index, take, guess);
+    return c.json<LockResponse>({ type: 'lock', reveal, state: await buildState(day) });
+  } catch (error) {
+    return handle(c, error);
+  }
+});
+
+api.post('/peek', async (c) => {
+  try {
+    const body = await c.req.json<PeekRequest>();
+    const day = postDay();
+    const index = Number(body.index);
+    if (body.day !== day || !Number.isInteger(index) || index < 0 || index >= CARDS_PER_DAY) {
+      throw new GameError('Unknown card.');
+    }
+    return c.json<PeekResponse>({ type: 'peek', crowd: await peekCrowd(day, index) });
+  } catch (error) {
+    return handle(c, error);
+  }
+});
+
+api.get('/yesterday', async (c) => {
+  try {
+    return c.json(await buildYesterday(postDay()));
+  } catch (error) {
+    return handle(c, error);
+  }
+});
+
+api.get('/lab', async (c) => {
+  try {
+    return c.json(await getLab());
+  } catch (error) {
+    return handle(c, error);
+  }
+});
+
+api.post('/lab/pitch', async (c) => {
+  try {
+    const body = await c.req.json<PitchRequest>();
+    await pitchCard(body.subject, body.spectrum);
+    return c.json(await getLab());
+  } catch (error) {
+    return handle(c, error);
+  }
+});
+
+api.post('/lab/action', async (c) => {
+  try {
+    const body = await c.req.json<LabActionRequest>();
+    await labAction(body.id, body.action);
+    return c.json(await getLab());
+  } catch (error) {
+    return handle(c, error);
+  }
+});
+
+// Comments are posted as the player, only after they confirm a preview in the UI.
+// Score-only -> reply to the pinned prompt. With their own words -> top level.
+// See reddit/docs/docs/guides/best-practices/game-score-comments.md
+api.post('/comment', async (c) => {
+  try {
+    const { postId, userId } = context;
+    if (!postId || !userId) throw new GameError('Log in to comment.', 401);
+    const body = await c.req.json<CommentRequest>();
+    const day = postDay();
+    if (body.day !== day) throw new GameError('This post is for a different day.');
+    const plays = (await readOwnPlays(day)) ?? [];
+    if (plays.length < CARDS_PER_DAY) throw new GameError('Finish all five cards first.');
+
+    if (body.kind === 'result') {
+      if (!(await setFlag(day, 'sr'))) throw new GameError('You already posted today’s result.', 409);
+      const hists = await Promise.all(plays.map((_, i) => readHist(day, i)));
+      const meds = hists.map(histMedian);
+      const total = plays.reduce((a, p) => a + p.s, 0);
+      const row = plays.map((p, i) => accuracyEmoji(p.g, meds[i] ?? 50)).join('');
+      const text = `Hivemind #${dayNumber(day)} · ${total}/600\n\n${row}`;
+      try {
+        const parent = await pinnedIdFor(postId);
+        const comment = await reddit.submitComment({ id: parent, text, runAs: 'USER' });
+        return c.json<CommentResponse>({ type: 'comment', commentId: comment.id });
+      } catch (error) {
+        await clearFlag(day, 'sr');
+        throw error;
+      }
+    }
+
+    if (body.kind === 'defend') {
+      const text = typeof body.text === 'string' ? body.text.trim() : '';
+      if (text.length < 20 || text.length > 2000) throw new GameError('Add a sentence or two of your own (20+ characters).');
+      const cards = await getCards(day);
+      const card = cards[Number(body.index)];
+      if (!card) throw new GameError('Pick one of today’s cards.');
+      if (!(await setFlag(day, 'df'))) throw new GameError('You already defended a take today.', 409);
+      try {
+        const comment = await reddit.submitComment({ id: postId, text, runAs: 'USER' });
+        return c.json<CommentResponse>({ type: 'comment', commentId: comment.id });
+      } catch (error) {
+        await clearFlag(day, 'df');
+        throw error;
+      }
+    }
+    throw new GameError('Unknown comment type.');
+  } catch (error) {
+    return handle(c, error);
+  }
+});

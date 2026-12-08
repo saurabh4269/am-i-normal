@@ -1,0 +1,229 @@
+// Pure game logic shared by client and server. No I/O here.
+import { DAYS, SPECTRA, type Spectrum } from './cards';
+
+export const CARDS_PER_DAY = 5;
+export const BOSS_INDEX = 4;
+export const MAX_SCORE = 600;
+/** Hivemind #1 ran on this UTC day. */
+export const EPOCH_DAY = '2026-12-01';
+
+export type Card = {
+  subject: string;
+  left: string;
+  right: string;
+  spectrum: string;
+  /** Set when the card came from the Card Lab. */
+  author?: string;
+};
+
+// ---------- days ----------
+
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+export const isDayKey = (v: unknown): v is string => typeof v === 'string' && DAY_RE.test(v);
+
+export const dayKeyOf = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
+
+const dayMs = (day: string): number => Date.parse(`${day}T00:00:00Z`);
+
+export const addDays = (day: string, n: number): string => dayKeyOf(dayMs(day) + n * 86_400_000);
+
+export const dayNumber = (day: string): number =>
+  Math.round((dayMs(day) - dayMs(EPOCH_DAY)) / 86_400_000) + 1;
+
+export const prettyDay = (day: string): string =>
+  new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+
+// ---------- cards ----------
+
+export const spectrumById = (id: string): Spectrum =>
+  SPECTRA.find((s) => s.id === id) ?? SPECTRA[0]!;
+
+export const toCard = (subject: string, spectrumId: string, author?: string): Card => {
+  const sp = spectrumById(spectrumId);
+  const card: Card = { subject, left: sp.left, right: sp.right, spectrum: sp.id };
+  if (author) card.author = author;
+  return card;
+};
+
+/** The bundled cards for a day. Content cycles after the last authored day. */
+export const baseCardsFor = (day: string): Card[] => {
+  const n = dayNumber(day);
+  const idx = (((n - 1) % DAYS.length) + DAYS.length) % DAYS.length;
+  return DAYS[idx]!.map((c) => toCard(c.s, c.sp));
+};
+
+// ---------- histograms ----------
+
+/** 101 buckets, index = value 0..100. */
+export type Hist = number[];
+
+export const emptyHist = (): Hist => new Array<number>(101).fill(0);
+
+export const histTotal = (h: Hist): number => h.reduce((a, b) => a + b, 0);
+
+/** Lower median of all takes; 50 when empty. */
+export const histMedian = (h: Hist): number => {
+  const n = histTotal(h);
+  if (n === 0) return 50;
+  const target = Math.ceil(n / 2);
+  let acc = 0;
+  for (let v = 0; v <= 100; v++) {
+    acc += h[v] ?? 0;
+    if (acc >= target) {
+      if (n % 2 === 0 && acc === target) {
+        // even count, median falls between v and the next non-empty bucket
+        for (let w = v + 1; w <= 100; w++) {
+          if ((h[w] ?? 0) > 0) return Math.round((v + w) / 2);
+        }
+      }
+      return v;
+    }
+  }
+  return 50;
+};
+
+/** Share (0..1) of takes within ±radius of value. */
+export const shareNear = (h: Hist, value: number, radius = 10): number => {
+  const n = histTotal(h);
+  if (n === 0) return 0;
+  let c = 0;
+  for (let v = Math.max(0, value - radius); v <= Math.min(100, value + radius); v++) c += h[v] ?? 0;
+  return c / n;
+};
+
+/** Standard deviation of takes; how split the hive is. */
+export const histSpread = (h: Hist): number => {
+  const n = histTotal(h);
+  if (n === 0) return 0;
+  let sum = 0;
+  for (let v = 0; v <= 100; v++) sum += v * (h[v] ?? 0);
+  const mean = sum / n;
+  let sq = 0;
+  for (let v = 0; v <= 100; v++) sq += (h[v] ?? 0) * (v - mean) ** 2;
+  return Math.sqrt(sq / n);
+};
+
+/** Sparse encoding for the wire: [value, count, value, count, ...]. */
+export const packHist = (h: Hist): number[] => {
+  const out: number[] = [];
+  h.forEach((c, v) => {
+    if (c > 0) out.push(v, c);
+  });
+  return out;
+};
+
+export const unpackHist = (packed: number[]): Hist => {
+  const h = emptyHist();
+  for (let i = 0; i + 1 < packed.length; i += 2) {
+    const v = packed[i]!;
+    if (v >= 0 && v <= 100) h[v] = (h[v] ?? 0) + packed[i + 1]!;
+  }
+  return h;
+};
+
+// ---------- scoring ----------
+
+export const clampValue = (v: unknown): number | null => {
+  if (typeof v !== 'number' || !Number.isFinite(v)) return null;
+  return Math.min(100, Math.max(0, Math.round(v)));
+};
+
+export const multiplier = (i: number): number => (i === BOSS_INDEX ? 2 : 1);
+
+export const cardScore = (guess: number, median: number, i: number): number =>
+  Math.max(0, 100 - Math.abs(guess - median)) * multiplier(i);
+
+export type Archetype = { id: string; name: string; line: string };
+
+export const ARCHETYPES: Record<string, Archetype> = {
+  queen: {
+    id: 'queen',
+    name: 'Queen Bee',
+    line: 'You don’t read the room. You are the room.',
+  },
+  telepath: {
+    id: 'telepath',
+    name: 'Telepath',
+    line: 'Mainstream, and you know it. Comfortable, accurate, a tiny bit smug.',
+  },
+  oracle: {
+    id: 'oracle',
+    name: 'Oracle of the Weird',
+    line: 'You know you’re odd, and you know exactly how odd.',
+  },
+  normie: {
+    id: 'normie',
+    name: 'Secret Normie',
+    line: 'You thought you were the rebel. You’re the median, and that’s lovely.',
+  },
+  wolf: {
+    id: 'wolf',
+    name: 'Lone Wolf',
+    line: 'You assumed everyone agreed with you. Bold. Beautiful. Wrong.',
+  },
+};
+
+export type PlayRecord = { take: number; guess: number };
+
+/** err = how far your hive guesses were from the median; odd = how far your own takes were. */
+export const archetypeFor = (plays: PlayRecord[], medians: number[]): Archetype => {
+  if (plays.length === 0) return ARCHETYPES.telepath!;
+  let err = 0;
+  let odd = 0;
+  plays.forEach((p, i) => {
+    const m = medians[i] ?? 50;
+    err += Math.abs(p.guess - m);
+    odd += Math.abs(p.take - m);
+  });
+  err /= plays.length;
+  odd /= plays.length;
+  if (err <= 6) return ARCHETYPES.queen!;
+  if (err <= 15) return odd <= 18 ? ARCHETYPES.telepath! : ARCHETYPES.oracle!;
+  return odd <= 18 ? ARCHETYPES.normie! : ARCHETYPES.wolf!;
+};
+
+/** One emoji per card for the share line: how close your hive guess was. */
+export const accuracyEmoji = (guess: number, median: number): string => {
+  const d = Math.abs(guess - median);
+  if (d <= 5) return '🟡';
+  if (d <= 15) return '🟠';
+  if (d <= 30) return '🟤';
+  return '⚫';
+};
+
+/** "leaning <pole>" description used for screen readers and comment prefills. */
+export const describeValue = (v: number, card: Pick<Card, 'left' | 'right'>): string => {
+  if (v >= 45 && v <= 55) return 'right in the middle';
+  const pole = v < 50 ? card.left : card.right;
+  const strength = Math.abs(v - 50);
+  if (strength >= 40) return `firmly ${pole.toLowerCase()}`;
+  if (strength >= 20) return `leaning ${pole.toLowerCase()}`;
+  return `slightly ${pole.toLowerCase()}`;
+};
+
+// ---------- moderation ----------
+
+// A short, deliberately conservative list. Card Lab text is also length-capped,
+// attributed to its author, reportable, and approved by a moderator before it runs.
+const BLOCKED = [
+  'fuck', 'shit', 'cunt', 'bitch', 'nigg', 'fag', 'retard', 'whore', 'slut', 'rape',
+  'nazi', 'kill yourself', 'kys', 'porn', 'dick', 'cock', 'pussy', 'tits',
+];
+
+export const containsBlocked = (text: string): boolean => {
+  const t = text.toLowerCase().replace(/[^a-z ]/g, '');
+  return BLOCKED.some((w) => t.includes(w));
+};
+
+export const cleanSubject = (raw: unknown): string | null => {
+  if (typeof raw !== 'string') return null;
+  const s = raw.replace(/\s+/g, ' ').trim();
+  if (s.length < 4 || s.length > 70) return null;
+  if (/https?:|www\.|\bu\/|\br\//i.test(s)) return null;
+  return s;
+};

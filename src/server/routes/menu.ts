@@ -1,20 +1,53 @@
 import { Hono } from 'hono';
 import type { UiResponse } from '@devvit/web/shared';
 import { context } from '@devvit/web/server';
+import { isDayKey } from '../../shared/game';
 import { createPost } from '../core/post';
+import { todayKey } from '../core/hive';
 
 export const menu = new Hono();
 
-// Moderator menu item: post today's puzzle now (the scheduler also does this daily).
+const go = (postId: string): UiResponse => ({
+  navigateTo: `https://reddit.com/r/${context.subredditName}/comments/${postId}`,
+});
+
+// Moderator: post today's cards now (the scheduler also does this daily).
 menu.post('/post-create', async (c) => {
   try {
     const post = await createPost();
-    return c.json<UiResponse>(
-      { navigateTo: `https://reddit.com/r/${context.subredditName}/comments/${post.id}` },
-      200
-    );
+    return c.json<UiResponse>(go(post.id), 200);
   } catch (error) {
-    console.error(`Error creating post: ${error}`);
-    return c.json<UiResponse>({ showToast: 'Failed to create post' }, 400);
+    console.error('post-create failed', error);
+    return c.json<UiResponse>({ showToast: 'Could not create the post' }, 400);
+  }
+});
+
+// Moderator: post an earlier day (for archives and catch-up).
+menu.post('/post-day', (c) =>
+  c.json<UiResponse>({
+    showForm: {
+      name: 'dayForm',
+      form: {
+        title: 'Post a Hivemind day',
+        acceptLabel: 'Post',
+        fields: [{ type: 'string', name: 'day', label: 'Day (YYYY-MM-DD, today or earlier)', defaultValue: todayKey() }],
+      },
+    },
+  })
+);
+
+export const forms = new Hono();
+
+forms.post('/post-day', async (c) => {
+  const { day } = await c.req.json<{ day?: string }>();
+  if (!isDayKey(day) || day > todayKey() || day < '2026-12-01') {
+    return c.json<UiResponse>({ showToast: 'Use a date from 2026-12-01 to today' });
+  }
+  try {
+    const post = await createPost(day);
+    return c.json<UiResponse>(go(post.id));
+  } catch (error) {
+    console.error('post-day failed', error);
+    return c.json<UiResponse>({ showToast: 'Could not create the post' });
   }
 });

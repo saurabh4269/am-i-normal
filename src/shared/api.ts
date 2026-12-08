@@ -1,1 +1,120 @@
+import type { Card } from './game';
 
+/** The crowd for one card. hist is packed: [value, count, ...]. */
+export type Crowd = {
+  hist: number[];
+  n: number;
+  median: number;
+};
+
+export type CardPlay = {
+  take: number;
+  guess: number;
+  /** Score against the median at the time it was revealed (or settled). */
+  score: number;
+};
+
+export type Reveal = {
+  index: number;
+  crowd: Crowd;
+  play: CardPlay;
+  /** Share 0..1 of the hive within ±10 of your take. */
+  near: number;
+};
+
+export type LeaderRow = { rank: number; username: string; score: number };
+
+export type Standing = {
+  /** Players with a complete run today. */
+  players: number;
+  /** 0..100: share of other players you beat. null when fewer than 5 players. */
+  percentile: number | null;
+  rank: number | null;
+};
+
+export type CivilWar = { index: number; subject: string; crowd: Crowd; spread: number };
+
+export type PlayerStats = { streak: number; best: number; days: number };
+
+export type MyDay = {
+  /** One entry per locked card, in order. */
+  plays: CardPlay[];
+  complete: boolean;
+  total: number;
+  archetype: { id: string; name: string; line: string } | null;
+  final: boolean;
+  sharedResult: boolean;
+  defended: boolean;
+};
+
+export type InitResponse = {
+  type: 'init';
+  day: string;
+  number: number;
+  isToday: boolean;
+  cards: Card[];
+  username: string | null;
+  isMod: boolean;
+  /** Has played fewer than 2 days: show the contextual hints on every card. */
+  newbie: boolean;
+  /** Distinct players who locked in card 1 today. */
+  players: number;
+  /** Card 1's crowd, only when at least 5 takes exist (no spoilers below that). */
+  previewCrowd: Crowd | null;
+  mine: MyDay | null;
+  /** Full crowds for every card, only once you've completed the day. */
+  crowds: Crowd[] | null;
+  standing: Standing | null;
+  civilWar: CivilWar | null;
+  top: LeaderRow[];
+  stats: PlayerStats | null;
+  settled: boolean;
+};
+
+export type LockRequest = { day: string; index: number; take: number; guess: number };
+export type LockResponse = { type: 'lock'; reveal: Reveal; state: InitResponse };
+
+export type PeekRequest = { day: string; index: number };
+export type PeekResponse = { type: 'peek'; crowd: Crowd };
+
+export type YesterdayResponse = {
+  type: 'yesterday';
+  day: string;
+  number: number;
+  cards: Card[];
+  crowds: Crowd[];
+  top: LeaderRow[];
+  mine: { total: number; rank: number | null; plays: CardPlay[] } | null;
+  players: number;
+  civilWar: CivilWar | null;
+  settled: boolean;
+};
+
+export type LabCard = {
+  id: string;
+  subject: string;
+  spectrum: string;
+  author: string;
+  votes: number;
+  votedByMe: boolean;
+  mine: boolean;
+  status: 'pending' | 'approved';
+};
+
+export type LabResponse = {
+  type: 'lab';
+  pending: LabCard[];
+  approved: LabCard[];
+  isMod: boolean;
+  pitchedToday: boolean;
+};
+
+export type PitchRequest = { subject: string; spectrum: string };
+export type LabActionRequest = { id: string; action: 'vote' | 'report' | 'approve' | 'remove' };
+
+export type CommentRequest =
+  | { kind: 'result'; day: string }
+  | { kind: 'defend'; day: string; index: number; text: string };
+export type CommentResponse = { type: 'comment'; commentId: string };
+
+export type ErrorResponse = { status: 'error'; message: string };

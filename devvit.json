@@ -4,14 +4,27 @@
   "post": {
     "dir": "dist/client",
     "entrypoints": {
-      "default": { "inline": true, "entry": "splash.html", "height": "tall" },
-      "game": { "entry": "game.html" }
+      "default": {
+        "inline": true,
+        "entry": "splash.html",
+        "height": "tall"
+      },
+      "game": {
+        "entry": "game.html"
+      }
     }
   },
-  "server": { "dir": "dist/server", "entry": "index.cjs" },
+  "server": {
+    "dir": "dist/server",
+    "entry": "index.cjs"
+  },
   "permissions": {
     "redis": true,
-    "reddit": { "asUser": ["SUBMIT_COMMENT"] }
+    "reddit": {
+      "asUser": [
+        "SUBMIT_COMMENT"
+      ]
+    }
   },
   "menu": {
     "items": [
@@ -21,14 +34,32 @@
         "location": "subreddit",
         "forUserType": "moderator",
         "endpoint": "/internal/menu/post-create"
+      },
+      {
+        "label": "Hivemind: post an earlier day",
+        "description": "Create the post for a past day's cards",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/post-day"
       }
     ]
   },
   "scheduler": {
     "tasks": {
-      "daily-post": { "endpoint": "/internal/scheduler/daily-post", "cron": "2 0 * * *" }
+      "daily-post": {
+        "endpoint": "/internal/scheduler/daily-post",
+        "cron": "2 0 * * *"
+      }
     }
   },
-  "triggers": { "onAppInstall": "/internal/triggers/on-app-install" },
-  "scripts": { "dev": "vite build --watch", "build": "vite build" }
+  "triggers": {
+    "onAppInstall": "/internal/triggers/on-app-install"
+  },
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "vite build"
+  },
+  "forms": {
+    "dayForm": "/internal/forms/post-day"
+  }
 }
