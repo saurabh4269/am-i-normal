@@ -18,7 +18,7 @@ export type Reveal = {
   index: number;
   crowd: Crowd;
   play: CardPlay;
-  /** Share 0..1 of the hive within ±10 of your take. */
+  /** Share 0..1 of the crowd within ±10 of your take. */
   near: number;
 };
 
@@ -89,6 +89,20 @@ export type YesterdayResponse = {
   civilWar: CivilWar | null;
   settled: boolean;
 };
+
+export type DaySummary = {
+  day: string;
+  number: number;
+  subject: string;
+  left: string;
+  right: string;
+  /** Card 1's real crowd for that day. */
+  crowd: Crowd;
+  /** Link to that day's post on this subreddit, when one is known. */
+  url: string | null;
+  current: boolean;
+};
+export type DaysResponse = { type: 'days'; days: DaySummary[] };
 
 export type LabCard = {
   id: string;

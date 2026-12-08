@@ -36,7 +36,7 @@ const audio = (): AudioContext | null => {
   }
 };
 
-/** A tiny wooden tick, for needle detents. */
+/** A tiny wooden tick. */
 export const tick = () => {
   const a = audio();
   if (!a) return;
@@ -54,7 +54,7 @@ export const tick = () => {
   o.stop(t + 0.06);
 };
 
-/** Brass "clunk" on lock-in. */
+/** A quiet wooden click when the pegs go in. */
 export const clunk = () => {
   const a = audio();
   if (!a) return;
@@ -70,38 +70,6 @@ export const clunk = () => {
   o.connect(g).connect(a.destination);
   o.start(t);
   o.stop(t + 0.2);
-};
-
-/** The hive: two detuned low sines with a slow tremolo, swelling as the bees land. */
-export const hum = (seconds = 1.1) => {
-  const a = audio();
-  if (!a) return;
-  const t = a.currentTime;
-  const out = a.createGain();
-  out.gain.setValueAtTime(0.0001, t);
-  out.gain.exponentialRampToValueAtTime(0.09, t + seconds * 0.6);
-  out.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
-  const trem = a.createOscillator();
-  const tremGain = a.createGain();
-  trem.frequency.value = 23;
-  tremGain.gain.value = 0.04;
-  trem.connect(tremGain).connect(out.gain);
-  [174, 177.5, 348].forEach((f, i) => {
-    const o = a.createOscillator();
-    o.type = i === 2 ? 'triangle' : 'sawtooth';
-    o.frequency.value = f;
-    const g = a.createGain();
-    g.gain.value = i === 2 ? 0.25 : 0.18;
-    const lp = a.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.value = 700;
-    o.connect(g).connect(lp).connect(out);
-    o.start(t);
-    o.stop(t + seconds + 0.05);
-  });
-  out.connect(a.destination);
-  trem.start(t);
-  trem.stop(t + seconds + 0.05);
 };
 
 /** Two-note chime for a great read. */

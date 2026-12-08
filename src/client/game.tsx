@@ -7,7 +7,8 @@ import { api } from './lib';
 import { Play, type LocalRun, type Mode } from './Play';
 import { Result, modelFromLocal, modelFromState, type ResultModel } from './Result';
 import { Lab, Yesterday } from './Extras';
-import { Header, Pips, Spinner } from './ui';
+import { editionLabel } from '../shared/game';
+import { Arrow, Loading, Masthead, useDayPalette } from './ui';
 
 type View =
   | { name: 'play'; mode: Mode; start: number; run: number }
@@ -43,6 +44,8 @@ export const App = () => {
     fetchState();
   }, [fetchState]);
 
+  useDayPalette(state?.day);
+
   const onPips = useCallback((done: number, current: number) => setPips({ done, current }), []);
 
   useEffect(() => {
@@ -52,10 +55,13 @@ export const App = () => {
   if (error) {
     return (
       <Shell>
-        <div className="flex flex-col items-center gap-4 py-20 text-center">
-          <p className="text-[var(--wax-dim)]">{error}</p>
-          <button type="button" className="btn btn-honey" onClick={load}>
-            Try again
+        <Masthead meta="" />
+        <div className="flex flex-col gap-4 py-16" role="alert">
+          <h2 className="display text-[28px] leading-tight m-0">The line didn’t load.</h2>
+          <p className="text-[16px] m-0 muted">{error}</p>
+          <button type="button" className="btn btn-primary" onClick={load}>
+            <span>Try again</span>
+            <Arrow />
           </button>
         </div>
       </Shell>
@@ -64,25 +70,19 @@ export const App = () => {
   if (!state || !view) {
     return (
       <Shell>
-        <Spinner />
+        <Masthead meta="" />
+        <Loading />
       </Shell>
     );
   }
 
-  const header = (onBack?: () => void, showPips = false) => (
-    <Header
-      number={state.number}
-      day={state.day}
-      isToday={state.isToday}
-      onBack={onBack}
-      right={showPips ? <Pips done={pips.done} current={pips.current} /> : undefined}
-    />
-  );
+  const date = `${editionLabel(state.day)}${state.isToday ? '' : ' · archive'}`;
+  const header = (onBack?: () => void, meta: string = date) => <Masthead meta={meta} onBack={onBack} />;
 
   if (view.name === 'play') {
     return (
       <Shell>
-        {header(undefined, true)}
+        {header(undefined, `No. ${state.number} · Card ${Math.min(pips.current + 1, 5)}/5`)}
         <Play
           key={`${view.mode}-${view.run}`}
           state={state}
@@ -118,13 +118,13 @@ export const App = () => {
     return (
       <Shell>
         {header()}
-        <Spinner />
+        <Loading />
       </Shell>
     );
   }
   return (
     <Shell>
-      {header()}
+      {header(undefined, date)}
       <Result
         m={model}
         onPractice={() => setView({ name: 'play', mode: state.mine?.complete ? 'practice' : state.username ? 'scored' : 'guest', start: 0, run: Date.now() % 1e9 })}
@@ -140,7 +140,7 @@ export const App = () => {
 };
 
 const Shell = ({ children }: { children: ReactNode }) => (
-  <main className="mx-auto w-full max-w-[520px] min-h-[100dvh] flex flex-col px-4 pb-[max(16px,env(safe-area-inset-bottom))]">{children}</main>
+  <main className="mx-auto w-full max-w-[480px] min-h-[100dvh] flex flex-col px-5 pb-[max(16px,env(safe-area-inset-bottom,0px))]">{children}</main>
 );
 
 createRoot(document.getElementById('root')!).render(

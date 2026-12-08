@@ -1,5 +1,7 @@
 # Am I Normal? (codename Hivemind): design
 
+> **Superseded (2026-12-08).** The shipped UI is "Laundry Line" (clothesline, orange you-shirt, striped guess shirt); see `../../explore/astra-round3/NOTES.md` and `../../explore/astra-mockups/NOTES.md`. This file records the retired "honey and ink" dial design and the original experience plan.
+
 > Where do you stand, and where does everyone else?
 
 Five cards a day. On each one you set two needles on a brass gauge: where **you** stand, and where you think **the hive** (everyone who played today) stands. Lock in and the real crowd swarms onto the dial. You score on reading the room, not on being right.

@@ -1,4 +1,4 @@
-// Hivemind card content: spectra (dials) and 45 days of 5 cards each.
+// Am I Normal? card content: spectra (dials) and 45 days of 5 cards each.
 // Card index 4 of each day is the "boss" card (the most divisive of the day).
 
 export type Spectrum = { id: string; left: string; right: string };

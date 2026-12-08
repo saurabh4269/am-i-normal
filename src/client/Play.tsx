@@ -1,27 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CardPlay, Crowd, InitResponse, LockResponse, PeekResponse } from '../shared/api';
-import {
-  BOSS_INDEX,
-  CARDS_PER_DAY,
-  cardScore,
-  describeValue,
-  histMedian,
-  histTotal,
-  packHist,
-  shareNear,
-  unpackHist,
-  type Card,
-} from '../shared/game';
-import { chime, clunk, haptic, hum } from './fx';
-import { Gauge, type Needle } from './Gauge';
+import { BOSS_INDEX, CARDS_PER_DAY, cardScore, histMedian, histTotal, packHist, unpackHist, type Card } from '../shared/game';
+import { chime, clunk, haptic } from './fx';
 import { api } from './lib';
-import { CountUp, Poles } from './ui';
+import { Line, fmtMedian } from './Line';
+import { Arrow } from './ui';
 
 export type Mode = 'scored' | 'guest' | 'practice';
 
 export type LocalRun = { plays: CardPlay[]; crowds: Crowd[] };
 
-type Revealed = { crowd: Crowd; play: CardPlay; near: number };
+type Revealed = { crowd: Crowd; play: CardPlay };
 
 /**
  * Adds the player's own take to a crowd they only peeked at (guest / practice).
@@ -33,16 +22,6 @@ const withSelf = (crowd: Crowd, take: number, replaces?: number): Crowd => {
   if (replaces != null && (h[replaces] ?? 0) > 0) h[replaces] = (h[replaces] ?? 0) - 1;
   h[take] = (h[take] ?? 0) + 1;
   return { hist: packHist(h), n: histTotal(h), median: histMedian(h) };
-};
-
-const tagLine = (r: Revealed): string => {
-  const others = r.crowd.n - 1;
-  if (others <= 0) return 'You’re the first bee on this card. The hive will gather around you.';
-  if (others < 4) return `Only ${others + 1} takes so far. This median will move as the hive arrives.`;
-  const pct = Math.round(r.near * 100);
-  if (pct >= 40) return `You stand with ${pct}% of the hive.`;
-  if (pct < 15) return `You’re in the ${Math.max(1, pct)}%. Out on the edge of the swarm.`;
-  return `${pct}% of the hive stands near you.`;
 };
 
 export const Play = ({
@@ -63,240 +42,179 @@ export const Play = ({
   const [index, setIndex] = useState(startIndex);
   const [take, setTake] = useState(50);
   const [guess, setGuess] = useState(50);
-  const [touched, setTouched] = useState<{ take: boolean; guess: boolean }>({ take: false, guess: false });
+  const [touched, setTouched] = useState({ take: false, guess: false });
   const [phase, setPhase] = useState<'set' | 'locking' | 'revealed'>('set');
   const [revealed, setRevealed] = useState<Revealed | null>(null);
   const [pendingState, setPendingState] = useState<InitResponse | null>(null);
-  const [slow, setSlow] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const local = useRef<LocalRun>({ plays: [], crowds: [] });
+  const lockBtn = useRef<HTMLButtonElement>(null);
+  const nextBtn = useRef<HTMLButtonElement>(null);
 
   const card: Card = state.cards[index]!;
   const boss = index === BOSS_INDEX;
-  const teaching = state.newbie || index === 0;
+  const last = index >= CARDS_PER_DAY - 1;
 
   useEffect(() => {
     onPips(index + (phase === 'revealed' ? 1 : 0), index);
   }, [index, phase, onPips]);
 
-  const stage: Needle | null = !touched.take ? 'take' : !touched.guess ? 'guess' : null;
-  const hint =
-    stage === 'take'
-      ? 'Where do you stand?'
-      : stage === 'guess'
-        ? 'Now: where will everyone else land?'
-        : 'Happy with both? Lock it in.';
+  useEffect(() => {
+    if (error) lockBtn.current?.focus();
+  }, [error]);
 
-  const change = (which: Needle, v: number) => {
+  const setT = (v: number) => {
     if (phase !== 'set') return;
-    if (which === 'take') setTake(v);
-    else setGuess(v);
+    setTake(v);
+    setTouched((t) => ({ ...t, take: true }));
   };
-  const release = (which: Needle) => {
-    if (which === 'take' && !touched.take) {
-      setGuess(take);
-    }
-    setTouched((t) => ({ ...t, [which]: true }));
+  const setG = (v: number) => {
+    if (phase !== 'set') return;
+    setGuess(v);
+    setTouched((t) => ({ ...t, guess: true }));
   };
+  const ready = touched.take && touched.guess;
 
   const finishReveal = (r: Revealed) => {
     setRevealed(r);
     setPhase('revealed');
-    hum(1.2);
-    if (r.play.score / (boss ? 2 : 1) >= 90) {
-      window.setTimeout(() => {
-        chime();
-        haptic([10, 40, 10]);
-      }, 1300);
-    }
+    const close = Math.abs(r.play.guess - r.crowd.median) <= 10;
+    window.setTimeout(() => {
+      if (close) chime();
+      nextBtn.current?.focus({ preventScroll: true });
+    }, 560);
   };
 
   const lock = () => {
-    if (phase !== 'set' || !touched.take || !touched.guess) return;
+    if (phase !== 'set' || !ready) return;
     setPhase('locking');
     setError(null);
     clunk();
-    haptic(12);
-    const slowTimer = window.setTimeout(() => setSlow(true), 2500);
-    const done = () => {
-      window.clearTimeout(slowTimer);
-      setSlow(false);
+    haptic(8);
+    const fail = (e: Error) => {
+      // keep both shirts exactly where they were
+      setPhase('set');
+      setError(e.message);
     };
     if (mode === 'scored') {
       api<LockResponse>('/api/lock', { day: state.day, index, take, guess })
         .then((res) => {
-          done();
           setPendingState(res.state);
-          finishReveal({ crowd: res.reveal.crowd, play: res.reveal.play, near: res.reveal.near });
+          finishReveal({ crowd: res.reveal.crowd, play: res.reveal.play });
         })
-        .catch((e: Error) => {
-          done();
-          setPhase('set');
-          setError(e.message);
-        });
+        .catch(fail);
     } else {
       api<PeekResponse>('/api/peek', { day: state.day, index })
         .then((res) => {
-          done();
           const crowd = withSelf(res.crowd, take, state.mine?.plays[index]?.take);
-          const score = cardScore(guess, crowd.median, index);
-          const r: Revealed = { crowd, play: { take, guess, score }, near: shareNear(unpackHist(crowd.hist), take) };
-          local.current.plays[index] = r.play;
+          const play = { take, guess, score: cardScore(guess, crowd.median, index) };
+          local.current.plays[index] = play;
           local.current.crowds[index] = crowd;
-          finishReveal(r);
+          finishReveal({ crowd, play });
         })
-        .catch((e: Error) => {
-          done();
-          setPhase('set');
-          setError(e.message);
-        });
+        .catch(fail);
     }
   };
 
   const next = () => {
     if (phase !== 'revealed') return;
-    if (index >= CARDS_PER_DAY - 1) {
+    if (last) {
       if (mode === 'scored' && pendingState) onState(pendingState);
       else onLocalDone(local.current);
       return;
     }
-    if (mode === 'scored' && pendingState) {
-      // keep the latest server view without leaving the play screen
-      setPendingState(null);
-    }
+    if (mode === 'scored') setPendingState(null);
     setIndex(index + 1);
     setTake(50);
     setGuess(50);
     setTouched({ take: false, guess: false });
     setRevealed(null);
     setPhase('set');
+    window.scrollTo({ top: 0 });
   };
 
   const r = revealed;
   const off = r ? Math.abs(r.play.guess - r.crowd.median) : 0;
-  const base = Math.max(0, 100 - off);
+  const offText = off === 0 ? 'Right on the peg!' : `${Number.isInteger(off) ? off : off.toFixed(1)} away`;
+  const first = r ? r.crowd.n <= 1 : false;
+  const eyebrow = boss ? 'Double points · card 5 of 5' : index === 0 && startIndex === 0 ? (state.isToday ? 'Today’s first card' : 'First card') : `Card ${index + 1} of 5`;
+  const tag = mode === 'practice' ? ' · practice' : mode === 'guest' ? ' · not saved' : '';
 
   return (
-    <div className="flex flex-col gap-2 flex-1" key={index}>
-      <div className="fade-up">
-        <div className="flex items-center gap-2">
-          <span className="label" style={boss ? { color: 'var(--ember)' } : undefined}>
-            {boss ? 'Boss card · double points' : `Card ${index + 1} of 5`}
-          </span>
-          {mode === 'practice' && <span className="label text-[var(--pollen)]">· practice</span>}
-          {mode === 'guest' && <span className="label text-[var(--pollen)]">· not saved</span>}
+    <div className="flex flex-col flex-1" key={index}>
+      <div className="pt-5 pb-5">
+        <div className="eyebrow" style={boss ? { color: 'var(--sun)' } : undefined}>
+          {eyebrow}
+          {phase === 'revealed' ? ' · reveal' : ''}
+          {tag}
         </div>
-        <h2 className="display text-[clamp(24px,7.2vw,32px)] leading-[1.1] font-[620] mt-1.5 min-h-[3.3em] flex items-end">
-          {card.subject}
-        </h2>
-        {card.author && <div className="text-[13px] text-[var(--honey-hi)] mt-1">Card by u/{card.author}</div>}
+        <h2 className="display text-[clamp(30px,8.6vw,38px)] leading-[1.04] m-0 mt-2.5 min-h-[2.08em]">{card.subject}</h2>
+        {card.author && <div className="text-[14px] muted mt-2">Card by u/{card.author}</div>}
       </div>
 
-      <div className="relative mt-1">
-        <Gauge
+      <div className="-mx-5">
+        <Line
           take={take}
-          guess={touched.take || phase !== 'set' ? guess : null}
-          boss={boss}
-          interactive={phase === 'set'}
-          prefer={stage}
-          onChange={change}
-          onRelease={release}
-          labels={teaching || phase === 'revealed'}
-          ghost={teaching && phase === 'set' ? stage : null}
-          reveal={r ? { hist: r.crowd.hist, median: r.crowd.median, take: r.play.take, guess: r.play.guess, showMedian: true } : null}
-          ariaLabel={`${card.subject}: a dial from ${card.left} to ${card.right}`}
-          leftLabel={card.left}
-          rightLabel={card.right}
+          guess={guess}
+          phase={phase}
+          touched={touched}
+          onTake={setT}
+          onGuess={setG}
+          reveal={r ? { hist: r.crowd.hist, median: r.crowd.median, n: r.crowd.n, includesYou: true } : null}
+          left={card.left}
+          right={card.right}
+          subject={card.subject}
         />
-        {phase === 'set' && !touched.take && (
-          <div className="absolute left-1/2 -translate-x-1/2 bottom-[22%] pointer-events-none">
-            <svg width="48" height="12" viewBox="0 0 48 12" className="breathe" aria-hidden="true">
-              <path d="M2 6h44M8 1 2 6l6 5M40 1l6 5-6 5" stroke="#f4a71c" strokeWidth="2" fill="none" strokeLinecap="round" />
-            </svg>
-          </div>
-        )}
-      </div>
-      <Poles left={card.left} right={card.right} />
-      {phase !== 'revealed' && (
-        <p
-          className={`text-center text-[16px] font-bold mt-3 ${stage === 'guess' ? 'text-[var(--pollen)]' : stage === 'take' ? 'text-[var(--honey-hi)]' : 'text-[var(--wax-dim)]'}`}
-          aria-live="polite"
-        >
-          {error ? <span className="text-[var(--ember)]">{error}</span> : slow ? 'Listening to the hive…' : hint}
-        </p>
-      )}
-
-      {/* keyboard / screen-reader controls */}
-      <div className="sr-only">
-        <label>
-          Your stand on {card.subject}
-          <input
-            type="range"
-            min={0}
-            max={100}
-            value={take}
-            disabled={phase !== 'set'}
-            aria-valuetext={`${take}, ${describeValue(take, card)}`}
-            onChange={(e) => {
-              setTake(Number(e.target.value));
-              setTouched((t) => ({ ...t, take: true }));
-            }}
-          />
-        </label>
-        <label>
-          Where you think the hive stands
-          <input
-            type="range"
-            min={0}
-            max={100}
-            value={guess}
-            disabled={phase !== 'set'}
-            aria-valuetext={`${guess}, ${describeValue(guess, card)}`}
-            onChange={(e) => {
-              setGuess(Number(e.target.value));
-              setTouched((t) => ({ ...t, take: true, guess: true }));
-            }}
-          />
-        </label>
       </div>
 
-      <div className="min-h-[124px] flex flex-col justify-end gap-3 mt-auto md:mt-5 pt-2">
-        {phase !== 'revealed' && (
-          <>
-            <button
-              type="button"
-              className="btn btn-honey w-full"
-              disabled={!touched.take || !touched.guess || phase === 'locking'}
-              onClick={lock}
-            >
-              {phase === 'locking' ? 'Locking in…' : error ? 'Try again' : 'Lock in'}
+      {phase !== 'revealed' || !r ? (
+        <div className="flex flex-col flex-1 pt-5">
+          <h3 className="display text-[24px] leading-tight m-0">Where do you stand?</h3>
+          <p className="text-[16px] leading-snug mt-2 mb-0">
+            Slide either shirt, or tap its line. Only the crowd guess earns points{boss ? ', and this card counts double' : ''}.
+          </p>
+          <p className="text-[15px] mt-3 mb-0 min-h-[1.4em]" aria-live="polite" style={error ? { color: 'var(--ink)', fontWeight: 650 } : { color: 'var(--ink-2)' }}>
+            {error ? `Your take wasn’t saved. ${error}` : phase === 'locking' ? 'Hanging your take…' : ready ? 'Both pegs are out. Lock them in when you’re happy.' : 'Place both shirts to lock in.'}
+          </p>
+          <div className="mt-auto pt-5 pb-1">
+            <button ref={lockBtn} type="button" className="btn btn-primary w-full" disabled={!ready || phase === 'locking'} onClick={lock}>
+              <span>{phase === 'locking' ? 'Hanging your take…' : error ? 'Try again' : 'Lock in both pegs'}</span>
+              <Arrow />
             </button>
-          </>
-        )}
-        {phase === 'revealed' && r && (
-          <>
-            <div className="text-center fade-up" style={{ ['--d' as string]: '1050ms' }} aria-live="polite">
-              <div className="display text-[28px] leading-none font-[650]">
-                <span className="text-[var(--pollen)]">{off} off</span>
-                <span className="text-[var(--wax-dim)] mx-2 text-[22px]">→</span>
-                <span className="text-[var(--honey)]">
-                  <CountUp to={base} delay={1100} />
-                  {boss && <span className="text-[20px]"> ×2</span>}
-                </span>
-                <span className="text-[16px] text-[var(--wax-dim)] ml-1">pts</span>
-              </div>
-              <div className="text-[15px] mt-2 text-[var(--wax)]">{tagLine(r)}</div>
-              <div className="text-[13px] mt-1 text-[var(--wax-dim)]">
-                Hive median: {describeValue(r.crowd.median, card)} · {r.crowd.n} {r.crowd.n === 1 ? 'take' : 'takes'}
-                {r.crowd.n > 160 && ` · each bee ≈ ${Math.ceil(r.crowd.n / 160)} players`}
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-col flex-1 pt-5">
+          <div className="eyebrow fade-late" style={{ ['--d' as string]: '540ms' }}>
+            Crowd middle
+          </div>
+          <div className="flex items-center gap-5 mt-1 fade-late" style={{ ['--d' as string]: '550ms' }} aria-live="polite">
+            <div className="num text-[82px] leading-[0.9] tracking-[-0.04em] shrink-0" aria-label={`Crowd middle ${fmtMedian(r.crowd.median)}`}>
+              {fmtMedian(r.crowd.median)}
+            </div>
+            <div className="text-[20px] leading-snug">
+              <div>You guessed {r.play.guess}.</div>
+              <div className="font-[700]">
+                {offText} · +{r.play.score}
+                {boss && <span className="font-[600] text-[15px]"> (double)</span>}
               </div>
             </div>
-            <button type="button" className="btn btn-honey w-full fade-up" style={{ ['--d' as string]: '1200ms' }} onClick={next}>
-              {index >= CARDS_PER_DAY - 1 ? 'See your result' : 'Next card'}
+          </div>
+          <hr className="hair mt-5" />
+          <p className="text-[16px] mt-3 mb-0 fade-late" style={{ ['--d' as string]: '600ms' }}>
+            {first
+              ? 'You’re first. The middle will move as people play.'
+              : `${r.crowd.n} takes · ${mode === 'scored' ? 'Provisional score' : mode === 'practice' ? 'Practice, not counted' : 'Not saved'}`}
+            {r.crowd.n - 1 > 120 && <span className="muted"> · Shirts show the distribution of {r.crowd.n} takes</span>}
+          </p>
+          <div className="mt-auto pt-5 pb-1 fade-late" style={{ ['--d' as string]: '620ms' }}>
+            <button ref={nextBtn} type="button" className="btn btn-primary w-full" onClick={next}>
+              <span>{last ? 'See my result' : 'Next card'}</span>
+              <Arrow />
             </button>
-          </>
-        )}
-      </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -10,9 +10,12 @@ import type {
   Reveal,
   Standing,
   YesterdayResponse,
+  DaysResponse,
+  DaySummary,
 } from '../../shared/api';
 import {
   CARDS_PER_DAY,
+  EPOCH_DAY,
   addDays,
   archetypeFor,
   baseCardsFor,
@@ -321,7 +324,7 @@ export class GameError extends Error {
 /** Locks one card for the current user (first play only) and returns the reveal. */
 export const lockCard = async (day: string, index: number, take: number, guess: number): Promise<Reveal> => {
   const { userId, username } = context;
-  if (!userId || !username) throw new GameError('Log in to add your take to the hive.', 401);
+  if (!userId || !username) throw new GameError('Log in to hang your take.', 401);
   const { plays } = await readPlays(day, userId);
   if (plays.length >= CARDS_PER_DAY) throw new GameError('You already played this day. Practice runs are not scored.', 409);
   if (index !== plays.length) throw new GameError('Cards are played in order.', 409);
@@ -405,4 +408,47 @@ export const buildYesterday = async (day: string): Promise<YesterdayResponse> =>
     civilWar: civilWarOf(cards, hists),
     settled: finalMeds !== null,
   };
+};
+
+// ---------- past lines ----------
+
+/** Remembers which post plays which day, so past days can link to their own post. */
+export const rememberPost = async (day: string, postId: string | undefined) => {
+  if (!postId) return;
+  const known = await redis.hGet('posts', day);
+  if (!known) await redis.hSet('posts', { [day]: postId });
+};
+
+/** The last seven days up to this post's day: card 1 and its real crowd. Reads only; never freezes a day. */
+export const buildDays = async (day: string): Promise<DaysResponse> => {
+  const sub = context.subredditName;
+  const posts = (await redis.hGetAll('posts')) ?? {};
+  const today = todayKey();
+  const days: DaySummary[] = [];
+  for (let k = 6; k >= 0; k--) {
+    const d = addDays(day, -k);
+    if (d < EPOCH_DAY || d > today) continue;
+    const frozen = await redis.get(`cards:${d}`);
+    let cards: Card[] = baseCardsFor(d);
+    if (frozen) {
+      try {
+        cards = JSON.parse(frozen) as Card[];
+      } catch {
+        // keep the base cards
+      }
+    }
+    const c = cards[0]!;
+    const pid = posts[d];
+    days.push({
+      day: d,
+      number: dayNumber(d),
+      subject: c.subject,
+      left: c.left,
+      right: c.right,
+      crowd: crowdOf(await readHist(d, 0)),
+      url: pid && sub ? `https://www.reddit.com/r/${sub}/comments/${pid.replace(/^t3_/, '')}/` : null,
+      current: d === day,
+    });
+  }
+  return { type: 'days', days };
 };

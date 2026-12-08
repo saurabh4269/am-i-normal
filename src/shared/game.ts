@@ -4,7 +4,7 @@ import { DAYS, SPECTRA, type Spectrum } from './cards';
 export const CARDS_PER_DAY = 5;
 export const BOSS_INDEX = 4;
 export const MAX_SCORE = 600;
-/** Takes a card needs before it can be named the day's civil war. */
+/** Takes a card needs before it can be named the day's biggest split. */
 export const CIVIL_WAR_MIN = 6;
 /** Am I Normal? #1 ran on this UTC day. */
 export const EPOCH_DAY = '2026-12-01';
@@ -21,6 +21,22 @@ export type Card = {
 // ---------- days ----------
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+/**
+ * Each day hangs a different line-up of crowd shirts (and one small accent): the frame stays,
+ * the laundry changes. "You" is always sun orange, so none of these come near it.
+ */
+export type DayPalette = { name: string; crowd: [string, string, string] };
+export const DAY_PALETTES: DayPalette[] = [
+  { name: 'sage', crowd: ['#5a8775', '#8cb6a7', '#508a86'] },
+  { name: 'berry', crowd: ['#94476a', '#c98aa6', '#73395a'] },
+  { name: 'cobalt', crowd: ['#3d5ea6', '#8fa6d9', '#2c4885'] },
+  { name: 'olive', crowd: ['#7f852a', '#b9bd76', '#62671f'] },
+  { name: 'lilac', crowd: ['#76579f', '#b29ad2', '#5a417e'] },
+  { name: 'harbour', crowd: ['#2a7896', '#86bfd3', '#1f5f78'] },
+  { name: 'slate', crowd: ['#58626c', '#a2abb4', '#414952'] },
+];
+export const paletteFor = (day: string): DayPalette => DAY_PALETTES[(((dayNumber(day) - 1) % 7) + 7) % 7]!;
+
 export const isDayKey = (v: unknown): v is string => typeof v === 'string' && DAY_RE.test(v);
 
 export const dayKeyOf = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
@@ -31,6 +47,10 @@ export const addDays = (day: string, n: number): string => dayKeyOf(dayMs(day) +
 
 export const dayNumber = (day: string): number =>
   Math.round((dayMs(day) - dayMs(EPOCH_DAY)) / 86_400_000) + 1;
+
+/** "Line No. 9 · Wed" */
+export const editionLabel = (day: string): string =>
+  `Line No. ${dayNumber(day)} · ${new Date(`${day}T00:00:00Z`).toLocaleString('en-US', { weekday: 'short', timeZone: 'UTC' })}`;
 
 export const prettyDay = (day: string): string =>
   new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', {
@@ -98,7 +118,7 @@ export const shareNear = (h: Hist, value: number, radius = 10): number => {
   return c / n;
 };
 
-/** Standard deviation of takes; how split the hive is. */
+/** Standard deviation of takes; how split the crowd is. */
 export const histSpread = (h: Hist): number => {
   const n = histTotal(h);
   if (n === 0) return 0;
@@ -145,13 +165,13 @@ export type Archetype = { id: string; name: string; line: string };
 export const ARCHETYPES: Record<string, Archetype> = {
   queen: {
     id: 'queen',
-    name: 'Queen Bee',
+    name: 'Crowd Whisperer',
     line: 'You don’t read the room. You are the room.',
   },
   telepath: {
     id: 'telepath',
     name: 'Telepath',
-    line: 'Mainstream, and you know it. Comfortable, accurate, a tiny bit smug.',
+    line: 'You read the room. Almost eerily well.',
   },
   oracle: {
     id: 'oracle',
@@ -172,7 +192,7 @@ export const ARCHETYPES: Record<string, Archetype> = {
 
 export type PlayRecord = { take: number; guess: number };
 
-/** err = how far your hive guesses were from the median; odd = how far your own takes were. */
+/** err = how far your crowd guesses were from the median; odd = how far your own takes were. */
 export const archetypeFor = (plays: PlayRecord[], medians: number[]): Archetype => {
   if (plays.length === 0) return ARCHETYPES.telepath!;
   let err = 0;
@@ -189,7 +209,7 @@ export const archetypeFor = (plays: PlayRecord[], medians: number[]): Archetype 
   return odd <= 18 ? ARCHETYPES.normie! : ARCHETYPES.wolf!;
 };
 
-/** One emoji per card for the share line: how close your hive guess was. */
+/** One emoji per card for the share line: how close your crowd guess was. */
 export const accuracyEmoji = (guess: number, median: number): string => {
   const d = Math.abs(guess - median);
   if (d <= 5) return '🟡';

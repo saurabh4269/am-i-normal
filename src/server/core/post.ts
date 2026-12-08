@@ -2,10 +2,10 @@ import { reddit, redis } from '@devvit/web/server';
 type T1 = `t1_${string}`;
 type T3 = `t3_${string}`;
 import { dayNumber, prettyDay } from '../../shared/game';
-import { getCards, todayKey } from './hive';
+import { getCards, rememberPost, todayKey } from './hive';
 
 const PROMPT =
-  '🐝 **Defend your takes here.** Which card split you from the hive? Score-only replies go under this comment; tell us *why* at the top level.';
+  '👕 **Defend your takes here.** Which card split you from the crowd? Score-only replies go under this comment; tell us *why* at the top level.';
 
 /** One pinned app comment per post: the parent for score-only replies. */
 export const ensurePinnedPrompt = async (postId: string): Promise<string> => {
@@ -32,6 +32,7 @@ export const createPost = async (day: string = todayKey()) => {
   const title = `Am I Normal? #${dayNumber(day)} · ${prettyDay(day)}: where do you stand on “${first}”?`;
   const post = await reddit.submitCustomPost({ title: title.slice(0, 290), entry: 'default', postData: { dayKey: day } });
   if (day === todayKey()) await redis.set(`post:${day}`, post.id);
+  await rememberPost(day, post.id);
   console.log(`post created ${post.id} day=${day}`);
   try {
     await ensurePinnedPrompt(post.id);

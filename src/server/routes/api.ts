@@ -15,7 +15,9 @@ import { CARDS_PER_DAY, accuracyEmoji, clampValue, dayNumber, isDayKey } from '.
 import {
   GameError,
   buildState,
+  buildDays,
   buildYesterday,
+  rememberPost,
   clearFlag,
   getCards,
   lockCard,
@@ -42,12 +44,13 @@ const postDay = (): string => {
 const handle = (c: HonoContext, error: unknown) => {
   if (error instanceof GameError) return c.json(fail(error.message), error.status);
   console.error('api error', error);
-  return c.json(fail('The hive is buzzing too loudly. Try again in a moment.'), 500);
+  return c.json(fail('Too many people at the line. Try again in a moment.'), 500);
 };
 
 api.get('/init', async (c) => {
   try {
     const s = await buildState(postDay());
+    await rememberPost(s.day, context.postId).catch(() => undefined);
     console.log(`init day=${s.day} user=${s.username ?? '-'} players=${s.players} mine=${s.mine?.plays.length ?? 0} mod=${s.isMod}`);
     return c.json(s);
   } catch (error) {
@@ -64,7 +67,7 @@ api.post('/lock', async (c) => {
     const take = clampValue(body.take);
     const guess = clampValue(body.guess);
     if (!Number.isInteger(index) || index < 0 || index >= CARDS_PER_DAY || take === null || guess === null) {
-      throw new GameError('That take didn’t make sense to the hive.');
+      throw new GameError('That take didn’t make sense. Try again.');
     }
     const reveal = await lockCard(day, index, take, guess);
     console.log(`lock day=${day} card=${index} take=${take} guess=${guess} n=${reveal.crowd.n} median=${reveal.crowd.median} score=${reveal.play.score}`);
@@ -91,6 +94,14 @@ api.post('/peek', async (c) => {
 api.get('/yesterday', async (c) => {
   try {
     return c.json(await buildYesterday(postDay()));
+  } catch (error) {
+    return handle(c, error);
+  }
+});
+
+api.get('/days', async (c) => {
+  try {
+    return c.json(await buildDays(postDay()));
   } catch (error) {
     return handle(c, error);
   }
