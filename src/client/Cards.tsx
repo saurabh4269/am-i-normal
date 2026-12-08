@@ -82,7 +82,7 @@ export const VerdictCard = ({
   flip?: boolean;
 }) => (
   <figure
-    className="m-0 self-center w-[min(64vw,250px)]"
+    className="m-0 self-center w-[min(50vw,205px)]"
     aria-label={`${name} card, No. ${number}, ${shortDate(day)}, ${score}`}
   >
     <div className="flip-wrap">

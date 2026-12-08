@@ -329,7 +329,7 @@ export const Result = ({
 
   const puppet = pending
     ? 'shrug'
-    : m.archetype.id === 'wolf' || m.archetype.id === 'oracle'
+    : m.archetype.id === 'certified-weird'
       ? 'gasp'
       : 'smug';
   const verdictBlock = (size: 'story' | 'hub') => (
