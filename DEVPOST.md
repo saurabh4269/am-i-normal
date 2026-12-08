@@ -22,6 +22,8 @@ There are five cards a day. Each card is a small, arguable habit, on a rail from
 
 ![Step 1 of 4, "Your take". The smug sock puppet says: Here's today's card. Drag the plain sock to where you stand. Below it is the card "Leaving a pan to soak for three days" with an orange plain sock on a rail from Nobody does it to Everyone does it.](devpost/images/01-step1.png)
 
+Want a try first? **Practice card** on the feed card gives you one warm-up card from an earlier day, scored against that day's real crowd and not counted. Today's crowd stays hidden until you play.
+
 **1. Your take.** Drag the plain orange sock to where **you** stand.
 
 ![Step 2 of 4, "Your guess". The shrugging puppet asks: Now the striped sock. Where will everyone else's middle land? A second rail shows a striped sock placed to the right of the plain sock.](devpost/images/02-step2.png)
@@ -59,7 +61,8 @@ Your result plays as four tap-through story cards: the verdict card, your five r
 ## Challenges we ran into
 
 - **The cold start, without faking it.** A crowd game is empty on day one. Every number is real. The first player is told they set the first mark, and their score waits for the crowd. Scores are marked provisional until the day settles.
-- **Not spoiling your guess.** The feed card shows the day's first card and the player count, but never today's crowd until you have played.
+- **Not spoiling your guess.** The feed card shows the day's first card and the player count, but never today's crowd until you have played. Practice before the official run uses an earlier day's card and crowd for the same reason.
+- **Days nobody played.** Our first settle job froze an unplayed day with placeholder middles of 50, so a later archive play scored against them. Empty days now stay open until someone plays, and the job repairs days frozen too early.
 - **Simple inner screens.** Our first build explained itself in paragraphs. We rebuilt every inner screen around one idea, one action and about 20 words.
 
 ## Accomplishments that we're proud of
@@ -77,6 +80,18 @@ Weekly crowd-reader rankings, opt-in verdict flair, card sets per subreddit thro
 ## Built with
 
 Devvit Web, React, TypeScript, Hono, Redis, Tailwind CSS, SVG, Web Audio API.
+
+## Timeline (all on 2026-12-08)
+
+| When (IST) | What shipped |
+|---|---|
+| 08:29–20:15 | Fresh Devvit React template; first playable build (a honey dial) on a private playtest sub |
+| 20:47–21:23 | Laundry Line redesign: clothesline UI, archive days, honest small-crowd copy |
+| 21:30–21:55 | Sock Drawer art direction, sonified reveal, collectible verdict cards and Your drawer |
+| 22:30 | Public demo sub r/AmINormalDaily, daily post pinned by the scheduler |
+| 22:40–23:05 | Two rounds of fixes from cold playtests: feed card fits 320–1280 px, whole-band tap-to-place, "Next" before "Defend", contrast and overflow fixes (**0.0.19**) |
+| 23:14 | Bug fix: a past day nobody played is no longer frozen with placeholder middles; the daily job repairs days frozen too early (**0.0.20**) |
+| 23:21 | One-card warm-up before the official run, scored against an earlier day's real crowd, so today's crowd stays hidden (**0.0.21**, live on r/AmINormalDaily) |
 
 ## Built during the submission period
 

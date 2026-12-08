@@ -5,7 +5,7 @@
 A daily Reddit game built on Devvit Web. Every day there are five cards. Each card is a small, arguable habit: *"Leaving a pan to 'soak' for three days"*, from **Nobody does it** at 0 to **Everyone does it** at 100. You peg two socks on a rail: the plain orange sock where **you** stand, and the striped sock where you think **the crowd's middle** is. Then every real take from that day's players hangs on the rail. You score on how well you read the room, not on being right.
 
 - App: `wait-am-i-normal` · https://developers.reddit.com/apps/wait-am-i-normal
-- Demo subreddit (public): https://www.reddit.com/r/AmINormalDaily/ · today #8 (pinned): https://www.reddit.com/r/AmINormalDaily/comments/1yg2q9i/ · #7: https://www.reddit.com/r/AmINormalDaily/comments/1yg2dir/ · #6: https://www.reddit.com/r/AmINormalDaily/comments/1yg2cw6/ · the scheduler adds a new pinned post every day at 00:02 UTC
+- Demo subreddit (public): https://www.reddit.com/r/AmINormalDaily/ (live version 0.0.21) · today #8 (pinned): https://www.reddit.com/r/AmINormalDaily/comments/1yg2q9i/ · #7: https://www.reddit.com/r/AmINormalDaily/comments/1yg2dir/ · #6: https://www.reddit.com/r/AmINormalDaily/comments/1yg2cw6/ · the scheduler adds a new pinned post every day at 00:02 UTC
 - Playtest subreddit: https://www.reddit.com/r/wait_am_i_normal_dev/ (posts #6, #7, #8 with real plays)
 - Screenshots: `media/` (real, from reddit.com). `media/before-honey/` and the Laundry Line shots keep the retired designs for comparison.
 
@@ -42,7 +42,8 @@ The card flips in with a rubber-stamp thud. The edition number, score and date a
 - **Comments the allowed way:** the app pins one prompt comment per post. *Comment my score* posts a score-only reply under it, as the player, after a preview. *Defend your take* posts the player's own words as a top-level comment. Neither is automatic.
 - **Card Lab:** players pitch tomorrow's card (subject plus one of 22 scales), vote and report. Mods approve in the app, and the top card runs the next day as "Pitched by u/name".
 - **Daily engine:** a scheduler job settles every open day and posts today's cards just after 00:00 UTC (idempotent). A mod menu posts today's or any earlier day, and the install trigger posts the first one. Old posts keep playing their own day.
-- **Practice runs** after your scored run; **guest play** when logged out.
+- **Practice:** before your scored run, **Practice card** (feed card) or *Practise first on an earlier card* (card 1) opens one warm-up card from the busiest earlier day of the past week, scored against that day's real crowd and marked *not counted*. If nobody played that day it says *No crowd yet*. After your run, replays are practice. **Guest play** when logged out.
+- **Pending days:** finish a day nobody else has played and its card goes into Your drawer face down; it flips when a second player arrives.
 
 ## Content
 
@@ -69,6 +70,18 @@ tools/mock-api.mjs        local UI harness (synthetic data, never shipped)
 ```
 
 Each card's crowd is a Redis hash of 101 buckets, so a take is one `hIncrBy`, and the median and the rail come from the histogram at any player count. The server is the source of truth. It records each card once per player (`hSetNX`), scores against the live median, and keeps the first complete run on the board; replays are practice. The scheduler freezes each finished day's medians, and everyone is rescored on the final board.
+
+## Timeline (all on 2026-12-08)
+
+| When (IST) | What shipped |
+|---|---|
+| 08:29–20:15 | Fresh Devvit React template; first playable build (a honey dial) on a private playtest sub |
+| 20:47–21:23 | Laundry Line redesign: clothesline UI, archive days, honest small-crowd copy |
+| 21:30–21:55 | Sock Drawer art direction, sonified reveal, collectible verdict cards and Your drawer |
+| 22:30 | Public demo sub r/AmINormalDaily, daily post pinned by the scheduler |
+| 22:40–23:05 | Two rounds of fixes from cold playtests: feed card fits 320–1280 px, whole-band tap-to-place, "Next" before "Defend", contrast and overflow fixes (**0.0.19**) |
+| 23:14 | Bug fix: a past day nobody played is no longer frozen with placeholder middles; the daily job repairs days frozen too early (**0.0.20**) |
+| 23:21 | One-card warm-up before the official run, scored against an earlier day's real crowd, so today's crowd stays hidden (**0.0.21**, live on r/AmINormalDaily) |
 
 ## Built during the submission period
 
