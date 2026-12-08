@@ -136,3 +136,6 @@ export type CommentRequest =
 export type CommentResponse = { type: 'comment'; commentId: string; url?: string };
 
 export type ErrorResponse = { status: 'error'; message: string };
+
+/** A warm-up card: card 1 of an earlier day. Its crowd comes back only after you place both socks (POST /api/warmup/peek). */
+export type WarmupResponse = { type: 'warmup'; day: string; number: number; card: Card };

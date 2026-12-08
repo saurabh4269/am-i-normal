@@ -57,7 +57,13 @@ export const Play = ({
   onState,
   onLocalDone,
   onPips,
+  warmup = false,
+  onWarmup,
 }: {
+  /** one practice card from an earlier day (its crowd is real; today's crowd stays hidden) */
+  warmup?: boolean;
+  /** offered on the first card of a real run: practise on an earlier day's card first */
+  onWarmup?: (() => void) | undefined;
   state: InitResponse;
   mode: Mode;
   startIndex: number;
@@ -73,13 +79,15 @@ export const Play = ({
   const [revealed, setRevealed] = useState<Revealed | null>(null);
   const [pendingState, setPendingState] = useState<InitResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // warm-up on a day nobody has played: there is no crowd to read (we never invent one)
+  const [warmEmpty, setWarmEmpty] = useState(false);
   const local = useRef<LocalRun>({ plays: [], crowds: [] });
   const lockBtn = useRef<HTMLButtonElement>(null);
   const nextBtn = useRef<HTMLButtonElement>(null);
 
   const card: Card = state.cards[index]!;
   const boss = index === BOSS_INDEX;
-  const last = index >= CARDS_PER_DAY - 1;
+  const last = warmup || index >= CARDS_PER_DAY - 1;
 
   useEffect(() => {
     onPips(index + (phase === 'revealed' ? 1 : 0), index);
@@ -149,12 +157,16 @@ export const Play = ({
         })
         .catch(fail);
     } else {
-      api<PeekResponse>('/api/peek', { day: state.day, index })
+      (warmup
+        ? api<PeekResponse>('/api/warmup/peek', { day: state.day })
+        : api<PeekResponse>('/api/peek', { day: state.day, index })
+      )
         .then((res) => {
+          if (warmup) setWarmEmpty(res.crowd.n === 0);
           // practice: score against today's real crowd as it stands (your real take is already in it);
           // guest: you are not in the crowd, so your take joins it for this reveal only
           const crowd =
-            mode === 'practice' && res.crowd.n > 0
+            (mode === 'practice' || warmup) && res.crowd.n > 0
               ? res.crowd
               : withSelf(res.crowd, take);
           const play = {
@@ -213,14 +225,19 @@ export const Play = ({
       ? 'Right on the middle!'
       : `${Number.isInteger(off) ? off : off.toFixed(1)} away`;
   const first = r
-    ? r.crowd.n <= 1 &&
-      !(mode === 'practice' && r.crowd.n === 1 && state.mine?.complete)
+    ? warmup
+      ? warmEmpty
+      : r.crowd.n <= 1 &&
+        !(mode === 'practice' && r.crowd.n === 1 && state.mine?.complete)
     : false;
-  const eyebrow = boss
-    ? 'Double points · card 5 of 5'
-    : `Card ${index + 1} of 5`;
-  const tag =
-    mode === 'practice'
+  const eyebrow = warmup
+    ? `Warm-up · card from No. ${state.number}`
+    : boss
+      ? 'Double points · card 5 of 5'
+      : `Card ${index + 1} of 5`;
+  const tag = warmup
+    ? ' · not counted'
+    : mode === 'practice'
       ? ' · practice'
       : mode === 'guest'
         ? ' · not saved'
@@ -304,6 +321,15 @@ export const Play = ({
               Tap the rail or drag the sock
             </p>
           )}
+          {onWarmup && !warmup && index === 0 && !touched.take && (
+            <button
+              type="button"
+              className="link self-center mt-3"
+              onClick={onWarmup}
+            >
+              Practise first on an earlier card
+            </button>
+          )}
           {error && (
             <p className="text-[15px] font-[650] mt-4 mb-0" role="alert">
               Not saved. {error}
@@ -338,13 +364,15 @@ export const Play = ({
             className="display text-[44px] leading-[0.95] fade-late"
             style={{ ['--d' as string]: '420ms' }}
           >
-            First mark.
+            {warmup ? 'No crowd yet.' : 'First mark.'}
           </div>
           <p
             className="text-[17px] leading-snug mt-2 mb-0 fade-late"
             style={{ ['--d' as string]: '520ms' }}
           >
-            Your guess is saved. It’s scored when the crowd arrives.
+            {warmup
+              ? 'Nobody has played that card yet, so there’s nothing to read. Today’s cards are where your take counts.'
+              : 'Your guess is saved. It’s scored when the crowd arrives.'}
           </p>
           <div
             className="mt-auto pt-5 pb-1 fade-late"
@@ -356,7 +384,13 @@ export const Play = ({
               className="btn btn-primary w-full"
               onClick={next}
             >
-              <span>{last ? 'See my result' : 'Next card'}</span>
+              <span>
+                {warmup
+                  ? 'Start today’s cards'
+                  : last
+                    ? 'See my result'
+                    : 'Next card'}
+              </span>
               <Arrow />
             </button>
           </div>
@@ -407,7 +441,13 @@ export const Play = ({
               className="btn btn-primary w-full"
               onClick={next}
             >
-              <span>{last ? 'See my result' : 'Next card'}</span>
+              <span>
+                {warmup
+                  ? 'Start today’s cards'
+                  : last
+                    ? 'See my result'
+                    : 'Next card'}
+              </span>
               <Arrow />
             </button>
           </div>

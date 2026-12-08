@@ -10,6 +10,7 @@ import type {
   PeekRequest,
   PeekResponse,
   PitchRequest,
+  WarmupResponse,
 } from '../../shared/api';
 import { CARDS_PER_DAY, accuracyEmoji, clampValue, dayNumber, isDayKey } from '../../shared/game';
 import {
@@ -27,6 +28,8 @@ import {
   readHist,
   setFlag,
   todayKey,
+  warmupDay,
+  crowdOf,
 } from '../core/hive';
 import { getLab, labAction, pitchCard } from '../core/lab';
 import { pinnedIdFor } from '../core/post';
@@ -87,6 +90,27 @@ api.post('/peek', async (c) => {
       throw new GameError('Unknown card.');
     }
     return c.json<PeekResponse>({ type: 'peek', crowd: await peekCrowd(day, index) });
+  } catch (error) {
+    return handle(c, error);
+  }
+});
+
+api.get('/warmup', async (c) => {
+  try {
+    const day = await warmupDay(postDay());
+    const cards = await getCards(day);
+    return c.json<WarmupResponse>({ type: 'warmup', day, number: dayNumber(day), card: cards[0]! });
+  } catch (error) {
+    return handle(c, error);
+  }
+});
+
+// the warm-up's crowd: only for an earlier day than this post's, never today's (no spoilers before your real take)
+api.post('/warmup/peek', async (c) => {
+  try {
+    const body = await c.req.json<{ day: string }>();
+    if (!isDayKey(body.day) || body.day >= postDay()) throw new GameError('Unknown card.');
+    return c.json<PeekResponse>({ type: 'peek', crowd: crowdOf(await readHist(body.day, 0)) });
   } catch (error) {
     return handle(c, error);
   }

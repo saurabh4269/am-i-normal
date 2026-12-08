@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { createRoot } from 'react-dom/client';
-import type { CardPlay, Crowd, InitResponse } from '../shared/api';
+import type { CardPlay, Crowd, InitResponse, WarmupResponse } from '../shared/api';
 import { api } from './lib';
 import { Play, type LocalRun, type Mode } from './Play';
 import {
@@ -23,6 +23,7 @@ import { Arrow, Loading, Masthead, useDayPalette } from './ui';
 
 type View =
   | { name: 'play'; mode: Mode; start: number; run: number }
+  | { name: 'warmup'; w?: WarmupResponse }
   | { name: 'result'; local?: ResultModel; fresh?: boolean }
   | { name: 'yesterday'; back: View }
   | { name: 'lab'; back: View };
@@ -39,8 +40,11 @@ const wantsPractice = () => {
 };
 
 const firstView = (s: InitResponse): View => {
-  if (s.mine?.complete && wantsPractice())
+  const practice = wantsPractice();
+  if (s.mine?.complete && practice)
     return { name: 'play', mode: 'practice', start: 0, run: 1 };
+  // not played yet: practise on an earlier day's card, so today's crowd stays hidden until your real take
+  if (practice) return { name: 'warmup' };
   if (s.mine?.complete) return { name: 'result', fresh: false };
   return {
     name: 'play',
@@ -87,6 +91,21 @@ export const App = () => {
     window.scrollTo({ top: 0 });
   }, [view?.name]);
 
+  // the warm-up card is fetched when the warm-up opens; if it fails, the real run starts
+  const needWarmup = view?.name === 'warmup' && !view.w;
+  useEffect(() => {
+    if (!needWarmup) return;
+    api<WarmupResponse>('/api/warmup')
+      .then((w) => setView({ name: 'warmup', w }))
+      .catch(() =>
+        setView((v) =>
+          v?.name === 'warmup'
+            ? { name: 'play', mode: 'scored', start: 0, run: 2 }
+            : v
+        )
+      );
+  }, [needWarmup]);
+
   if (error) {
     return (
       <Shell>
@@ -120,6 +139,39 @@ export const App = () => {
     <Masthead meta={meta} onBack={onBack} />
   );
 
+  if (view.name === 'warmup') {
+    const realRun = (): View => ({
+      name: 'play',
+      mode: state.username ? 'scored' : 'guest',
+      start: state.mine?.plays.length ?? 0,
+      run: 3,
+    });
+    if (!view.w) {
+      return (
+        <Shell>
+          <Masthead meta="Warm-up" />
+          <Loading />
+        </Shell>
+      );
+    }
+    const w = view.w;
+    return (
+      <Shell>
+        {header(() => setView(realRun()), `Warm-up · No. ${w.number}`)}
+        <Play
+          key="warmup"
+          warmup
+          state={{ ...state, day: w.day, number: w.number, cards: [w.card] }}
+          mode="practice"
+          startIndex={0}
+          onPips={onPips}
+          onState={() => setView(realRun())}
+          onLocalDone={() => setView(realRun())}
+        />
+      </Shell>
+    );
+  }
+
   if (view.name === 'play') {
     return (
       <Shell>
@@ -129,6 +181,11 @@ export const App = () => {
         )}
         <Play
           key={`${view.mode}-${view.run}`}
+          onWarmup={
+            view.mode !== 'practice' && view.start === 0
+              ? () => setView({ name: 'warmup' })
+              : undefined
+          }
           state={state}
           mode={view.mode}
           startIndex={view.start}

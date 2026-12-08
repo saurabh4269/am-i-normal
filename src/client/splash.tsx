@@ -72,7 +72,7 @@ export const Splash = () => {
     try {
       localStorage.setItem('aminormal:intent', 'practice');
     } catch {
-      // no storage: the game opens on the result, which also offers practice
+      // no storage: the game simply opens (practice is also offered on the first card and the result)
     }
     requestExpandedMode(e.nativeEvent, 'game');
   };
@@ -174,16 +174,25 @@ export const Splash = () => {
             </button>
           </div>
         ) : (
-          <button
-            type="button"
-            onClick={play}
-            className="btn btn-primary w-full"
-          >
-            <span>
-              {mine && mine.plays.length > 0 ? 'Finish my cards' : 'Air it out'}
-            </span>
-            <Arrow />
-          </button>
+          <div className="grid grid-cols-[1fr_auto] gap-2">
+            <button
+              type="button"
+              onClick={play}
+              className="btn btn-primary whitespace-nowrap min-w-0 max-[360px]:text-[16px]"
+            >
+              <span>
+                {mine && mine.plays.length > 0 ? 'Finish my cards' : 'Air it out'}
+              </span>
+              <Arrow />
+            </button>
+            <button
+              type="button"
+              onClick={practice}
+              className="btn btn-quiet px-4 whitespace-nowrap max-[360px]:text-[15px] max-[360px]:px-3"
+            >
+              Practice card
+            </button>
+          </div>
         )}
       </div>
     </main>

@@ -509,3 +509,20 @@ export const buildDays = async (day: string): Promise<DaysResponse> => {
   }
   return { type: 'days', days: days.slice(-7), drawer };
 };
+
+// ---------- warm-up: one practice card from an earlier day, so today's crowd is never shown before your real take ----------
+/** The earlier day (of the last 7 posted) whose first card has the most real takes; yesterday if none have any. */
+export const warmupDay = async (today: string): Promise<string> => {
+  const posts = (await redis.hGetAll('posts')) ?? {};
+  const past = Object.keys(posts).filter((d) => d < today && d >= addDays(today, -7));
+  let best = addDays(today, -1);
+  let bestN = -1;
+  for (const d of past.sort()) {
+    const n = histTotal(await readHist(d, 0));
+    if (n > bestN) {
+      best = d;
+      bestN = n;
+    }
+  }
+  return best;
+};
