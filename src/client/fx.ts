@@ -1,101 +1,53 @@
-// Haptics and synthesised sound. Sound is OFF by default; no audio files are shipped.
-import { storage } from './lib';
+// Sound and haptics. Synthesised in the browser (no audio files) by the shared senses engine
+// (copied from shared/senses/: senses.ts + presets/aminormal.ts). Silent until the player's first tap;
+// after that sound is on by default, with the masthead mute button (remembered).
+import {
+  haptic as senseHaptic,
+  isMuted,
+  reducedMotion as rm,
+  setMuted,
+  tone,
+} from './senses';
+import {
+  clothFlutter,
+  countTick,
+  crowdDrop,
+  detentTick,
+  medianThunk,
+  pegSnap,
+  ropeCreak,
+  stamp,
+  wind,
+} from './senses-aminormal';
 
-export const haptic = (pattern: number | number[]) => {
-  try {
-    if ('vibrate' in navigator) navigator.vibrate(pattern);
-  } catch {
-    // unsupported: silently ignore
-  }
+export {
+  clothFlutter,
+  countTick,
+  crowdDrop,
+  detentTick,
+  medianThunk,
+  pegSnap,
+  ropeCreak,
+  stamp,
+  wind,
 };
 
-const SOUND_KEY = 'hivemind:sound';
-let enabled = storage.get(SOUND_KEY) === '1';
-let ctx: AudioContext | null = null;
+export const haptic = (pattern: number | number[]) => senseHaptic(pattern);
+export const soundOn = () => !isMuted();
+export const setSound = (on: boolean) => setMuted(!on);
+export const reducedMotion = rm;
 
-export const soundOn = () => enabled;
+/** The pegs go in. */
+export const clunk = () => pegSnap();
 
-export const setSound = (on: boolean) => {
-  enabled = on;
-  storage.set(SOUND_KEY, on ? '1' : '0');
-  if (on) audio();
-};
-
-const audio = (): AudioContext | null => {
-  if (!enabled) return null;
-  try {
-    if (!ctx) {
-      const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!AC) return null;
-      ctx = new AC();
-    }
-    if (ctx.state === 'suspended') void ctx.resume();
-    return ctx;
-  } catch {
-    return null;
-  }
-};
-
-/** A tiny wooden tick. */
-export const tick = () => {
-  const a = audio();
-  if (!a) return;
-  const t = a.currentTime;
-  const o = a.createOscillator();
-  const g = a.createGain();
-  o.type = 'triangle';
-  o.frequency.setValueAtTime(1800, t);
-  o.frequency.exponentialRampToValueAtTime(900, t + 0.03);
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(0.06, t + 0.004);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
-  o.connect(g).connect(a.destination);
-  o.start(t);
-  o.stop(t + 0.06);
-};
-
-/** A quiet wooden click when the pegs go in. */
-export const clunk = () => {
-  const a = audio();
-  if (!a) return;
-  const t = a.currentTime;
-  const o = a.createOscillator();
-  const g = a.createGain();
-  o.type = 'sine';
-  o.frequency.setValueAtTime(220, t);
-  o.frequency.exponentialRampToValueAtTime(90, t + 0.12);
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(0.25, t + 0.005);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
-  o.connect(g).connect(a.destination);
-  o.start(t);
-  o.stop(t + 0.2);
-};
-
-/** Two-note chime for a great read. */
+/** Close to the middle: two soft bells. */
 export const chime = () => {
-  const a = audio();
-  if (!a) return;
-  const t = a.currentTime;
-  [784, 1175].forEach((f, i) => {
-    const o = a.createOscillator();
-    const g = a.createGain();
-    o.type = 'sine';
-    o.frequency.value = f;
-    const s = t + i * 0.11;
-    g.gain.setValueAtTime(0.0001, s);
-    g.gain.exponentialRampToValueAtTime(0.12, s + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, s + 0.6);
-    o.connect(g).connect(a.destination);
-    o.start(s);
-    o.stop(s + 0.65);
-  });
+  tone(784, 'sine', { duration: 0.6, level: 0.12 });
+  tone(1175, 'sine', { duration: 0.6, level: 0.12, delay: 0.11 });
 };
 
-export const reducedMotion = (): boolean => {
-  try {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  } catch {
-    return false;
-  }
+/** The reveal's soundtrack: a low wind under the line while the socks land. */
+export const revealWind = () => {
+  wind.start();
+  window.setTimeout(() => wind.stop(), 3400);
 };

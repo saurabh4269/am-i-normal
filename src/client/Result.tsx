@@ -5,7 +5,8 @@ import {
   showShareSheet,
   showToast,
 } from '@devvit/web/client';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { reducedMotion, stamp } from './fx';
 import type {
   CardPlay,
   CivilWar,
@@ -126,13 +127,18 @@ const Story = ({
   onSkip,
   children,
   cta,
+  jolt = false,
 }: {
+  jolt?: boolean;
   at: number;
   onSkip: () => void;
   children: ReactNode;
   cta: ReactNode;
 }) => (
-  <div className="flex flex-col min-h-[calc(100dvh-64px)] pt-3 pb-1" key={at}>
+  <div
+    className={`flex flex-col min-h-[calc(100dvh-64px)] pt-3 pb-1 ${jolt ? 'jolt' : ''}`}
+    key={at}
+  >
     <div className="flex items-center gap-3">
       <div
         className="flex gap-1.5 flex-1"
@@ -260,6 +266,20 @@ export const Result = ({
   const [sheet, setSheet] = useState<'result' | 'defend' | null>(null);
   const scored = m.kind === 'scored';
   const pending = !m.final && m.players <= 1 && m.kind !== 'practice';
+  // the verdict lands like a rubber stamp as the marker strikes "Weird?" (and the page jolts, if motion is allowed)
+  const [jolt, setJolt] = useState(false);
+  useEffect(() => {
+    if (at !== 0 || pending) return;
+    const t = window.setTimeout(() => {
+      stamp();
+      if (!reducedMotion()) setJolt(true);
+    }, 420);
+    const u = window.setTimeout(() => setJolt(false), 640);
+    return () => {
+      window.clearTimeout(t);
+      window.clearTimeout(u);
+    };
+  }, [at, pending]);
 
   const go = (n: number) => {
     setAt(n);
@@ -351,6 +371,7 @@ export const Result = ({
   if (at === 0) {
     return (
       <Story
+        jolt={jolt}
         at={0}
         onSkip={skip}
         cta={<Primary onClick={next}>Next: your five reads</Primary>}

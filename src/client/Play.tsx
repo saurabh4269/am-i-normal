@@ -1,8 +1,31 @@
 import { context } from '@devvit/web/client';
-import { useEffect, useRef, useState } from 'react';
-import type { CardPlay, Crowd, InitResponse, LockResponse, PeekResponse } from '../shared/api';
-import { BOSS_INDEX, CARDS_PER_DAY, cardScore, histMedian, histTotal, packHist, unpackHist, type Card } from '../shared/game';
-import { chime, clunk, haptic } from './fx';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type {
+  CardPlay,
+  Crowd,
+  InitResponse,
+  LockResponse,
+  PeekResponse,
+} from '../shared/api';
+import {
+  BOSS_INDEX,
+  CARDS_PER_DAY,
+  cardScore,
+  histMedian,
+  histTotal,
+  packHist,
+  unpackHist,
+  type Card,
+} from '../shared/game';
+import {
+  chime,
+  clunk,
+  countTick,
+  crowdDrop,
+  haptic,
+  medianThunk,
+  revealWind,
+} from './fx';
 import { api } from './lib';
 import { Line, fmtMedian } from './Line';
 import { Arrow, CountUp } from './ui';
@@ -20,7 +43,8 @@ type Revealed = { crowd: Crowd; play: CardPlay };
  */
 const withSelf = (crowd: Crowd, take: number, replaces?: number): Crowd => {
   const h = unpackHist(crowd.hist);
-  if (replaces != null && (h[replaces] ?? 0) > 0) h[replaces] = (h[replaces] ?? 0) - 1;
+  if (replaces != null && (h[replaces] ?? 0) > 0)
+    h[replaces] = (h[replaces] ?? 0) - 1;
   h[take] = (h[take] ?? 0) + 1;
   return { hist: packHist(h), n: histTotal(h), median: histMedian(h) };
 };
@@ -79,6 +103,9 @@ export const Play = ({
   const finishReveal = (r: Revealed) => {
     setRevealed(r);
     setPhase('revealed');
+    revealWind();
+    if (!Number.isInteger(r.crowd.median) && r.crowd.n > 1)
+      window.setTimeout(medianThunk, 1080);
     const close = Math.abs(r.play.guess - r.crowd.median) <= 10;
     window.setTimeout(() => {
       if (close) chime();
@@ -107,8 +134,16 @@ export const Play = ({
     } else {
       api<PeekResponse>('/api/peek', { day: state.day, index })
         .then((res) => {
-          const crowd = withSelf(res.crowd, take, state.mine?.plays[index]?.take);
-          const play = { take, guess, score: cardScore(guess, crowd.median, index) };
+          const crowd = withSelf(
+            res.crowd,
+            take,
+            state.mine?.plays[index]?.take
+          );
+          const play = {
+            take,
+            guess,
+            score: cardScore(guess, crowd.median, index),
+          };
           local.current.plays[index] = play;
           local.current.crowds[index] = crowd;
           finishReveal({ crowd, play });
@@ -134,23 +169,51 @@ export const Play = ({
     window.scrollTo({ top: 0 });
   };
 
+  // the sonified reveal: every crowd sock plucks a string pitched and panned by where it lands; yours rings a bell
+  const onDrop = useCallback(
+    (pos: number, _at: number, kind: 'crowd' | 'you' | 'middle') => {
+      if (kind !== 'middle') crowdDrop(pos * 100, kind === 'you');
+    },
+    []
+  );
+
   const r = revealed;
   const off = r ? Math.abs(r.play.guess - r.crowd.median) : 0;
-  const offText = off === 0 ? 'Right on the middle!' : `${Number.isInteger(off) ? off : off.toFixed(1)} away`;
+  const offText =
+    off === 0
+      ? 'Right on the middle!'
+      : `${Number.isInteger(off) ? off : off.toFixed(1)} away`;
   const first = r ? r.crowd.n <= 1 : false;
-  const eyebrow = boss ? 'Double points · card 5 of 5' : `Card ${index + 1} of 5`;
-  const tag = mode === 'practice' ? ' · practice' : mode === 'guest' ? ' · not saved' : '';
-  const sub = (context as { subredditName?: string } | undefined)?.subredditName;
+  const eyebrow = boss
+    ? 'Double points · card 5 of 5'
+    : `Card ${index + 1} of 5`;
+  const tag =
+    mode === 'practice'
+      ? ' · practice'
+      : mode === 'guest'
+        ? ' · not saved'
+        : '';
+  const sub = (context as { subredditName?: string } | undefined)
+    ?.subredditName;
 
   return (
     <div className="flex flex-col flex-1" key={index}>
       <div className="pt-4 pb-4">
-        <div className="eyebrow" style={boss ? { color: 'var(--sun)' } : undefined}>
+        <div
+          className="eyebrow"
+          style={boss ? { color: 'var(--sun)' } : undefined}
+        >
           {eyebrow}
           {tag}
         </div>
-        <h2 className="display text-[clamp(30px,8.6vw,38px)] leading-[1.04] m-0 mt-2">{card.subject}</h2>
-        {card.author && <div className="text-[14px] font-[600] mt-1.5">Pitched by u/{card.author}</div>}
+        <h2 className="display text-[clamp(30px,8.6vw,38px)] leading-[1.04] m-0 mt-2">
+          {card.subject}
+        </h2>
+        {card.author && (
+          <div className="text-[14px] font-[600] mt-1.5">
+            Pitched by u/{card.author}
+          </div>
+        )}
       </div>
 
       <div className="-mx-5">
@@ -163,7 +226,17 @@ export const Play = ({
           onGuess={setG}
           step={touched.take ? 2 : 1}
           crowdLabel={sub ? `r/${sub}’s` : 'the crowd’s'}
-          reveal={r ? { hist: r.crowd.hist, median: r.crowd.median, n: r.crowd.n, includesYou: true } : null}
+          onDrop={onDrop}
+          reveal={
+            r
+              ? {
+                  hist: r.crowd.hist,
+                  median: r.crowd.median,
+                  n: r.crowd.n,
+                  includesYou: true,
+                }
+              : null
+          }
           left={card.left}
           right={card.right}
           subject={card.subject}
@@ -178,22 +251,52 @@ export const Play = ({
             </p>
           )}
           <div className="mt-auto pt-5 pb-1">
-            <button ref={lockBtn} type="button" className="btn btn-primary w-full" disabled={!ready || phase === 'locking'} onClick={lock}>
-              <span>{phase === 'locking' ? 'Pegging…' : error ? 'Try again' : ready ? 'Peg both socks' : touched.take ? 'Now the striped sock' : 'Place my plain sock'}</span>
+            <button
+              ref={lockBtn}
+              type="button"
+              className="btn btn-primary w-full"
+              disabled={!ready || phase === 'locking'}
+              onClick={lock}
+            >
+              <span>
+                {phase === 'locking'
+                  ? 'Pegging…'
+                  : error
+                    ? 'Try again'
+                    : ready
+                      ? 'Peg both socks'
+                      : touched.take
+                        ? 'Now the striped sock'
+                        : 'Place my plain sock'}
+              </span>
               <Arrow />
             </button>
           </div>
         </div>
       ) : first ? (
         <div className="flex flex-col flex-1 pt-5" aria-live="polite">
-          <div className="display text-[44px] leading-[0.95] fade-late" style={{ ['--d' as string]: '420ms' }}>
+          <div
+            className="display text-[44px] leading-[0.95] fade-late"
+            style={{ ['--d' as string]: '420ms' }}
+          >
             First mark.
           </div>
-          <p className="text-[17px] leading-snug mt-2 mb-0 fade-late" style={{ ['--d' as string]: '520ms' }}>
+          <p
+            className="text-[17px] leading-snug mt-2 mb-0 fade-late"
+            style={{ ['--d' as string]: '520ms' }}
+          >
             Your guess is saved. It’s scored when the crowd arrives.
           </p>
-          <div className="mt-auto pt-5 pb-1 fade-late" style={{ ['--d' as string]: '600ms' }}>
-            <button ref={nextBtn} type="button" className="btn btn-primary w-full" onClick={next}>
+          <div
+            className="mt-auto pt-5 pb-1 fade-late"
+            style={{ ['--d' as string]: '600ms' }}
+          >
+            <button
+              ref={nextBtn}
+              type="button"
+              className="btn btn-primary w-full"
+              onClick={next}
+            >
               <span>{last ? 'See my result' : 'Next card'}</span>
               <Arrow />
             </button>
@@ -204,20 +307,47 @@ export const Play = ({
           <div className="flex items-end gap-5" aria-live="polite">
             <div className="fade-late" style={{ ['--d' as string]: '520ms' }}>
               <div className="eyebrow">Crowd middle</div>
-              <div className="num text-[84px] leading-[0.88] tracking-[-0.04em]" aria-label={`Crowd middle ${fmtMedian(r.crowd.median)}`}>
-                {Number.isInteger(r.crowd.median) ? <CountUp to={r.crowd.median} ms={520} delay={560} /> : fmtMedian(r.crowd.median)}
+              <div
+                className="num text-[84px] leading-[0.88] tracking-[-0.04em]"
+                aria-label={`Crowd middle ${fmtMedian(r.crowd.median)}`}
+              >
+                {Number.isInteger(r.crowd.median) ? (
+                  <CountUp
+                    to={r.crowd.median}
+                    ms={520}
+                    delay={560}
+                    onStep={countTick}
+                    onDone={medianThunk}
+                  />
+                ) : (
+                  fmtMedian(r.crowd.median)
+                )}
               </div>
             </div>
-            <div className="text-[19px] leading-snug pb-1 fade-late" style={{ ['--d' as string]: '900ms' }}>
+            <div
+              className="text-[19px] leading-snug pb-1 fade-late"
+              style={{ ['--d' as string]: '900ms' }}
+            >
               <div>You guessed {r.play.guess}.</div>
               <div className="font-[700]">
-                {offText} · <span style={{ color: 'var(--sun)' }}>+{r.play.score}</span>
-                {boss && <span className="font-[600] text-[15px]"> (double)</span>}
+                {offText} ·{' '}
+                <span style={{ color: 'var(--sun)' }}>+{r.play.score}</span>
+                {boss && (
+                  <span className="font-[600] text-[15px]"> (double)</span>
+                )}
               </div>
             </div>
           </div>
-          <div className="mt-auto pt-5 pb-1 fade-late" style={{ ['--d' as string]: '1000ms' }}>
-            <button ref={nextBtn} type="button" className="btn btn-primary w-full" onClick={next}>
+          <div
+            className="mt-auto pt-5 pb-1 fade-late"
+            style={{ ['--d' as string]: '1000ms' }}
+          >
+            <button
+              ref={nextBtn}
+              type="button"
+              className="btn btn-primary w-full"
+              onClick={next}
+            >
               <span>{last ? 'See my result' : 'Next card'}</span>
               <Arrow />
             </button>

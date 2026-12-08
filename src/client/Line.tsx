@@ -1,5 +1,13 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent as RPointerEvent } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent as RPointerEvent,
+} from 'react';
 import { unpackHist } from '../shared/game';
+import { clothFlutter, detentTick, pegSnap } from './fx';
 
 // ---------- geometry (SVG user units; the sky is 390 wide, values map linearly 0..100) ----------
 
@@ -12,7 +20,6 @@ export const LOW = 230; // bottom rope: your crowd guess
 const GHOST_Y = 262; // reveal: the striped guess shirt keeps its x and waits under the crowd
 const YOU_SCALE = 1.3; // your two shirts are the interface: big
 
-
 export const xOf = (v: number) => PAD + (SPAN * v) / 100;
 /** Sock Drawer: a straight 0–100 rail (the signature kept for callers). */
 export const ropeY = (base: number, _v: number) => base;
@@ -20,14 +27,29 @@ const ropePath = (base: number) => `M ${PAD} ${base} H ${W - PAD}`;
 /** The rail with a tick every 10 points. */
 const Rail = ({ y, w = 3 }: { y: number; w?: number }) => (
   <g>
-    <path d={ropePath(y)} fill="none" stroke="var(--rope)" strokeWidth={w} strokeLinecap="square" />
+    <path
+      d={ropePath(y)}
+      fill="none"
+      stroke="var(--rope)"
+      strokeWidth={w}
+      strokeLinecap="square"
+    />
     {Array.from({ length: 11 }, (_, i) => (
-      <line key={i} x1={xOf(i * 10)} x2={xOf(i * 10)} y1={y - (i % 5 ? 4 : 6)} y2={y + (i % 5 ? 4 : 6)} stroke="var(--rope)" strokeWidth={2} />
+      <line
+        key={i}
+        x1={xOf(i * 10)}
+        x2={xOf(i * 10)}
+        y1={y - (i % 5 ? 4 : 6)}
+        y2={y + (i % 5 ? 4 : 6)}
+        stroke="var(--rope)"
+        strokeWidth={2}
+      />
     ))}
   </g>
 );
 /** Paint a glyph inside the sky at the extremes; the value underneath is unchanged. */
-const capX = (x: number, half: number) => Math.min(W - half - 1, Math.max(half + 1, x));
+const capX = (x: number, half: number) =>
+  Math.min(W - half - 1, Math.max(half + 1, x));
 
 // One sock (explore/astra-round4/art/sock-drawer-kit), re-anchored so the cuff centre hangs at (0, 0); about 31 × 45 units.
 const SHIRT =
@@ -40,9 +62,21 @@ const fillFor = (kind: ShirtKind, shade: number, stripes: string) =>
     ? 'var(--sun)'
     : kind === 'guess'
       ? `url(#${stripes})`
-      : (['var(--crowd-1)', 'var(--crowd-2)', 'var(--crowd-3)'][shade % 3] as string);
+      : (['var(--crowd-1)', 'var(--crowd-2)', 'var(--crowd-3)'][
+          shade % 3
+        ] as string);
 
-const ShirtGlyph = ({ kind, shade = 0, stripes, faint = false }: { kind: ShirtKind; shade?: number; stripes: string; faint?: boolean }) => (
+const ShirtGlyph = ({
+  kind,
+  shade = 0,
+  stripes,
+  faint = false,
+}: {
+  kind: ShirtKind;
+  shade?: number;
+  stripes: string;
+  faint?: boolean;
+}) => (
   <g opacity={faint ? 0.55 : 1}>
     <path
       d={SHIRT}
@@ -53,7 +87,9 @@ const ShirtGlyph = ({ kind, shade = 0, stripes, faint = false }: { kind: ShirtKi
       vectorEffect="non-scaling-stroke"
       strokeDasharray={faint ? '3 2.5' : undefined}
     />
-    {kind === 'guess' && <path d="M-8 4H8V7.2H-8ZM-8 10.4H8V13.6H-8Z" fill="var(--stripe-ink)" />}
+    {kind === 'guess' && (
+      <path d="M-8 4H8V7.2H-8ZM-8 10.4H8V13.6H-8Z" fill="var(--stripe-ink)" />
+    )}
     <rect x={-2} y={-6} width={4} height={9} fill="var(--wood)" />
   </g>
 );
@@ -79,7 +115,15 @@ export const InlineShirt = ({ kind }: { kind: ShirtKind }) => {
 };
 
 /** A small standalone shirt for score strips and lists. */
-export const ShirtIcon = ({ kind, size = 34, shade = 0 }: { kind: ShirtKind; size?: number; shade?: number }) => {
+export const ShirtIcon = ({
+  kind,
+  size = 34,
+  shade = 0,
+}: {
+  kind: ShirtKind;
+  size?: number;
+  shade?: number;
+}) => {
   const stripes = `st${useId().replace(/:/g, '')}`;
   return (
     <svg width={size} height={size} viewBox="-29 -8 48 56" aria-hidden="true">
@@ -93,7 +137,13 @@ export const ShirtIcon = ({ kind, size = 34, shade = 0 }: { kind: ShirtKind; siz
 
 // ---------- crowd layout ----------
 
-type Glyph = { x: number; y: number; shade: number; delay: number; key: string };
+type Glyph = {
+  x: number;
+  y: number;
+  shade: number;
+  delay: number;
+  key: string;
+};
 type Overflow = { x: number; y: number; count: number };
 
 const MAX_GLYPHS = 120;
@@ -108,9 +158,14 @@ const GROUP_DELAY = [0, 10, 20, 30, 40, 50, 60, 70]; // the crowd hangs as one ~
  * observation is removed from your bucket here. Shirts stack downward from the rope so a
  * crowded bucket reads as weight on the line.
  */
-export const layoutCrowd = (packed: number[], take: number | null, includesYou: boolean) => {
+export const layoutCrowd = (
+  packed: number[],
+  take: number | null,
+  includesYou: boolean
+) => {
   const h = unpackHist(packed);
-  if (includesYou && take !== null && (h[take] ?? 0) > 0) h[take] = (h[take] ?? 0) - 1;
+  if (includesYou && take !== null && (h[take] ?? 0) > 0)
+    h[take] = (h[take] ?? 0) - 1;
   const bins = new Array<number>(Math.floor(100 / BIN) + 1).fill(0);
   h.forEach((c, v) => {
     if (c > 0) bins[Math.round(v / BIN)]! += c;
@@ -125,7 +180,9 @@ export const layoutCrowd = (packed: number[], take: number | null, includesYou: 
     const exact = bins.map((c) => (c > 0 ? (left * c) / total : 0));
     alloc = bins.map((c, i) => (c > 0 ? 1 + Math.floor(exact[i]!) : 0));
     let rest = MAX_GLYPHS - alloc.reduce((a, b) => a + b, 0);
-    const order = exact.map((e, i) => ({ i, r: e - Math.floor(e) })).sort((a, b) => b.r - a.r);
+    const order = exact
+      .map((e, i) => ({ i, r: e - Math.floor(e) }))
+      .sort((a, b) => b.r - a.r);
     for (const o of order) {
       if (rest <= 0) break;
       if (bins[o.i]! > 0) {
@@ -145,30 +202,73 @@ export const layoutCrowd = (packed: number[], take: number | null, includesYou: 
       const col = cols === 2 ? i % 2 : 0;
       const row = cols === 2 ? Math.floor(i / 2) : i;
       const dx = cols === 2 ? (col ? 4.8 : -4.8) : 0;
-      glyphs.push({ x: capX(xOf(v) + dx, 11.5), y: ropeY(TOP, v) + row * 12.5, shade: (b * 7 + i) % 3, delay: 0, key: `${b}-${i}` });
+      glyphs.push({
+        x: capX(xOf(v) + dx, 11.5),
+        y: ropeY(TOP, v) + row * 12.5,
+        shade: (b * 7 + i) % 3,
+        delay: 0,
+        key: `${b}-${i}`,
+      });
     }
     if (shown < k || (aggregated && bins[b]! > shown)) {
-      overflow.push({ x: capX(xOf(v), 12), y: ropeY(TOP, v) + Math.ceil(shown / cols) * 12.5 + 16, count: bins[b]! });
+      overflow.push({
+        x: capX(xOf(v), 12),
+        y: ropeY(TOP, v) + Math.ceil(shown / cols) * 12.5 + 16,
+        count: bins[b]!,
+      });
     }
   });
   // arrival order: outward from your shirt, in eight groups
   const from = take === null ? W / 2 : xOf(take);
-  const sorted = glyphs.slice().sort((a, b) => Math.abs(a.x - from) - Math.abs(b.x - from));
+  const sorted = glyphs
+    .slice()
+    .sort((a, b) => Math.abs(a.x - from) - Math.abs(b.x - from));
   const per = Math.max(1, Math.ceil(sorted.length / GROUP_DELAY.length));
   sorted.forEach((g, i) => {
-    g.delay = 100 + GROUP_DELAY[Math.min(GROUP_DELAY.length - 1, Math.floor(i / per))]!;
+    g.delay =
+      100 + GROUP_DELAY[Math.min(GROUP_DELAY.length - 1, Math.floor(i / per))]!;
   });
   return { glyphs, overflow, aggregated, others: total };
+};
+
+/** The sock being dragged right now (one at a time): its last value, x and time, for the feel layer. */
+let drag: { v: number; x: number; t: number } | null = null;
+// feel: cloth flutter with drag speed, a detent every 10 (stronger at 50), a peg snap on release
+const feelStart = (v: number, x: number, t: number) => {
+  drag = { v, x, t };
+};
+const feelMove = (x: number, t: number) => {
+  if (!drag) return;
+  clothFlutter.update(Math.abs(x - drag.x) / Math.max(1, t - drag.t));
+  drag.x = x;
+  drag.t = t;
+};
+const feelValue = (v: number) => {
+  if (!drag) return;
+  if (Math.floor(drag.v / 10) !== Math.floor(v / 10)) detentTick(Math.max(Math.floor(drag.v / 10), Math.floor(v / 10)) * 10 === 50);
+  drag.v = v;
+};
+const feelEnd = () => {
+  if (!drag) return;
+  drag = null;
+  clothFlutter.stop();
+  pegSnap();
 };
 
 /** Last input modality, for showing the focus ring on keyboard use only. */
 let lastInputKbd = false;
 
-export const fmtMedian = (m: number) => (Number.isInteger(m) ? String(m) : m.toFixed(1));
+export const fmtMedian = (m: number) =>
+  Number.isInteger(m) ? String(m) : m.toFixed(1);
 
 // ---------- the line ----------
 
-export type LineReveal = { hist: number[]; median: number; n: number; includesYou: boolean };
+export type LineReveal = {
+  hist: number[];
+  median: number;
+  n: number;
+  includesYou: boolean;
+};
 
 type Props = {
   take: number | null;
@@ -193,7 +293,11 @@ type Props = {
    * Reveal hook (for the sonified reveal): called once per shirt as it lands, with its position 0..1 along the line
    * and its arrival time in ms. "you" fires for your own shirt, "middle" when the median rule lands.
    */
-  onDrop?: (pos: number, atMs: number, kind: 'crowd' | 'you' | 'middle') => void;
+  onDrop?: (
+    pos: number,
+    atMs: number,
+    kind: 'crowd' | 'you' | 'middle'
+  ) => void;
 };
 
 /** One question per shirt. Generated from the card's own ends, with plain-English overrides. */
@@ -207,31 +311,71 @@ export const youQuestion = (left: string, right: string): string => {
 };
 
 /** A mono tag ("PLAIN SOCK") above each question. */
-const Tag = ({ x, y, text, fill }: { x: number; y: number; text: string; fill: string }) => (
+const Tag = ({
+  x,
+  y,
+  text,
+  fill,
+}: {
+  x: number;
+  y: number;
+  text: string;
+  fill: string;
+}) => (
   <g aria-hidden="true">
-    <rect x={x} y={y - 13} width={text.length * 7.6 + 12} height={18} fill={fill} stroke="var(--ink)" strokeWidth={2} />
+    <rect
+      x={x}
+      y={y - 13}
+      width={text.length * 7.6 + 12}
+      height={18}
+      fill={fill}
+      stroke="var(--ink)"
+      strokeWidth={2}
+    />
     <text className="t-tag" x={x + 6} y={y}>
       {text}
     </text>
   </g>
 );
 
-export const Line = ({ take, guess, phase, reveal = null, touched, onTake, onGuess, animate = true, title, left, right, subject, step = 2, crowdLabel = 'the crowd’s', onDrop }: Props) => {
+export const Line = ({
+  take,
+  guess,
+  phase,
+  reveal = null,
+  touched,
+  onTake,
+  onGuess,
+  animate = true,
+  title,
+  left,
+  right,
+  subject,
+  step = 2,
+  crowdLabel = 'the crowd’s',
+  onDrop,
+}: Props) => {
   const uid = useId().replace(/:/g, '');
   const stripes = `stripes${uid}`;
   const wrap = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState<'take' | 'guess' | null>(null);
-  const [focus, setFocus] = useState<{ lane: 'take' | 'guess'; kbd: boolean } | null>(null);
+  const [focus, setFocus] = useState<{
+    lane: 'take' | 'guess';
+    kbd: boolean;
+  } | null>(null);
 
   const revealed = phase === 'revealed' && reveal !== null;
   const interactive = phase === 'set' && Boolean(onTake && onGuess);
-  const crowd = revealed ? layoutCrowd(reveal.hist, take, reveal.includesYou) : null;
+  const crowd = revealed
+    ? layoutCrowd(reveal.hist, take, reveal.includesYou)
+    : null;
   const first = revealed && reveal.n <= 1;
   const cls = (base: string) => (animate ? base : '');
   const showLow = revealed || step >= 2;
 
   // tell the senses layer when each shirt lands (once per reveal; nothing under reduced motion or a static paint)
-  const dropKey = revealed && animate ? `${reveal.median}:${reveal.n}:${take}` : '';
+  const dropKey =
+    revealed && animate ? `${reveal.median}:${reveal.n}:${take}` : '';
   const dropRef = useRef(onDrop);
   useEffect(() => {
     dropRef.current = onDrop;
@@ -240,13 +384,29 @@ export const Line = ({ take, guess, phase, reveal = null, touched, onTake, onGue
     if (!dropKey || !crowd || !dropRef.current) return;
     const cb = dropRef.current;
     const timers: number[] = [];
-    const at = (ms: number, f: () => void) => timers.push(window.setTimeout(f, ms));
-    at(100, () => cb(((take ?? 50) / 100), 100, 'you'));
-    crowd.glyphs.forEach((g) => at(g.delay + 120, () => cb(Math.min(1, Math.max(0, (g.x - PAD) / SPAN)), g.delay + 120, 'crowd')));
+    const at = (ms: number, f: () => void) =>
+      timers.push(window.setTimeout(f, ms));
+    // sound is an arpeggio, not the visual's 180ms group: one pluck every 120ms in arrival order
+    // (at most 20, sampled evenly so a split still sounds like two clusters), then your bell
+    const order = crowd.glyphs.slice().sort((p, q) => p.delay - q.delay);
+    const k = Math.min(20, order.length);
+    for (let i = 0; i < k; i++) {
+      const g = order[Math.floor((i * order.length) / k)]!;
+      const ms = 160 + i * 120;
+      at(ms, () => cb(Math.min(1, Math.max(0, (g.x - PAD) / SPAN)), ms, 'crowd'));
+    }
+    const bell = 160 + k * 120;
+    at(bell, () => cb((take ?? 50) / 100, bell, 'you'));
     if (reveal) at(420, () => cb(reveal.median / 100, 420, 'middle'));
     return () => timers.forEach((t) => window.clearTimeout(t));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dropKey]);
+
+  const set = (which: 'take' | 'guess', v: number) => {
+    feelValue(v);
+    (which === 'take' ? onTake : onGuess)?.(v);
+  };
+  const release = () => feelEnd();
 
   // ----- input: native ranges own the lanes (keyboard, screen readers); pointer maps x to value -----
   const valueAt = (input: HTMLInputElement, clientX: number) => {
@@ -264,14 +424,23 @@ export const Line = ({ take, guess, phase, reveal = null, touched, onTake, onGue
       el.focus({ preventScroll: true });
       el.setPointerCapture(e.pointerId);
       setDragging(which);
-      (which === 'take' ? onTake : onGuess)?.(valueAt(el, e.clientX));
+      const v = valueAt(el, e.clientX);
+      feelStart((which === 'take' ? take : guess) ?? v, e.clientX, e.timeStamp);
+      set(which, v);
     },
     onPointerMove: (e: RPointerEvent<HTMLInputElement>) => {
       if (dragging !== which) return;
-      (which === 'take' ? onTake : onGuess)?.(valueAt(e.currentTarget, e.clientX));
+      feelMove(e.clientX, e.timeStamp);
+      set(which, valueAt(e.currentTarget, e.clientX));
     },
-    onPointerUp: () => setDragging(null),
-    onPointerCancel: () => setDragging(null),
+    onPointerUp: () => {
+      setDragging(null);
+      release();
+    },
+    onPointerCancel: () => {
+      setDragging(null);
+      release();
+    },
     onKeyDown: (_e: KeyboardEvent<HTMLInputElement>) => {
       lastInputKbd = true;
       setFocus({ lane: which, kbd: true });
@@ -295,7 +464,17 @@ export const Line = ({ take, guess, phase, reveal = null, touched, onTake, onGue
   const gy = revealed ? GHOST_Y : ropeY(LOW, guessV);
   const pressed = phase === 'locking';
   const ring = (x: number, y: number) => (
-    <rect x={x - 30} y={y - 10} width={60} height={56} rx={6} fill="none" stroke="var(--sun)" strokeWidth={2.5} vectorEffect="non-scaling-stroke" />
+    <rect
+      x={x - 30}
+      y={y - 10}
+      width={60}
+      height={56}
+      rx={6}
+      fill="none"
+      stroke="var(--sun)"
+      strokeWidth={2.5}
+      vectorEffect="non-scaling-stroke"
+    />
   );
 
   const medX = revealed ? xOf(reveal.median) : 0;
@@ -307,10 +486,15 @@ export const Line = ({ take, guess, phase, reveal = null, touched, onTake, onGue
       ? { x: gx - 26, y: GHOST_Y + 26, anchor: 'end' }
       : !labelLeft && gx + 26 < W - 96
         ? { x: gx + 26, y: GHOST_Y + 26, anchor: 'start' }
-        : { x: Math.min(W - 60, Math.max(60, gx)), y: GHOST_Y + 58, anchor: 'middle' };
+        : {
+            x: Math.min(W - 60, Math.max(60, gx)),
+            y: GHOST_Y + 58,
+            anchor: 'middle',
+          };
   // "middle" goes right of the rule unless the edge or your "you" pill is there
   const pillGap = Math.abs(tx - medX);
-  const midLabelLeft = revealed && (medX > W - 70 || (tx >= medX && pillGap < 80 && medX > 70));
+  const midLabelLeft =
+    revealed && (medX > W - 70 || (tx >= medX && pillGap < 80 && medX > 70));
   const midOff = pillGap < 30 ? 30 - pillGap + 8 : 8;
 
   const q1 = youQuestion(left, right);
@@ -333,9 +517,16 @@ export const Line = ({ take, guess, phase, reveal = null, touched, onTake, onGue
             <Stripes id={stripes} />
           </defs>
           {/* question 1 (later: the crowd's title) */}
-          {!revealed && !title && <Tag x={PAD} y={22} text="PLAIN SOCK" fill="var(--sun)" />}
+          {!revealed && !title && (
+            <Tag x={PAD} y={22} text="PLAIN SOCK" fill="var(--sun)" />
+          )}
           <text className="t-label" x={PAD} y={50}>
-            {title ?? (revealed ? (first ? 'You set the first mark' : `The socks are in · ${reveal.n}`) : q1)}
+            {title ??
+              (revealed
+                ? first
+                  ? 'You set the first mark'
+                  : `The socks are in · ${reveal.n}`
+                : q1)}
           </text>
           {!revealed && touched?.take && (
             <text className="t-value" x={W - PAD} y={51} textAnchor="end">
@@ -346,8 +537,13 @@ export const Line = ({ take, guess, phase, reveal = null, touched, onTake, onGue
           {/* ropes */}
           <Rail y={TOP} />
           {showLow && (!revealed || animate) && (
-            <g className={revealed ? 'rope-out' : animate ? 'slide-in' : ''} style={revealed && !animate ? { opacity: 0 } : undefined}>
-              {!revealed && <Tag x={PAD} y={164} text="STRIPED SOCK" fill="var(--lav)" />}
+            <g
+              className={revealed ? 'rope-out' : animate ? 'slide-in' : ''}
+              style={revealed && !animate ? { opacity: 0 } : undefined}
+            >
+              {!revealed && (
+                <Tag x={PAD} y={164} text="STRIPED SOCK" fill="var(--lav)" />
+              )}
               <text className="t-label" x={PAD} y={190}>
                 {q2}
               </text>
@@ -364,19 +560,45 @@ export const Line = ({ take, guess, phase, reveal = null, touched, onTake, onGue
           {crowd && (
             <g aria-hidden="true">
               {crowd.glyphs.map((g) => (
-                <g key={g.key} transform={`translate(${g.x} ${g.y}) scale(${CROWD_SCALE})`}>
-                  <g className={cls('arrive')} style={{ ['--d' as string]: `${g.delay}ms` }}>
-                    <ShirtGlyph kind="crowd" shade={g.shade} stripes={stripes} />
+                <g
+                  key={g.key}
+                  transform={`translate(${g.x} ${g.y}) scale(${CROWD_SCALE})`}
+                >
+                  <g
+                    className={cls('arrive')}
+                    style={{ ['--d' as string]: `${g.delay}ms` }}
+                  >
+                    <ShirtGlyph
+                      kind="crowd"
+                      shade={g.shade}
+                      stripes={stripes}
+                    />
                   </g>
                 </g>
               ))}
               {crowd.overflow.map((o) => (
-                <text key={`o${o.x}`} className={`t-small ${cls('fade-late')}`} x={o.x} y={o.y} textAnchor="middle" style={{ ['--d' as string]: '490ms' }}>
+                <text
+                  key={`o${o.x}`}
+                  className={`t-small ${cls('fade-late')}`}
+                  x={o.x}
+                  y={o.y}
+                  textAnchor="middle"
+                  style={{ ['--d' as string]: '490ms' }}
+                >
                   {o.count}
                 </text>
               ))}
               <g className={cls('rule-down')}>
-                <line x1={medX} x2={medX} y1={82} y2={H - 26} stroke="var(--ink)" strokeWidth={1.8} strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
+                <line
+                  x1={medX}
+                  x2={medX}
+                  y1={82}
+                  y2={H - 26}
+                  stroke="var(--ink)"
+                  strokeWidth={1.8}
+                  strokeDasharray="4 4"
+                  vectorEffect="non-scaling-stroke"
+                />
               </g>
               {!first && (
                 <text
@@ -391,7 +613,10 @@ export const Line = ({ take, guess, phase, reveal = null, touched, onTake, onGue
               )}
               {/* the gap between your guess and the middle: the thing you are scored on */}
               {!first && away >= 6 && (
-                <g className={cls('fade-late')} style={{ ['--d' as string]: '560ms' }}>
+                <g
+                  className={cls('fade-late')}
+                  style={{ ['--d' as string]: '560ms' }}
+                >
                   <line
                     x1={gx + (gx < medX ? 22 : -22)}
                     x2={medX}
@@ -404,7 +629,13 @@ export const Line = ({ take, guess, phase, reveal = null, touched, onTake, onGue
                   />
                 </g>
               )}
-              <text className={`t-small ${cls('fade-late')}`} x={gLabel.x} y={gLabel.y} textAnchor={gLabel.anchor} style={{ ['--d' as string]: '470ms' }}>
+              <text
+                className={`t-small ${cls('fade-late')}`}
+                x={gLabel.x}
+                y={gLabel.y}
+                textAnchor={gLabel.anchor}
+                style={{ ['--d' as string]: '470ms' }}
+              >
                 your guess {guessV}
               </text>
             </g>
@@ -412,12 +643,19 @@ export const Line = ({ take, guess, phase, reveal = null, touched, onTake, onGue
 
           {/* your two shirts, painted last so the crowd never covers them */}
           {take !== null && (
-            <g className={`hang ${dragging === 'take' ? 'live' : ''}`} style={{ transform: `translate(${tx}px, ${ty}px)` }}>
+            <g
+              className={`hang ${dragging === 'take' ? 'live' : ''}`}
+              style={{ transform: `translate(${tx}px, ${ty}px)` }}
+            >
               <g className={pressed ? 'press' : ''}>
                 <g className={interactive && !touched?.take ? 'pulse' : ''}>
                   <g transform={`scale(${YOU_SCALE})`}>
                     <g className="tipper">
-                      <ShirtGlyph kind="you" stripes={stripes} faint={interactive && !touched?.take} />
+                      <ShirtGlyph
+                        kind="you"
+                        stripes={stripes}
+                        faint={interactive && !touched?.take}
+                      />
                     </g>
                   </g>
                 </g>
@@ -426,25 +664,52 @@ export const Line = ({ take, guess, phase, reveal = null, touched, onTake, onGue
             </g>
           )}
           {revealed && take !== null && (
-            <g className={cls('fade-in')} style={{ ['--d' as string]: '100ms' }}>
-              <rect x={tx - 20} y={ty - 32} width={40} height={20} fill="var(--sun)" stroke="var(--ink)" strokeWidth={2} />
+            <g
+              className={cls('fade-in')}
+              style={{ ['--d' as string]: '100ms' }}
+            >
+              <rect
+                x={tx - 20}
+                y={ty - 32}
+                width={40}
+                height={20}
+                fill="var(--sun)"
+                stroke="var(--ink)"
+                strokeWidth={2}
+              />
               <text className="t-small" x={tx} y={ty - 16} textAnchor="middle">
                 you
               </text>
             </g>
           )}
           {guess !== null && showLow && (
-            <g className={revealed ? (animate ? 'ghost-drop' : '') : `hang ${dragging === 'guess' ? 'live' : ''}`} style={{ transform: `translate(${gx}px, ${gy}px)` }}>
+            <g
+              className={
+                revealed
+                  ? animate
+                    ? 'ghost-drop'
+                    : ''
+                  : `hang ${dragging === 'guess' ? 'live' : ''}`
+              }
+              style={{ transform: `translate(${gx}px, ${gy}px)` }}
+            >
               <g className={pressed ? 'press' : ''}>
                 <g className={interactive && !touched?.guess ? 'pulse' : ''}>
                   <g transform={`scale(${revealed ? 1 : YOU_SCALE})`}>
                     <g className="tipper">
-                      <ShirtGlyph kind="guess" stripes={stripes} faint={interactive && !touched?.guess} />
+                      <ShirtGlyph
+                        kind="guess"
+                        stripes={stripes}
+                        faint={interactive && !touched?.guess}
+                      />
                     </g>
                   </g>
                 </g>
               </g>
-              {focus?.lane === 'guess' && focus.kbd && interactive && ring(0, 0)}
+              {focus?.lane === 'guess' &&
+                focus.kbd &&
+                interactive &&
+                ring(0, 0)}
             </g>
           )}
         </svg>
@@ -461,7 +726,10 @@ export const Line = ({ take, guess, phase, reveal = null, touched, onTake, onGue
               style={laneStyle(TOP + 26)}
               aria-label={`${q1} ${subject}, from ${left} (0) to ${right} (100)`}
               aria-valuetext={touched?.take ? `${takeV}` : 'not placed yet'}
-              onChange={(e) => onTake?.(Number(e.target.value))}
+              onChange={(e) => {
+                if (!dragging) detentTick(Number(e.target.value) % 50 === 0);
+                onTake?.(Number(e.target.value));
+              }}
               {...lanePointer('take')}
             />
             {step >= 2 && (
@@ -475,7 +743,10 @@ export const Line = ({ take, guess, phase, reveal = null, touched, onTake, onGue
                 style={laneStyle(LOW + 26)}
                 aria-label={`${q2} From ${left} (0) to ${right} (100)`}
                 aria-valuetext={touched?.guess ? `${guessV}` : 'not placed yet'}
-                onChange={(e) => onGuess?.(Number(e.target.value))}
+                onChange={(e) => {
+                  if (!dragging) detentTick(Number(e.target.value) % 50 === 0);
+                  onGuess?.(Number(e.target.value));
+                }}
                 {...lanePointer('guess')}
               />
             )}
@@ -491,13 +762,26 @@ export const Line = ({ take, guess, phase, reveal = null, touched, onTake, onGue
 };
 
 /** A thumbnail line: the day's real crowd as tiny shirts and its dashed middle. No take, no guess. */
-export const MiniLine = ({ hist, median, n, colors, you }: { hist: number[]; median: number; n: number; colors?: readonly string[] | undefined; you?: number | undefined }) => {
+export const MiniLine = ({
+  hist,
+  median,
+  n,
+  colors,
+  you,
+}: {
+  hist: number[];
+  median: number;
+  n: number;
+  colors?: readonly string[] | undefined;
+  you?: number | undefined;
+}) => {
   const h = unpackHist(hist);
   const bins = new Array<number>(21).fill(0);
   h.forEach((c, v) => {
     if (c > 0) bins[Math.round(v / 5)]! += c;
   });
-  if (you !== undefined && bins[Math.round(you / 5)]! > 0) bins[Math.round(you / 5)]! -= 1;
+  if (you !== undefined && bins[Math.round(you / 5)]! > 0)
+    bins[Math.round(you / 5)]! -= 1;
   const most = Math.max(1, ...bins);
   return (
     <svg viewBox="0 0 390 132" className="line-svg" aria-hidden="true">
@@ -509,17 +793,47 @@ export const MiniLine = ({ hist, median, n, colors, you }: { hist: number[]; med
         const k = Math.min(c, Math.max(1, Math.round((c / most) * 3)));
         const v = b * 5;
         return Array.from({ length: k }, (_, i) => (
-          <g key={`${b}-${i}`} transform={`translate(${capX(xOf(v), 22)} ${ropeY(30, v) + i * 18}) scale(0.95)`}>
-            <path d={SHIRT} fill={colors?.[i % 3] ?? `var(--crowd-${(i % 3) + 1})`} stroke="var(--ink)" strokeWidth={1.6} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          <g
+            key={`${b}-${i}`}
+            transform={`translate(${capX(xOf(v), 22)} ${ropeY(30, v) + i * 18}) scale(0.95)`}
+          >
+            <path
+              d={SHIRT}
+              fill={colors?.[i % 3] ?? `var(--crowd-${(i % 3) + 1})`}
+              stroke="var(--ink)"
+              strokeWidth={1.6}
+              strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
+            />
           </g>
         ));
       })}
       {you !== undefined && (
-        <g transform={`translate(${capX(xOf(you), 22)} ${ropeY(30, you)}) scale(1.5)`}>
-          <path d={SHIRT} fill="var(--sun)" stroke="var(--ink)" strokeWidth={1.8} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        <g
+          transform={`translate(${capX(xOf(you), 22)} ${ropeY(30, you)}) scale(1.5)`}
+        >
+          <path
+            d={SHIRT}
+            fill="var(--sun)"
+            stroke="var(--ink)"
+            strokeWidth={1.8}
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+          />
         </g>
       )}
-      {n > 0 && <line x1={xOf(median)} x2={xOf(median)} y1={8} y2={128} stroke="var(--ink)" strokeWidth={2} strokeDasharray="5 5" vectorEffect="non-scaling-stroke" />}
+      {n > 0 && (
+        <line
+          x1={xOf(median)}
+          x2={xOf(median)}
+          y1={8}
+          y2={128}
+          stroke="var(--ink)"
+          strokeWidth={2}
+          strokeDasharray="5 5"
+          vectorEffect="non-scaling-stroke"
+        />
+      )}
     </svg>
   );
 };
@@ -530,10 +844,24 @@ export const EmptyLine = ({ left, right }: { left: string; right: string }) => (
     <svg viewBox="0 0 390 70" className="line-svg" aria-hidden="true">
       <Rail y={14} />
       <g transform={`translate(160 14) scale(1.15)`}>
-        <path d={SHIRT} fill="var(--sun)" stroke="var(--ink)" strokeWidth={2.4} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        <path
+          d={SHIRT}
+          fill="var(--sun)"
+          stroke="var(--ink)"
+          strokeWidth={2.4}
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+        />
       </g>
       <g transform={`translate(250 14) scale(1.15)`}>
-        <path d={SHIRT} fill="var(--stripe)" stroke="var(--ink)" strokeWidth={2.4} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        <path
+          d={SHIRT}
+          fill="var(--stripe)"
+          stroke="var(--ink)"
+          strokeWidth={2.4}
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+        />
         <path d="M-8 4H8V7.2H-8ZM-8 10.4H8V13.6H-8Z" fill="var(--ink)" />
       </g>
     </svg>

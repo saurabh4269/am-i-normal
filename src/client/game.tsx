@@ -1,11 +1,22 @@
 import './index.css';
 
-import { StrictMode, useCallback, useEffect, useState, type ReactNode } from 'react';
+import {
+  StrictMode,
+  useCallback,
+  useEffect,
+  useState,
+  type ReactNode,
+} from 'react';
 import { createRoot } from 'react-dom/client';
 import type { CardPlay, Crowd, InitResponse } from '../shared/api';
 import { api } from './lib';
 import { Play, type LocalRun, type Mode } from './Play';
-import { Result, modelFromLocal, modelFromState, type ResultModel } from './Result';
+import {
+  Result,
+  modelFromLocal,
+  modelFromState,
+  type ResultModel,
+} from './Result';
 import { Lab, Yesterday } from './Extras';
 import { editionLabel } from '../shared/game';
 import { Arrow, Loading, Masthead, useDayPalette } from './ui';
@@ -28,16 +39,25 @@ const wantsPractice = () => {
 };
 
 const firstView = (s: InitResponse): View => {
-  if (s.mine?.complete && wantsPractice()) return { name: 'play', mode: 'practice', start: 0, run: 1 };
+  if (s.mine?.complete && wantsPractice())
+    return { name: 'play', mode: 'practice', start: 0, run: 1 };
   if (s.mine?.complete) return { name: 'result', fresh: false };
-  return { name: 'play', mode: s.username ? 'scored' : 'guest', start: s.mine?.plays.length ?? 0, run: 0 };
+  return {
+    name: 'play',
+    mode: s.username ? 'scored' : 'guest',
+    start: s.mine?.plays.length ?? 0,
+    run: 0,
+  };
 };
 
 export const App = () => {
   const [state, setState] = useState<InitResponse | null>(null);
   const [view, setView] = useState<View | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [pips, setPips] = useState<{ done: number; current: number }>({ done: 0, current: 0 });
+  const [pips, setPips] = useState<{ done: number; current: number }>({
+    done: 0,
+    current: 0,
+  });
 
   const fetchState = useCallback(() => {
     api<InitResponse>('/api/init')
@@ -58,7 +78,10 @@ export const App = () => {
 
   useDayPalette(state?.day);
 
-  const onPips = useCallback((done: number, current: number) => setPips({ done, current }), []);
+  const onPips = useCallback(
+    (done: number, current: number) => setPips({ done, current }),
+    []
+  );
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -69,7 +92,9 @@ export const App = () => {
       <Shell>
         <Masthead meta="" />
         <div className="flex flex-col gap-4 py-16" role="alert">
-          <h2 className="display text-[28px] leading-tight m-0">The line didn’t load.</h2>
+          <h2 className="display text-[28px] leading-tight m-0">
+            The line didn’t load.
+          </h2>
           <p className="text-[16px] m-0 muted">{error}</p>
           <button type="button" className="btn btn-primary" onClick={load}>
             <span>Try again</span>
@@ -88,13 +113,20 @@ export const App = () => {
     );
   }
 
-  const date = state.isToday ? editionLabel(state.day) : `${editionLabel(state.day).replace(/^Drawer /, '')} · archive`;
-  const header = (onBack?: () => void, meta: string = date) => <Masthead meta={meta} onBack={onBack} />;
+  const date = state.isToday
+    ? editionLabel(state.day)
+    : `${editionLabel(state.day).replace(/^Drawer /, '')} · archive`;
+  const header = (onBack?: () => void, meta: string = date) => (
+    <Masthead meta={meta} onBack={onBack} />
+  );
 
   if (view.name === 'play') {
     return (
       <Shell>
-        {header(undefined, `No. ${state.number} · Card ${Math.min(pips.current + 1, 5)}/5`)}
+        {header(
+          undefined,
+          `No. ${state.number} · Card ${Math.min(pips.current + 1, 5)}/5`
+        )}
         <Play
           key={`${view.mode}-${view.run}`}
           state={state}
@@ -108,7 +140,16 @@ export const App = () => {
           onLocalDone={(run: LocalRun) => {
             const plays = run.plays.filter(Boolean) as CardPlay[];
             const crowds = run.crowds.filter(Boolean) as Crowd[];
-            setView({ name: 'result', fresh: true, local: modelFromLocal(state, plays, crowds, view.mode === 'practice' ? 'practice' : 'guest') });
+            setView({
+              name: 'result',
+              fresh: true,
+              local: modelFromLocal(
+                state,
+                plays,
+                crowds,
+                view.mode === 'practice' ? 'practice' : 'guest'
+              ),
+            });
           }}
         />
       </Shell>
@@ -119,7 +160,11 @@ export const App = () => {
     return (
       <Shell>
         {header(() => setView(view.back))}
-        {view.name === 'yesterday' ? <Yesterday /> : <Lab username={state.username} />}
+        {view.name === 'yesterday' ? (
+          <Yesterday />
+        ) : (
+          <Lab username={state.username} />
+        )}
       </Shell>
     );
   }
@@ -141,7 +186,18 @@ export const App = () => {
         key={view.local ? 'local' : 'scored'}
         m={model}
         fresh={view.fresh ?? false}
-        onPractice={() => setView({ name: 'play', mode: state.mine?.complete ? 'practice' : state.username ? 'scored' : 'guest', start: 0, run: Date.now() % 1e9 })}
+        onPractice={() =>
+          setView({
+            name: 'play',
+            mode: state.mine?.complete
+              ? 'practice'
+              : state.username
+                ? 'scored'
+                : 'guest',
+            start: 0,
+            run: Date.now() % 1e9,
+          })
+        }
         onYesterday={() => setView({ name: 'yesterday', back: view })}
         onLab={() => setView({ name: 'lab', back: view })}
         onCommented={(kind, url) => {
@@ -152,7 +208,8 @@ export const App = () => {
               ...state.mine,
               sharedResult: state.mine.sharedResult || kind === 'result',
               defended: state.mine.defended || kind === 'defend',
-              defendedUrl: kind === 'defend' && url ? url : state.mine.defendedUrl,
+              defendedUrl:
+                kind === 'defend' && url ? url : state.mine.defendedUrl,
             },
           });
         }}
@@ -162,7 +219,9 @@ export const App = () => {
 };
 
 const Shell = ({ children }: { children: ReactNode }) => (
-  <main className="mx-auto w-full max-w-[480px] min-h-[100dvh] flex flex-col px-5 pb-[max(16px,env(safe-area-inset-bottom,0px))]">{children}</main>
+  <main className="mx-auto w-full max-w-[480px] min-h-[100dvh] flex flex-col px-5 pb-[max(16px,env(safe-area-inset-bottom,0px))]">
+    {children}
+  </main>
 );
 
 createRoot(document.getElementById('root')!).render(

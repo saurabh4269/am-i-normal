@@ -361,6 +361,17 @@ button {
     transform: rotate(-2deg);
   }
 }
+.jolt {
+  animation: jolt 200ms ease-out;
+}
+@keyframes jolt {
+  25% {
+    transform: translate(3px, 2px);
+  }
+  55% {
+    transform: translate(-2px, -1px);
+  }
+}
 .pop-in {
   animation: pop-in 260ms var(--ease-out) both;
 }

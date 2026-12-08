@@ -1,15 +1,30 @@
 import { navigateTo } from '@devvit/web/client';
 import { useEffect, useState } from 'react';
-import type { DaysResponse, LabResponse, YesterdayResponse } from '../shared/api';
+import type {
+  DaysResponse,
+  LabResponse,
+  YesterdayResponse,
+} from '../shared/api';
 import { dayNumber, paletteFor } from '../shared/game';
 import { api } from './lib';
 import { MiniLine, fmtMedian } from './Line';
 
-const weekday = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleString('en-US', { weekday: 'short', timeZone: 'UTC' });
-const takes = (n: number) => (n === 0 ? 'No takes yet' : `${n} ${n === 1 ? 'take' : 'takes'}`);
+const weekday = (day: string) =>
+  new Date(`${day}T00:00:00Z`).toLocaleString('en-US', {
+    weekday: 'short',
+    timeZone: 'UTC',
+  });
+const takes = (n: number) =>
+  n === 0 ? 'No takes yet' : `${n} ${n === 1 ? 'take' : 'takes'}`;
 
 /** Yesterday's biggest split (or, below six takes, its busiest card) with its real middle. Hidden with no data. */
-export const YesterdayStrip = ({ onOpen, isToday }: { onOpen: () => void; isToday: boolean }) => {
+export const YesterdayStrip = ({
+  onOpen,
+  isToday,
+}: {
+  onOpen: () => void;
+  isToday: boolean;
+}) => {
   const [y, setY] = useState<YesterdayResponse | null>(null);
   useEffect(() => {
     api<YesterdayResponse>('/api/yesterday')
@@ -32,15 +47,31 @@ export const YesterdayStrip = ({ onOpen, isToday }: { onOpen: () => void; isToda
   if (!card || !crowd || crowd.n === 0) return null;
   return (
     <section className="pt-6">
-      <div className="eyebrow">{isToday ? 'Yesterday’s drawer' : 'The day before'} · No. {y.number}</div>
-      <button type="button" className="w-full text-left bg-transparent border-0 p-0 mt-2 cursor-pointer" onClick={onOpen}>
-        <div className="text-[18px] font-[650] leading-snug">{card.subject}</div>
+      <div className="eyebrow">
+        {isToday ? 'Yesterday’s drawer' : 'The day before'} · No. {y.number}
+      </div>
+      <button
+        type="button"
+        className="w-full text-left bg-transparent border-0 p-0 mt-2 cursor-pointer"
+        onClick={onOpen}
+      >
+        <div className="text-[18px] font-[650] leading-snug">
+          {card.subject}
+        </div>
         <div className="framed overflow-hidden mt-2">
-          <MiniLine hist={crowd.hist} median={crowd.median} n={crowd.n} colors={paletteFor(y.day).crowd} />
+          <MiniLine
+            hist={crowd.hist}
+            median={crowd.median}
+            n={crowd.n}
+            colors={paletteFor(y.day).crowd}
+          />
         </div>
         <div className="text-[15px] mt-2">
-          {y.civilWar ? 'Its biggest split' : 'Its busiest card'} · middle <b>{fmtMedian(crowd.median)}</b> · {takes(crowd.n)}
-          <span className="underline underline-offset-4 decoration-[1.5px] ml-2 font-[650]">See all five</span>
+          {y.civilWar ? 'Its biggest split' : 'Its busiest card'} · middle{' '}
+          <b>{fmtMedian(crowd.median)}</b> · {takes(crowd.n)}
+          <span className="underline underline-offset-4 decoration-[1.5px] ml-2 font-[650]">
+            See all five
+          </span>
         </div>
       </button>
     </section>
@@ -81,7 +112,16 @@ export const PastLines = () => {
   return (
     <section className="pt-6">
       <div className="eyebrow mb-2">This week’s drawers</div>
-      <ul className='flex gap-3 overflow-x-auto list-none' style={{ scrollSnapType: 'x mandatory', overscrollBehaviorX: 'contain', margin: '0 -20px', padding: '0 20px 8px', scrollPaddingLeft: 20 }}>
+      <ul
+        className="flex gap-3 overflow-x-auto list-none"
+        style={{
+          scrollSnapType: 'x mandatory',
+          overscrollBehaviorX: 'contain',
+          margin: '0 -20px',
+          padding: '0 20px 8px',
+          scrollPaddingLeft: 20,
+        }}
+      >
         {days.map((x) => {
           const body = (
             <>
@@ -90,19 +130,35 @@ export const PastLines = () => {
                 {x.current ? ' · this post' : ''}
               </div>
               <div className="mt-1.5 framed overflow-hidden">
-                <MiniLine hist={x.crowd.hist} median={x.crowd.median} n={x.crowd.n} colors={paletteFor(x.day).crowd} />
+                <MiniLine
+                  hist={x.crowd.hist}
+                  median={x.crowd.median}
+                  n={x.crowd.n}
+                  colors={paletteFor(x.day).crowd}
+                />
               </div>
               <div className="text-[13px] muted mt-1.5">
                 {x.crowd.n > 0 ? `Middle ${fmtMedian(x.crowd.median)} · ` : ''}
                 {takes(x.crowd.n)}
               </div>
-              <div className="text-[14px] font-[600] leading-snug mt-1 line-clamp-2">{x.subject}</div>
+              <div className="text-[14px] font-[600] leading-snug mt-1 line-clamp-2">
+                {x.subject}
+              </div>
             </>
           );
           return (
-            <li key={x.day} className="shrink-0 w-[150px]" style={{ scrollSnapAlign: 'start' }}>
+            <li
+              key={x.day}
+              className="shrink-0 w-[150px]"
+              style={{ scrollSnapAlign: 'start' }}
+            >
               {x.url && !x.current ? (
-                <button type="button" className="text-left bg-transparent border-0 p-0 cursor-pointer w-full" onClick={() => navigateTo(x.url!)} aria-label={`Open line number ${x.number}: ${x.subject}`}>
+                <button
+                  type="button"
+                  className="text-left bg-transparent border-0 p-0 cursor-pointer w-full"
+                  onClick={() => navigateTo(x.url!)}
+                  aria-label={`Open line number ${x.number}: ${x.subject}`}
+                >
                   {body}
                 </button>
               ) : (

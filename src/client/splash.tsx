@@ -4,7 +4,13 @@ import { context, requestExpandedMode } from '@devvit/web/client';
 import { StrictMode, useEffect, useState, type MouseEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { InitResponse } from '../shared/api';
-import { baseCardsFor, dayKeyOf, editionLabel, isDayKey, paletteFor } from '../shared/game';
+import {
+  baseCardsFor,
+  dayKeyOf,
+  editionLabel,
+  isDayKey,
+  paletteFor,
+} from '../shared/game';
 import { api, clock } from './lib';
 import { EmptyLine, MiniLine } from './Line';
 import { Arrow, DayArt, Masthead, settlesAt, useDayPalette } from './ui';
@@ -24,7 +30,9 @@ export const Splash = () => {
   useDayPalette(day);
 
   useEffect(() => {
-    api<InitResponse>('/api/init').then(setInfo).catch(() => setInfo(null));
+    api<InitResponse>('/api/init')
+      .then(setInfo)
+      .catch(() => setInfo(null));
   }, []);
 
   // Bundled cards render instantly; the server's copy (which may hold a Card Lab card) replaces them.
@@ -41,15 +49,25 @@ export const Splash = () => {
   const pic = (() => {
     if (!done || !info?.crowds) return null;
     let i = info.civilWar?.index ?? -1;
-    if (i < 0) i = info.crowds.reduce((b, c, k) => (c.n > (info.crowds![b]?.n ?? 0) ? k : b), 0);
+    if (i < 0)
+      i = info.crowds.reduce(
+        (b, c, k) => (c.n > (info.crowds![b]?.n ?? 0) ? k : b),
+        0
+      );
     const crowd = info.crowds[i];
     const p = done.plays[i];
     const c = cards[i];
     if (!crowd || !p || !c) return null;
-    return { crowd, take: p.take, subject: c.subject, label: info.civilWar ? 'Biggest split' : `Card ${i + 1}` };
+    return {
+      crowd,
+      take: p.take,
+      subject: c.subject,
+      label: info.civilWar ? 'Biggest split' : `Card ${i + 1}`,
+    };
   })();
 
-  const play = (e: MouseEvent<HTMLButtonElement>) => requestExpandedMode(e.nativeEvent, 'game');
+  const play = (e: MouseEvent<HTMLButtonElement>) =>
+    requestExpandedMode(e.nativeEvent, 'game');
   const practice = (e: MouseEvent<HTMLButtonElement>) => {
     try {
       localStorage.setItem('aminormal:intent', 'practice');
@@ -77,32 +95,48 @@ export const Splash = () => {
         {done ? (
           <>
             <div className="eyebrow">5 cards completed</div>
-            <div className="display text-[clamp(30px,9vw,40px)] leading-[1] mt-2">{pending ? 'First mark' : (done.archetype?.name ?? 'Done')}.</div>
+            <div className="display text-[clamp(30px,9vw,40px)] leading-[1] mt-2">
+              {pending ? 'First mark' : (done.archetype?.name ?? 'Done')}.
+            </div>
             <p className="text-[16px] mt-2 mb-0">
               {pending ? (
                 'Score pending: scored when the crowd arrives'
               ) : (
                 <>
-                  <b>{done.total} / 600</b> · {done.final ? 'Final' : 'Provisional'}
+                  <b>{done.total} / 600</b> ·{' '}
+                  {done.final ? 'Final' : 'Provisional'}
                 </>
               )}
             </p>
             {pic && (
               <div className="mt-3">
                 <div className="framed overflow-hidden">
-                  <MiniLine hist={pic.crowd.hist} median={pic.crowd.median} n={pic.crowd.n} you={pic.take} colors={paletteFor(day).crowd} />
+                  <MiniLine
+                    hist={pic.crowd.hist}
+                    median={pic.crowd.median}
+                    n={pic.crowd.n}
+                    you={pic.take}
+                    colors={paletteFor(day).crowd}
+                  />
                 </div>
                 <p className="text-[14px] muted mt-1.5 mb-0 line-clamp-1">
-                  {pic.label}: {pic.subject} · you {pic.take}, middle {Math.round(pic.crowd.median)}
+                  {pic.label}: {pic.subject} · you {pic.take}, middle{' '}
+                  {Math.round(pic.crowd.median)}
                 </p>
               </div>
             )}
           </>
         ) : (
           <>
-            <div className="eyebrow">{isToday ? 'Today’s first card' : 'This day’s first card'}</div>
-            <h1 className="display text-[clamp(26px,7.6vw,36px)] leading-[1.04] m-0 mt-2 line-clamp-3">{card.subject}</h1>
-            <p className="text-[16px] mt-2.5 mb-0">Hang your take. Guess the crowd’s middle.</p>
+            <div className="eyebrow">
+              {isToday ? 'Today’s first card' : 'This day’s first card'}
+            </div>
+            <h1 className="display text-[clamp(26px,7.6vw,36px)] leading-[1.04] m-0 mt-2 line-clamp-3">
+              {card.subject}
+            </h1>
+            <p className="text-[16px] mt-2.5 mb-0">
+              Hang your take. Guess the crowd’s middle.
+            </p>
             <div className="-mx-5 mt-3">
               <EmptyLine left={card.left} right={card.right} />
             </div>
@@ -118,13 +152,23 @@ export const Splash = () => {
               <span>See my result</span>
               <Arrow />
             </button>
-            <button type="button" onClick={practice} className="btn btn-quiet px-4">
+            <button
+              type="button"
+              onClick={practice}
+              className="btn btn-quiet px-4"
+            >
               Practice card
             </button>
           </div>
         ) : (
-          <button type="button" onClick={play} className="btn btn-primary w-full">
-            <span>{mine && mine.plays.length > 0 ? 'Finish my cards' : 'Air it out'}</span>
+          <button
+            type="button"
+            onClick={play}
+            className="btn btn-primary w-full"
+          >
+            <span>
+              {mine && mine.plays.length > 0 ? 'Finish my cards' : 'Air it out'}
+            </span>
             <Arrow />
           </button>
         )}
