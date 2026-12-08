@@ -10,9 +10,9 @@ Am I Normal?
 
 ## Tagline
 
-Is your habit normal? Reddit decides daily.
+Is your opinion normal? Reddit decides.
 
-(7 words. Longer fallback if a field wants more: "Peg your take on a small, arguable habit, guess where the crowd's middle lands, and find out how normal you are.")
+(6 words. Longer fallback if a field wants more: "Peg your take on a small, arguable habit, guess where the crowd's middle lands, and find out how normal you are.")
 
 ## Video link
 

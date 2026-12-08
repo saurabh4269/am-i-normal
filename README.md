@@ -1,12 +1,14 @@
 # Am I Normal?
 
+> **Is your opinion normal? Reddit decides.**
+>
 > Where do you stand, and where does everyone else?
 
 A daily Reddit game built on Devvit Web. Every day there are five cards. Each card is a small, arguable habit: *"Leaving a pan to 'soak' for three days"*, from **Nobody does it** at 0 to **Everyone does it** at 100. You peg two socks on a rail: the plain orange sock where **you** stand, and the striped sock where you think **the crowd's middle** is. Then every real take from that day's players hangs on the rail. You score on how well you read the room, not on being right.
 
 - App: `wait-am-i-normal` · https://developers.reddit.com/apps/wait-am-i-normal
 - Code: https://github.com/saurabh4269/am-i-normal
-- Demo subreddit (public): https://www.reddit.com/r/AmINormalDaily/ (live version 0.0.24) · today #8 (pinned): https://www.reddit.com/r/AmINormalDaily/comments/1yg2q9i/ · #7: https://www.reddit.com/r/AmINormalDaily/comments/1yg2dir/ · #6: https://www.reddit.com/r/AmINormalDaily/comments/1yg2cw6/ · the scheduler adds a new pinned post every day at 00:02 UTC
+- Demo subreddit (public): https://www.reddit.com/r/AmINormalDaily/ (live version 0.0.24 on both subs; 0.0.25 is the same code with this README for the app listing) · today #8 (pinned): https://www.reddit.com/r/AmINormalDaily/comments/1yg2q9i/ · #7: https://www.reddit.com/r/AmINormalDaily/comments/1yg2dir/ · #6: https://www.reddit.com/r/AmINormalDaily/comments/1yg2cw6/ · the scheduler adds a new pinned post every day at 00:02 UTC
 - Playtest subreddit: https://www.reddit.com/r/wait_am_i_normal_dev/ (posts #6, #7, #8 with real plays)
 - Screenshots: `media/` (real, from reddit.com). `media/before-honey/` and the Laundry Line shots keep the retired designs for comparison.
 
@@ -87,6 +89,7 @@ Each card's crowd is a Redis hash of 101 buckets, so a take is one `hIncrBy`, an
 | 00:36 (Dec 9) | Mod menu "settle finished days now" (runs the daily close early, for demoing a settled day). Installed on the playtest sub only (**0.0.23**) |
 | 00:44 (Dec 9) | Last fix batch from the round-4 judge: a pending day shows a provisional "Leaning …" title computed only from your own five answers (no crowd data); the warm-up uses the earlier card with the most real takes and is hidden when no earlier card has any; archive posts say "still open, settles with today's drawer"; the played feed card shows "you · middle · takes" in full. Installed on both subs (**0.0.24**) |
 | 01:00 (Dec 9) | Final end-to-end check on r/AmINormalDaily at 390 and 1280 px; evidence in `media/e2e/`. Build closed |
+| 02:50 (Dec 9) | Docs-only upload so the app listing shows this README; no code change, not installed (**0.0.25**) |
 
 ## Built during the submission period
 

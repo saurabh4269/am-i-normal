@@ -1,6 +1,6 @@
 # Am I Normal?
 
-**Tagline:** Is your habit normal? Reddit decides daily.
+**Tagline:** Is your opinion normal? Reddit decides.
 
 ## Links
 
