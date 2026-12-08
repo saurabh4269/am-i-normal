@@ -34,8 +34,10 @@ export const Splash = () => {
   const done = mine?.complete ? mine : null;
   const players = info?.players ?? null;
   const isToday = info?.isToday ?? true;
+  // the same hold-back as the result screen: no title or score until someone else has played
+  const pending = Boolean(done && !done.final && (players ?? 0) <= 1);
 
-  // after you play: one picture of your day, your orange shirt against the crowd on the biggest split (or the busiest card)
+  // after you play: one picture of your day, your orange sock against the crowd on the biggest split (or the busiest card)
   const pic = (() => {
     if (!done || !info?.crowds) return null;
     let i = info.civilWar?.index ?? -1;
@@ -75,9 +77,15 @@ export const Splash = () => {
         {done ? (
           <>
             <div className="eyebrow">5 cards completed</div>
-            <div className="display text-[clamp(30px,9vw,40px)] leading-[1] mt-2">{done.archetype?.name ?? 'Done'}.</div>
+            <div className="display text-[clamp(30px,9vw,40px)] leading-[1] mt-2">{pending ? 'First mark' : (done.archetype?.name ?? 'Done')}.</div>
             <p className="text-[16px] mt-2 mb-0">
-              <b>{done.total} / 600</b> · {done.final ? 'Final' : 'Provisional'}
+              {pending ? (
+                'Score pending: scored when the crowd arrives'
+              ) : (
+                <>
+                  <b>{done.total} / 600</b> · {done.final ? 'Final' : 'Provisional'}
+                </>
+              )}
             </p>
             {pic && (
               <div className="mt-3">

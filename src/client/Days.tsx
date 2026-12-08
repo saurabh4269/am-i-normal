@@ -32,10 +32,10 @@ export const YesterdayStrip = ({ onOpen, isToday }: { onOpen: () => void; isToda
   if (!card || !crowd || crowd.n === 0) return null;
   return (
     <section className="pt-6">
-      <div className="eyebrow">{isToday ? 'Yesterday’s line' : 'The day before'} · No. {y.number}</div>
+      <div className="eyebrow">{isToday ? 'Yesterday’s drawer' : 'The day before'} · No. {y.number}</div>
       <button type="button" className="w-full text-left bg-transparent border-0 p-0 mt-2 cursor-pointer" onClick={onOpen}>
         <div className="text-[18px] font-[650] leading-snug">{card.subject}</div>
-        <div className="-mx-5 mt-2">
+        <div className="framed overflow-hidden mt-2">
           <MiniLine hist={crowd.hist} median={crowd.median} n={crowd.n} colors={paletteFor(y.day).crowd} />
         </div>
         <div className="text-[15px] mt-2">
@@ -80,7 +80,7 @@ export const PastLines = () => {
   const days = d.days.slice().reverse();
   return (
     <section className="pt-6">
-      <div className="eyebrow mb-2">This week’s lines</div>
+      <div className="eyebrow mb-2">This week’s drawers</div>
       <ul className='flex gap-3 overflow-x-auto list-none' style={{ scrollSnapType: 'x mandatory', overscrollBehaviorX: 'contain', margin: '0 -20px', padding: '0 20px 8px', scrollPaddingLeft: 20 }}>
         {days.map((x) => {
           const body = (
@@ -89,7 +89,7 @@ export const PastLines = () => {
                 No. {dayNumber(x.day)} · {weekday(x.day)}
                 {x.current ? ' · this post' : ''}
               </div>
-              <div className="mt-1.5 rounded-[6px] overflow-hidden">
+              <div className="mt-1.5 framed overflow-hidden">
                 <MiniLine hist={x.crowd.hist} median={x.crowd.median} n={x.crowd.n} colors={paletteFor(x.day).crowd} />
               </div>
               <div className="text-[13px] muted mt-1.5">
