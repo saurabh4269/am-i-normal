@@ -93,7 +93,7 @@ export const Play = ({
     clunk();
     haptic(8);
     const fail = (e: Error) => {
-      // keep both shirts exactly where they were
+      // keep both socks exactly where they were
       setPhase('set');
       setError(e.message);
     };
@@ -179,7 +179,7 @@ export const Play = ({
           )}
           <div className="mt-auto pt-5 pb-1">
             <button ref={lockBtn} type="button" className="btn btn-primary w-full" disabled={!ready || phase === 'locking'} onClick={lock}>
-              <span>{phase === 'locking' ? 'Hanging…' : error ? 'Try again' : 'Hang it'}</span>
+              <span>{phase === 'locking' ? 'Pegging…' : error ? 'Try again' : ready ? 'Peg both socks' : touched.take ? 'Now the striped sock' : 'Place my plain sock'}</span>
               <Arrow />
             </button>
           </div>

@@ -25,15 +25,16 @@ const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
  * Each day hangs a different line-up of crowd shirts (and one small accent): the frame stays,
  * the laundry changes. "You" is always sun orange, so none of these come near it.
  */
-export type DayPalette = { name: string; crowd: [string, string, string] };
+/** Sock Drawer: the page colour rotates by day; crowd socks take its partner. Orange (you) never rotates. */
+export type DayPalette = { name: string; bg: string; crowd: [string, string, string] };
 export const DAY_PALETTES: DayPalette[] = [
-  { name: 'sage', crowd: ['#5a8775', '#8cb6a7', '#508a86'] },
-  { name: 'berry', crowd: ['#94476a', '#c98aa6', '#73395a'] },
-  { name: 'cobalt', crowd: ['#3d5ea6', '#8fa6d9', '#2c4885'] },
-  { name: 'olive', crowd: ['#7f852a', '#b9bd76', '#62671f'] },
-  { name: 'lilac', crowd: ['#76579f', '#b29ad2', '#5a417e'] },
-  { name: 'harbour', crowd: ['#2a7896', '#86bfd3', '#1f5f78'] },
-  { name: 'slate', crowd: ['#58626c', '#a2abb4', '#414952'] },
+  { name: 'lemon', bg: '#FFE548', crowd: ['#C7A9FA', '#B08CF2', '#DDC9FF'] },
+  { name: 'mint', bg: '#A8EBC6', crowd: ['#C7A9FA', '#B08CF2', '#DDC9FF'] },
+  { name: 'lavender', bg: '#C7A9FA', crowd: ['#FFE548', '#F5D21A', '#FFF09A'] },
+  { name: 'sky', bg: '#A9D8FF', crowd: ['#FFE548', '#F5D21A', '#FFF09A'] },
+  { name: 'pink', bg: '#FFB8D6', crowd: ['#A8EBC6', '#7FD9A8', '#CBF5DD'] },
+  { name: 'lime', bg: '#D7F06B', crowd: ['#C7A9FA', '#B08CF2', '#DDC9FF'] },
+  { name: 'cream', bg: '#FFFAE9', crowd: ['#A9D8FF', '#7FC2FA', '#CDE8FF'] },
 ];
 export const paletteFor = (day: string): DayPalette => DAY_PALETTES[(((dayNumber(day) - 1) % 7) + 7) % 7]!;
 
@@ -48,9 +49,9 @@ export const addDays = (day: string, n: number): string => dayKeyOf(dayMs(day) +
 export const dayNumber = (day: string): number =>
   Math.round((dayMs(day) - dayMs(EPOCH_DAY)) / 86_400_000) + 1;
 
-/** "Line No. 9 · Wed" */
+/** "No. 9 · Wed" */
 export const editionLabel = (day: string): string =>
-  `Line No. ${dayNumber(day)} · ${new Date(`${day}T00:00:00Z`).toLocaleString('en-US', { weekday: 'short', timeZone: 'UTC' })}`;
+  `Drawer No. ${dayNumber(day)} · ${new Date(`${day}T00:00:00Z`).toLocaleString('en-US', { weekday: 'short', timeZone: 'UTC' })}`;
 
 export const prettyDay = (day: string): string =>
   new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', {

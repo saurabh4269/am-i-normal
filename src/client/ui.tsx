@@ -11,6 +11,7 @@ export const useDayPalette = (day: string | null | undefined) => {
     const p = paletteFor(day);
     const root = document.documentElement.style;
     p.crowd.forEach((c, i) => root.setProperty(`--crowd-${i + 1}`, c));
+    root.setProperty('--paper', p.bg);
   }, [day]);
 };
 
@@ -88,33 +89,26 @@ export const CountUp = ({ to, ms = 600, delay = 0 }: { to: number; ms?: number; 
 };
 
 /** Loading: an empty line with one peg, waiting. */
-export const Loading = ({ text = 'Pegging out the line…' }: { text?: string }) => (
+export const Loading = ({ text = 'Opening the drawer…' }: { text?: string }) => (
   <div className="flex flex-col items-center justify-center gap-3 py-16 muted" role="status">
     <svg width="120" height="28" viewBox="0 0 120 28" aria-hidden="true">
-      <path d="M2 6 Q60 22 118 6" fill="none" stroke="var(--rope)" strokeWidth="2" strokeLinecap="round" />
+      <path d="M2 6 H118" fill="none" stroke="var(--rope)" strokeWidth="2" strokeLinecap="round" />
       <rect x="57" y="8" width="4" height="12" rx="1" fill="var(--wood)" className="fade-in" />
     </svg>
     <div className="text-[15px]">{text}</div>
   </div>
 );
 
-const SHIRT_MASK = 'radial-gradient(ellipse 19% 80% at 35% 50%, #000 68%, transparent 100%)';
 
 /**
  * The theme illustration washed in the day's crowd colour, so each day's post looks different in the feed.
  * The orange "you" shirt is masked back in untinted (it is the one constant).
  */
-export const DayArt = ({ day, className = '', position = '50% 26%' }: { day: string; className?: string; position?: string }) => {
-  const tint = paletteFor(day).crowd[0];
-  const img = { objectPosition: position };
-  return (
-    <div className={`relative overflow-hidden ${className}`} aria-hidden="true">
-      <img className="art h-full" src="/art/laundry.webp" alt="" style={img} />
-      <div className="absolute inset-0" style={{ background: tint, mixBlendMode: 'color', opacity: 0.7 }} />
-      <img className="art h-full absolute inset-0 w-full" src="/art/laundry.webp" alt="" style={{ ...img, WebkitMaskImage: SHIRT_MASK, maskImage: SHIRT_MASK }} />
-    </div>
-  );
-};
+export const DayArt = ({ day: _day, className = '', position = '50% 40%', src = '/art/puppet-inspect.webp' }: { day?: string; className?: string; position?: string; src?: string }) => (
+  <div className={`relative overflow-hidden framed ${className}`} style={{ background: '#FFE548' }} aria-hidden="true">
+    <img className="art h-full" src={src} alt="" style={{ objectPosition: position }} />
+  </div>
+);
 
 /** When the open edition settles: the next 00:00 UTC, in the viewer's own time ("Wed 5:30 AM"). */
 export const settlesAt = (now: number = clock()): string => {

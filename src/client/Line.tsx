@@ -14,18 +14,24 @@ const YOU_SCALE = 1.3; // your two shirts are the interface: big
 
 
 export const xOf = (v: number) => PAD + (SPAN * v) / 100;
-/** The rope is a quadratic Bézier sagging 15 units mid-span; this is its exact height at value v. */
-export const ropeY = (base: number, v: number) => {
-  const t = v / 100;
-  return base + 60 * t * (1 - t);
-};
-const ropePath = (base: number) => `M ${PAD} ${base} Q ${W / 2} ${base + 30} ${W - PAD} ${base}`;
+/** Sock Drawer: a straight 0–100 rail (the signature kept for callers). */
+export const ropeY = (base: number, _v: number) => base;
+const ropePath = (base: number) => `M ${PAD} ${base} H ${W - PAD}`;
+/** The rail with a tick every 10 points. */
+const Rail = ({ y, w = 3 }: { y: number; w?: number }) => (
+  <g>
+    <path d={ropePath(y)} fill="none" stroke="var(--rope)" strokeWidth={w} strokeLinecap="square" />
+    {Array.from({ length: 11 }, (_, i) => (
+      <line key={i} x1={xOf(i * 10)} x2={xOf(i * 10)} y1={y - (i % 5 ? 4 : 6)} y2={y + (i % 5 ? 4 : 6)} stroke="var(--rope)" strokeWidth={2} />
+    ))}
+  </g>
+);
 /** Paint a glyph inside the sky at the extremes; the value underneath is unchanged. */
 const capX = (x: number, half: number) => Math.min(W - half - 1, Math.max(half + 1, x));
 
-// One 38 × 34 shirt, hung from its collar at (0, 0).
+// One sock (explore/astra-round4/art/sock-drawer-kit), re-anchored so the cuff centre hangs at (0, 0); about 31 × 45 units.
 const SHIRT =
-  'M-6 0Q0 4.6 6 0L13 2.2 19 9.6 14.4 13.6 12 11.2 12 32.4Q0 34.2-12 32.4L-12 11.2-14.4 13.6-19 9.6-13 2.2Z';
+  'M-8 0H8V25.6Q8 30.4 4 32.8L-9.6 42.4C-14.4 46.4-20 44.8-22.4 40.8C-24.8 36.8-23.2 32.8-19.2 30.4L-10.4 24Q-8 22.4-8 19.2Z';
 
 export type ShirtKind = 'you' | 'guess' | 'crowd' | 'boss';
 
@@ -42,19 +48,20 @@ const ShirtGlyph = ({ kind, shade = 0, stripes, faint = false }: { kind: ShirtKi
       d={SHIRT}
       fill={fillFor(kind, shade, stripes)}
       stroke="var(--ink)"
-      strokeWidth={kind === 'crowd' ? 1.1 : 1.5}
+      strokeWidth={kind === 'crowd' ? 1.6 : 2.4}
       strokeLinejoin="round"
       vectorEffect="non-scaling-stroke"
       strokeDasharray={faint ? '3 2.5' : undefined}
     />
-    <rect x={-1.7} y={-5.5} width={3.4} height={8.5} rx={0.9} fill="var(--wood)" />
+    {kind === 'guess' && <path d="M-8 4H8V7.2H-8ZM-8 10.4H8V13.6H-8Z" fill="var(--stripe-ink)" />}
+    <rect x={-2} y={-6} width={4} height={9} fill="var(--wood)" />
   </g>
 );
 
 const Stripes = ({ id }: { id: string }) => (
-  <pattern id={id} patternUnits="userSpaceOnUse" width="8" height="6.4">
-    <rect width="8" height="6.4" fill="var(--stripe)" />
-    <rect y="3.6" width="8" height="2.8" fill="var(--stripe-ink)" />
+  <pattern id={id} patternUnits="userSpaceOnUse" width="8" height="7">
+    <rect width="8" height="7" fill="var(--stripe)" />
+    <rect y="4" width="8" height="3" fill="var(--card)" />
   </pattern>
 );
 
@@ -75,7 +82,7 @@ export const InlineShirt = ({ kind }: { kind: ShirtKind }) => {
 export const ShirtIcon = ({ kind, size = 34, shade = 0 }: { kind: ShirtKind; size?: number; shade?: number }) => {
   const stripes = `st${useId().replace(/:/g, '')}`;
   return (
-    <svg width={size} height={(size * 42) / 42} viewBox="-21 -8 42 42" aria-hidden="true">
+    <svg width={size} height={size} viewBox="-29 -8 48 56" aria-hidden="true">
       <defs>
         <Stripes id={stripes} />
       </defs>
@@ -94,7 +101,7 @@ const BIN = 5; // display bins of 5 points; the median is drawn at its exact val
 const ROWS = 6;
 const CROWD_SCALE = 0.56;
 // shrinking gaps between the eight arrival groups: reads as one wave, not a metronome
-const GROUP_DELAY = [0, 26, 50, 72, 92, 110, 126, 140];
+const GROUP_DELAY = [0, 10, 20, 30, 40, 50, 60, 70]; // the crowd hangs as one ~180ms group
 
 /**
  * Everyone else's shirts. Your own take is drawn separately (the orange shirt), so one
@@ -199,14 +206,13 @@ export const youQuestion = (left: string, right: string): string => {
   return `${left} or ${right.toLowerCase()}, to you?`;
 };
 
-/** The sky's backdrop: a soft roofline and two clouds, painted under everything. */
-const Backdrop = () => (
+/** A mono tag ("PLAIN SOCK") above each question. */
+const Tag = ({ x, y, text, fill }: { x: number; y: number; text: string; fill: string }) => (
   <g aria-hidden="true">
-    <path d="M300 30 q10 -12 24 -6 q8 -10 20 -2 q14 0 12 10 z M40 22 q8 -9 19 -4 q8 -7 16 0 q10 1 8 8 z" fill="#e6f4ef" />
-    <path
-      d={`M0 ${H} V${H - 22} h34 l14 -12 l14 12 h18 v-16 h10 v16 h40 l20 -14 l20 14 h30 v-8 h36 v8 h24 l16 -12 l16 12 h26 v-18 h9 v18 h46 l12 -9 l12 9 H${W} V${H} Z`}
-      fill="#bcded5"
-    />
+    <rect x={x} y={y - 13} width={text.length * 7.6 + 12} height={18} fill={fill} stroke="var(--ink)" strokeWidth={2} />
+    <text className="t-tag" x={x + 6} y={y}>
+      {text}
+    </text>
   </g>
 );
 
@@ -326,31 +332,31 @@ export const Line = ({ take, guess, phase, reveal = null, touched, onTake, onGue
           <defs>
             <Stripes id={stripes} />
           </defs>
-          <Backdrop />
-
           {/* question 1 (later: the crowd's title) */}
-          <text className="t-label" x={PAD} y={46}>
-            {title ?? (revealed ? (first ? 'You set the first mark' : `Everyone’s takes · ${reveal.n}`) : q1)}
+          {!revealed && !title && <Tag x={PAD} y={22} text="PLAIN SOCK" fill="var(--sun)" />}
+          <text className="t-label" x={PAD} y={50}>
+            {title ?? (revealed ? (first ? 'You set the first mark' : `The socks are in · ${reveal.n}`) : q1)}
           </text>
           {!revealed && touched?.take && (
-            <text className="t-value" x={W - PAD} y={47} textAnchor="end">
+            <text className="t-value" x={W - PAD} y={51} textAnchor="end">
               {takeV}
             </text>
           )}
 
           {/* ropes */}
-          <path d={ropePath(TOP)} fill="none" stroke="var(--rope)" strokeWidth={2.6} strokeLinecap="round" />
+          <Rail y={TOP} />
           {showLow && (!revealed || animate) && (
             <g className={revealed ? 'rope-out' : animate ? 'slide-in' : ''} style={revealed && !animate ? { opacity: 0 } : undefined}>
-              <text className="t-label" x={PAD} y={186}>
+              {!revealed && <Tag x={PAD} y={164} text="STRIPED SOCK" fill="var(--lav)" />}
+              <text className="t-label" x={PAD} y={190}>
                 {q2}
               </text>
               {touched?.guess && (
-                <text className="t-value" x={W - PAD} y={187} textAnchor="end">
+                <text className="t-value" x={W - PAD} y={191} textAnchor="end">
                   {guessV}
                 </text>
               )}
-              <path d={ropePath(LOW)} fill="none" stroke="var(--rope)" strokeWidth={2.6} strokeLinecap="round" />
+              <Rail y={LOW} />
             </g>
           )}
 
@@ -410,7 +416,9 @@ export const Line = ({ take, guess, phase, reveal = null, touched, onTake, onGue
               <g className={pressed ? 'press' : ''}>
                 <g className={interactive && !touched?.take ? 'pulse' : ''}>
                   <g transform={`scale(${YOU_SCALE})`}>
-                    <ShirtGlyph kind="you" stripes={stripes} faint={interactive && !touched?.take} />
+                    <g className="tipper">
+                      <ShirtGlyph kind="you" stripes={stripes} faint={interactive && !touched?.take} />
+                    </g>
                   </g>
                 </g>
               </g>
@@ -419,7 +427,7 @@ export const Line = ({ take, guess, phase, reveal = null, touched, onTake, onGue
           )}
           {revealed && take !== null && (
             <g className={cls('fade-in')} style={{ ['--d' as string]: '100ms' }}>
-              <rect x={tx - 18} y={ty - 30} width={36} height={20} rx={10} fill="var(--paper)" stroke="var(--ink)" strokeWidth={1.2} vectorEffect="non-scaling-stroke" />
+              <rect x={tx - 20} y={ty - 32} width={40} height={20} fill="var(--sun)" stroke="var(--ink)" strokeWidth={2} />
               <text className="t-small" x={tx} y={ty - 16} textAnchor="middle">
                 you
               </text>
@@ -430,7 +438,9 @@ export const Line = ({ take, guess, phase, reveal = null, touched, onTake, onGue
               <g className={pressed ? 'press' : ''}>
                 <g className={interactive && !touched?.guess ? 'pulse' : ''}>
                   <g transform={`scale(${revealed ? 1 : YOU_SCALE})`}>
-                    <ShirtGlyph kind="guess" stripes={stripes} faint={interactive && !touched?.guess} />
+                    <g className="tipper">
+                      <ShirtGlyph kind="guess" stripes={stripes} faint={interactive && !touched?.guess} />
+                    </g>
                   </g>
                 </g>
               </g>
@@ -473,8 +483,8 @@ export const Line = ({ take, guess, phase, reveal = null, touched, onTake, onGue
         )}
       </div>
       <div className="ends" aria-hidden="true">
-        <span>{left}</span>
-        <span>{right}</span>
+        <span>0 · {left}</span>
+        <span>{right} · 100</span>
       </div>
     </div>
   );
@@ -492,14 +502,14 @@ export const MiniLine = ({ hist, median, n, colors, you }: { hist: number[]; med
   return (
     <svg viewBox="0 0 390 132" className="line-svg" aria-hidden="true">
       <rect width="390" height="132" fill="var(--sky)" />
-      <path d={ropePath(30)} fill="none" stroke="var(--rope)" strokeWidth={4} strokeLinecap="round" />
+      <Rail y={30} w={4} />
       {bins.map((c, b) => {
         if (c <= 0) return null;
         // never more shirts than real takes in a bin
         const k = Math.min(c, Math.max(1, Math.round((c / most) * 3)));
         const v = b * 5;
         return Array.from({ length: k }, (_, i) => (
-          <g key={`${b}-${i}`} transform={`translate(${capX(xOf(v), 22)} ${ropeY(30, v) + i * 22}) scale(1.1)`}>
+          <g key={`${b}-${i}`} transform={`translate(${capX(xOf(v), 22)} ${ropeY(30, v) + i * 18}) scale(0.95)`}>
             <path d={SHIRT} fill={colors?.[i % 3] ?? `var(--crowd-${(i % 3) + 1})`} stroke="var(--ink)" strokeWidth={1.6} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
           </g>
         ));
@@ -517,13 +527,14 @@ export const MiniLine = ({ hist, median, n, colors, you }: { hist: number[]; med
 /** The feed card's preview: an empty line with your two shirts waiting, and the card's two ends. Shows no crowd. */
 export const EmptyLine = ({ left, right }: { left: string; right: string }) => (
   <div className="sky">
-    <svg viewBox="0 0 390 74" className="line-svg" aria-hidden="true">
-      <path d={`M ${PAD} 18 Q ${W / 2} 44 ${W - PAD} 18`} fill="none" stroke="var(--rope)" strokeWidth={2.5} strokeLinecap="round" />
-      <g transform={`translate(150 ${18 + 24 * 0.75}) scale(1.05)`}>
-        <path d={SHIRT} fill="var(--sun)" stroke="var(--ink)" strokeWidth={1.6} strokeDasharray="3 3" strokeLinejoin="round" opacity={0.6} vectorEffect="non-scaling-stroke" />
+    <svg viewBox="0 0 390 70" className="line-svg" aria-hidden="true">
+      <Rail y={14} />
+      <g transform={`translate(160 14) scale(1.15)`}>
+        <path d={SHIRT} fill="var(--sun)" stroke="var(--ink)" strokeWidth={2.4} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
       </g>
-      <g transform={`translate(240 ${18 + 24 * 0.75}) scale(1.05)`}>
-        <path d={SHIRT} fill="var(--stripe)" stroke="var(--stripe-ink)" strokeWidth={1.6} strokeDasharray="3 3" strokeLinejoin="round" opacity={0.75} vectorEffect="non-scaling-stroke" />
+      <g transform={`translate(250 14) scale(1.15)`}>
+        <path d={SHIRT} fill="var(--stripe)" stroke="var(--ink)" strokeWidth={2.4} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        <path d="M-8 4H8V7.2H-8ZM-8 10.4H8V13.6H-8Z" fill="var(--ink)" />
       </g>
     </svg>
     <div className="ends !pt-0 !pb-2 !text-[13px]">

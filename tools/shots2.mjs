@@ -47,7 +47,7 @@ if (flow.startsWith('splash')) {
     await place(1, 64 - i * 6);
     await page.waitForTimeout(300);
     if (i === 0) await shot('2-set');
-    await page.getByRole('button', { name: 'Hang it' }).click();
+    await page.getByRole('button', { name: 'Peg both socks' }).click();
     await page.waitForTimeout(1700);
     if (i === 0 || i === 4) await shot(`reveal${i}`);
     await page.getByRole('button', { name: i === 4 ? 'See my result' : 'Next card' }).click();

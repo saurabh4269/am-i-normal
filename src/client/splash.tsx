@@ -61,7 +61,7 @@ export const Splash = () => {
     players === null
       ? '5 cards · about 2 minutes'
       : players === 0
-        ? `Be the first to hang a take · settles ${settlesAt()}`
+        ? `Be the first to air it out · settles ${settlesAt()}`
         : `${players.toLocaleString('en-US')} ${players === 1 ? 'player' : 'players'} · ${info?.settled ? 'Settled' : `Open · settles ${settlesAt()}`}`;
 
   return (
@@ -69,7 +69,7 @@ export const Splash = () => {
       <div className="px-5">
         <Masthead meta={editionLabel(day)} sound={false} />
       </div>
-      <DayArt day={day} className="flex-1 min-h-[56px] max-h-[100px]" />
+      <DayArt day={day} className="flex-1 min-h-[96px] max-h-[190px]" />
 
       <div className="px-5 pt-4 pb-4 flex flex-col">
         {done ? (
@@ -81,7 +81,7 @@ export const Splash = () => {
             </p>
             {pic && (
               <div className="mt-3">
-                <div className="-mx-5">
+                <div className="framed overflow-hidden">
                   <MiniLine hist={pic.crowd.hist} median={pic.crowd.median} n={pic.crowd.n} you={pic.take} colors={paletteFor(day).crowd} />
                 </div>
                 <p className="text-[14px] muted mt-1.5 mb-0 line-clamp-1">
@@ -116,7 +116,7 @@ export const Splash = () => {
           </div>
         ) : (
           <button type="button" onClick={play} className="btn btn-primary w-full">
-            <span>{mine && mine.plays.length > 0 ? 'Finish my cards' : 'Hang my take'}</span>
+            <span>{mine && mine.plays.length > 0 ? 'Finish my cards' : 'Air it out'}</span>
             <Arrow />
           </button>
         )}

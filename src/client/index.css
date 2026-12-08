@@ -17,28 +17,39 @@
   src: url('/fonts/dm-sans-latin-var.woff2') format('woff2');
 }
 
+@font-face {
+  font-family: 'Space Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('/fonts/space-mono-latin-700.woff2') format('woff2');
+}
+
 /*
- * Contract: one accent hue (sun orange = "you"); one radius scale (6px controls, 999px pegs/pills);
- * no gradients; no emoji in chrome. Everything else is ink on butter paper, under a mint sky.
+ * Sock Drawer (neo-brutalism). Contract: 3px ink outlines, 4px hard shadows, 4px radius; no gradients;
+ * orange = you (constant); the page colour and crowd socks rotate by day (see DAY_PALETTES).
  */
 :root {
-  --paper: #fff6df;
-  --ink: #153f43;
-  --ink-2: #47625e; /* secondary text, 6:1 on paper */
-  --sky: #cdeae3;
-  --rope: #648b7d;
-  --wood: #9f6634;
-  --sun: #de8039;
-  --marker: #d6452b; /* the red marker strike on the result verdict only */
-  --stripe-ink: #286b69;
-  --stripe: #f2e5b8;
-  --crowd-1: #5a8775;
-  --crowd-2: #8cb6a7;
-  --crowd-3: #508a86;
-  --line: rgba(21, 63, 67, 0.9);
-  --r: 6px;
+  --paper: #ffe548; /* page: the day's colour (lemon by default) */
+  --card: #fffae9;
+  --ink: #201a20;
+  --ink-2: #4a3f4a;
+  --sky: #fffae9; /* the rail panel */
+  --rope: #201a20;
+  --wood: #201a20;
+  --sun: #ff874d;
+  --lav: #c7a9fa;
+  --stripe-ink: #201a20;
+  --stripe: #c7a9fa;
+  --crowd-1: #c7a9fa;
+  --crowd-2: #b391f0;
+  --crowd-3: #d9c4ff;
+  --marker: #e2342a; /* the red marker strike on the result verdict only */
+  --line: #201a20;
+  --r: 4px;
   --display: 'Bricolage', 'Arial Black', system-ui, sans-serif;
   --body: 'DM Sans', system-ui, sans-serif;
+  --mono: 'Space Mono', ui-monospace, monospace;
   --ease-out: cubic-bezier(0.2, 0.75, 0.25, 1);
   color-scheme: light;
 }
@@ -82,10 +93,10 @@ button {
   letter-spacing: -0.02em;
 }
 .eyebrow {
-  font-family: var(--body);
-  font-weight: 650;
+  font-family: var(--mono);
+  font-weight: 700;
   font-size: 13px;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ink);
 }
@@ -95,7 +106,7 @@ button {
 .hair {
   height: 0;
   border: 0;
-  border-top: 1.5px solid var(--line);
+  border-top: 3px solid var(--line);
   margin: 0;
 }
 
@@ -106,8 +117,11 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 48px;
-  border-bottom: 1.5px solid var(--line);
+  min-height: 52px;
+  margin: 0 -20px;
+  padding: 0 20px;
+  background: var(--sun);
+  border-bottom: 3px solid var(--line);
 }
 .masthead .title {
   font-family: var(--display);
@@ -118,8 +132,9 @@ button {
   white-space: nowrap;
 }
 .masthead .meta {
-  font-weight: 600;
-  font-size: 14px;
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -130,35 +145,40 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 48px;
+  min-height: 52px;
   padding: 0 18px;
   border-radius: var(--r);
-  border: 0;
+  border: 3px solid var(--ink);
   cursor: pointer;
-  font-weight: 650;
-  font-size: 17px;
+  font-weight: 700;
+  font-size: 18px;
   text-align: left;
   transition:
     transform 110ms var(--ease-out),
     background-color 140ms,
     opacity 140ms;
 }
+.btn {
+  box-shadow: 4px 4px 0 var(--ink);
+}
 .btn:active:not(:disabled) {
-  transform: scale(0.985);
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--ink);
 }
 .btn-primary {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--sun);
+  color: var(--ink);
 }
 .btn-primary:disabled {
-  background: #c9cfc4;
+  background: var(--card);
   color: var(--ink-2);
+  box-shadow: none;
+  border-style: dashed;
   cursor: default;
 }
 .btn-quiet {
-  background: transparent;
+  background: var(--card);
   color: var(--ink);
-  box-shadow: 0 0 0 1.5px var(--ink) inset;
   justify-content: center;
   text-align: center;
   min-height: 46px;
@@ -187,27 +207,27 @@ button {
 .link:focus-visible,
 .chip:focus-visible,
 .shirt-btn:focus-visible {
-  outline: 2.5px solid var(--sun);
+  outline: 3px solid var(--ink);
   outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--card);
 }
 @media (hover: hover) and (pointer: fine) {
-  .btn-primary:hover:not(:disabled) {
-    background: #0f3236;
-  }
-  .btn-quiet:hover {
-    background: rgba(21, 63, 67, 0.06);
+  .btn:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 var(--ink);
   }
 }
 
 .chip {
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--r);
   padding: 9px 13px;
   font-size: 14px;
   font-weight: 600;
   background: transparent;
   color: var(--ink);
-  box-shadow: 0 0 0 1.5px var(--ink) inset;
+  box-shadow: 0 0 0 2.5px var(--ink) inset;
+  background: var(--card);
   cursor: pointer;
 }
 .chip[aria-pressed='true'] {
@@ -220,6 +240,9 @@ button {
 .sky {
   background: var(--sky);
   position: relative;
+  border: 3px solid var(--ink);
+  border-radius: var(--r);
+  box-shadow: 4px 4px 0 var(--ink);
 }
 .line-svg {
   display: block;
@@ -243,9 +266,15 @@ button {
   font-variant-numeric: tabular-nums;
 }
 .line-svg .t-small {
-  font-family: var(--body);
-  font-weight: 650;
+  font-family: var(--mono);
+  font-weight: 700;
   font-size: 13px;
+}
+.line-svg .t-tag {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.02em;
 }
 .lane {
   position: absolute;
@@ -272,9 +301,11 @@ button {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  padding: 2px 20px 14px;
-  font-size: 15px;
-  font-weight: 600;
+  padding: 2px 17px 12px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
   line-height: 1.2;
 }
 .ends span {
@@ -314,6 +345,31 @@ button {
     transform: scale(1.08) rotate(-2deg);
   }
 }
+/* Sock Drawer: a sock tips 6° and settles in 120ms when you let go of it */
+.tipper {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+}
+.hang:not(.live) .tipper {
+  animation: tip 120ms ease-out;
+}
+@keyframes tip {
+  0% {
+    transform: rotate(6deg);
+  }
+  60% {
+    transform: rotate(-2deg);
+  }
+}
+.pop-in {
+  animation: pop-in 260ms var(--ease-out) both;
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9) rotate(-3deg);
+  }
+}
 /* step 2: the crowd rope swings in from the right */
 .slide-in {
   animation: slide-in 320ms var(--ease-out) both;
@@ -336,7 +392,7 @@ button {
   }
 }
 .arrive {
-  animation: arrive 240ms var(--ease-out) both;
+  animation: arrive 180ms var(--ease-out) both;
   animation-delay: var(--d, 100ms);
 }
 @keyframes arrive {
@@ -413,10 +469,11 @@ button {
   max-height: 92dvh;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-radius: 14px 14px 0 0;
+  border-radius: var(--r) var(--r) 0 0;
   padding: 22px 20px calc(18px + env(safe-area-inset-bottom, 0px));
-  background: var(--paper);
-  box-shadow: 0 -1.5px 0 var(--line);
+  background: var(--card);
+  border: 3px solid var(--ink);
+  border-bottom: 0;
   animation: sheet-up 240ms var(--ease-out) both;
 }
 @keyframes sheet-up {
@@ -430,11 +487,11 @@ textarea,
 input[type='text'] {
   width: 100%;
   box-sizing: border-box;
-  background: #fffbef;
+  background: #fff;
   color: var(--ink);
   border: 0;
   border-radius: var(--r);
-  box-shadow: 0 0 0 1.5px var(--ink) inset;
+  box-shadow: 0 0 0 3px var(--ink) inset;
   padding: 12px 14px;
   font: inherit;
   font-size: 16px;
@@ -444,7 +501,7 @@ input[type='text'] {
 textarea:focus,
 input[type='text']:focus {
   outline: none;
-  box-shadow: 0 0 0 2.5px var(--sun) inset;
+  box-shadow: 0 0 0 3px var(--ink) inset, 0 0 0 6px var(--sun);
 }
 
 .shirt-btn {
@@ -455,13 +512,31 @@ input[type='text']:focus {
   cursor: pointer;
 }
 .shirt-btn[aria-pressed='true'] {
-  background: rgba(21, 63, 67, 0.08);
+  background: rgba(32, 26, 32, 0.1);
 }
 
 .art {
   display: block;
   width: 100%;
   object-fit: cover;
+}
+.framed {
+  border: 3px solid var(--ink);
+  border-radius: var(--r);
+}
+.mono {
+  font-family: var(--mono);
+  font-weight: 700;
+}
+.tag {
+  display: inline-block;
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--lav);
+  padding: 2px 7px;
 }
 
 @media (prefers-reduced-motion: reduce) {
