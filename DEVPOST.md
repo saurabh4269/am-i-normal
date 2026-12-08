@@ -1,10 +1,11 @@
 # Am I Normal?
 
-**Tagline:** Peg your take, guess the crowd's middle, and find out how normal you are. Five new cards every day.
+**Tagline:** Is your habit normal? Reddit decides daily.
 
 ## Links
 
 - App listing: https://developers.reddit.com/apps/wait-am-i-normal
+- Code: https://github.com/saurabh4269/am-i-normal
 - Demo subreddit (public): https://www.reddit.com/r/AmINormalDaily/
 - Demo post (today): https://www.reddit.com/r/AmINormalDaily/comments/1yg2q9i/ (#8, Dec 8. It is pinned. The scheduler adds #9 at 00:02 UTC.)
 - Earlier days (each post still plays its own day): #7, Dec 7: https://www.reddit.com/r/AmINormalDaily/comments/1yg2dir/ · #6, Dec 6: https://www.reddit.com/r/AmINormalDaily/comments/1yg2cw6/

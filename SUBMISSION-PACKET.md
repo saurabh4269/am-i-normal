@@ -8,11 +8,11 @@ Everything below goes field by field into the Devpost form. Paths are relative t
 
 Am I Normal?
 
-## Tagline (≤ 200 characters)
+## Tagline
 
-Peg your take on a small, arguable habit, guess where the crowd's middle lands, and find out how normal you are. Five new cards every day.
+Is your habit normal? Reddit decides daily.
 
-(138 characters)
+(7 words. Longer fallback if a field wants more: "Peg your take on a small, arguable habit, guess where the crowd's middle lands, and find out how normal you are.")
 
 ## Video link
 
@@ -25,7 +25,7 @@ TBD
 - Demo post, #8 (Tue, Dec 8, pinned): https://www.reddit.com/r/AmINormalDaily/comments/1yg2q9i/
   - The scheduler adds and pins a new day's post at 00:02 UTC. If the judges arrive after that, the newest pinned post is today's, and #8 still plays as an archive day.
 - Earlier days (each post still plays its own day): #7 https://www.reddit.com/r/AmINormalDaily/comments/1yg2dir/ · #6 https://www.reddit.com/r/AmINormalDaily/comments/1yg2cw6/
-- Code repository: `<REPO URL — TBD, add once public>`
+- Code repository: https://github.com/saurabh4269/am-i-normal
 
 ## Image uploads
 
@@ -127,7 +127,7 @@ devvit, reddit, react, typescript, hono, redis, tailwindcss, vite, svg, web-audi
 
 ## What was built during the submission period
 
-All of it. The project started from the Devvit React template on **2026-12-08 08:29 IST** (first commit `3d49098`, "Scaffold hivemind-daily from Devvit React template"). The game logic, server, UI, art direction, sound, content and docs were all written during the hackathon: 53 commits through `37a9fdd`. Live app version: **0.0.24** on r/AmINormalDaily and the playtest sub r/wait_am_i_normal_dev.
+All of it. The project started from the Devvit React template on **2026-12-08 08:29 IST** (first commit `3d49098`, "Scaffold hivemind-daily from Devvit React template"). The game logic, server, UI, art direction, sound, content and docs were all written during the hackathon: 53 commits through `37a9fdd` (the build); later commits are the submission packet, repo cleanup and docs. Live app version: **0.0.24** on r/AmINormalDaily and the playtest sub r/wait_am_i_normal_dev.
 
 | When (IST) | Commit | What shipped |
 |---|---|---|
