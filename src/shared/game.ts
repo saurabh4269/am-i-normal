@@ -4,6 +4,8 @@ import { DAYS, SPECTRA, type Spectrum } from './cards';
 export const CARDS_PER_DAY = 5;
 export const BOSS_INDEX = 4;
 export const MAX_SCORE = 600;
+/** Takes a card needs before it can be named the day's civil war. */
+export const CIVIL_WAR_MIN = 6;
 /** Am I Normal? #1 ran on this UTC day. */
 export const EPOCH_DAY = '2026-12-01';
 

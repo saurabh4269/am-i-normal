@@ -1,7 +1,7 @@
 import { showLoginPrompt, showShareSheet, showToast } from '@devvit/web/client';
 import { useState } from 'react';
 import type { CardPlay, CivilWar, CommentResponse, Crowd, InitResponse, LeaderRow, PlayerStats, Standing } from '../shared/api';
-import { BOSS_INDEX, accuracyEmoji, archetypeFor, describeValue, shareNear, unpackHist, type Card } from '../shared/game';
+import { BOSS_INDEX, CIVIL_WAR_MIN, accuracyEmoji, archetypeFor, describeValue, shareNear, unpackHist, type Card } from '../shared/game';
 import { Gauge, MiniGauge } from './Gauge';
 import { api } from './lib';
 import { Badge, CountUp, Poles } from './ui';
@@ -202,12 +202,25 @@ export const Result = ({
       {m.civilWar && m.cards[m.civilWar.index] && (
         <section className="panel p-4 fade-up" style={{ ['--d' as string]: '200ms', boxShadow: '0 0 0 1px rgba(226,96,58,0.45) inset' }}>
           <div className="label" style={{ color: 'var(--ember)' }}>
-            Today’s civil war
+            {m.final ? 'This day’s civil war' : 'Today’s civil war'}
           </div>
           <div className="display text-[20px] leading-snug font-[620] mt-1">{m.civilWar.subject}</div>
           <Gauge take={null} guess={null} boss reveal={{ hist: m.civilWar.crowd.hist, median: m.civilWar.crowd.median, take: null, guess: null, showMedian: false }} />
           <Poles left={m.cards[m.civilWar.index]?.left ?? ''} right={m.cards[m.civilWar.index]?.right ?? ''} />
           <div className="text-[13px] text-[var(--wax-dim)] mt-2">The hive split hardest here · {m.civilWar.crowd.n} takes</div>
+        </section>
+      )}
+      {!m.civilWar && m.crowds.length > 0 && (
+        <section className="panel p-4 fade-up" style={{ ['--d' as string]: '200ms', borderStyle: 'dashed' }}>
+          <div className="label" style={{ color: 'var(--ember)' }}>
+            {m.final ? 'This day’s civil war' : 'Today’s civil war'} · locked
+          </div>
+          <p className="text-[14px] leading-snug mt-1 m-0">
+            Once {CIVIL_WAR_MIN} bees have weighed in, the card that splits the hive hardest shows up here.
+          </p>
+          <div className="text-[13px] text-[var(--wax-dim)] mt-2">
+            {Math.max(...m.crowds.map((c) => c.n))} of {CIVIL_WAR_MIN} takes so far
+          </div>
         </section>
       )}
 

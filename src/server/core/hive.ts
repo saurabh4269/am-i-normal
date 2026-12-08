@@ -23,6 +23,7 @@ import {
   histMedian,
   histSpread,
   histTotal,
+  CIVIL_WAR_MIN,
   packHist,
   shareNear,
   toCard,
@@ -202,7 +203,7 @@ const standingIn = async (key: string, uid: string): Promise<Standing> => {
 const civilWarOf = (cards: Card[], hists: Hist[]): CivilWar | null => {
   let best: CivilWar | null = null;
   hists.forEach((h, index) => {
-    if (histTotal(h) < 6) return;
+    if (histTotal(h) < CIVIL_WAR_MIN) return;
     const spread = histSpread(h);
     if (!best || spread > best.spread) {
       best = { index, subject: cards[index]?.subject ?? '', crowd: crowdOf(h), spread: Math.round(spread) };
