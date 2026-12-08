@@ -1,7 +1,7 @@
 import { navigateTo } from '@devvit/web/client';
 import { useEffect, useState } from 'react';
 import type { DaysResponse, LabResponse, YesterdayResponse } from '../shared/api';
-import { dayNumber } from '../shared/game';
+import { dayNumber, paletteFor } from '../shared/game';
 import { api } from './lib';
 import { MiniLine, fmtMedian } from './Line';
 
@@ -36,7 +36,7 @@ export const YesterdayStrip = ({ onOpen, isToday }: { onOpen: () => void; isToda
       <button type="button" className="w-full text-left bg-transparent border-0 p-0 mt-2 cursor-pointer" onClick={onOpen}>
         <div className="text-[18px] font-[650] leading-snug">{card.subject}</div>
         <div className="-mx-5 mt-2">
-          <MiniLine hist={crowd.hist} median={crowd.median} n={crowd.n} />
+          <MiniLine hist={crowd.hist} median={crowd.median} n={crowd.n} colors={paletteFor(y.day).crowd} />
         </div>
         <div className="text-[15px] mt-2">
           {y.civilWar ? 'Its biggest split' : 'Its busiest card'} · middle <b>{fmtMedian(crowd.median)}</b> · {takes(crowd.n)}
@@ -90,7 +90,7 @@ export const PastLines = () => {
                 {x.current ? ' · this post' : ''}
               </div>
               <div className="mt-1.5 rounded-[6px] overflow-hidden">
-                <MiniLine hist={x.crowd.hist} median={x.crowd.median} n={x.crowd.n} />
+                <MiniLine hist={x.crowd.hist} median={x.crowd.median} n={x.crowd.n} colors={paletteFor(x.day).crowd} />
               </div>
               <div className="text-[13px] muted mt-1.5">
                 {x.crowd.n > 0 ? `Middle ${fmtMedian(x.crowd.median)} · ` : ''}

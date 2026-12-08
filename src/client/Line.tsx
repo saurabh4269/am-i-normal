@@ -408,7 +408,7 @@ export const Line = ({ take, guess, phase, reveal = null, touched, onTake, onGue
 };
 
 /** A thumbnail line: the day's real crowd as tiny shirts and its dashed middle. No take, no guess. */
-export const MiniLine = ({ hist, median, n }: { hist: number[]; median: number; n: number }) => {
+export const MiniLine = ({ hist, median, n, colors }: { hist: number[]; median: number; n: number; colors?: readonly string[] | undefined }) => {
   const h = unpackHist(hist);
   const bins = new Array<number>(21).fill(0);
   h.forEach((c, v) => {
@@ -426,7 +426,7 @@ export const MiniLine = ({ hist, median, n }: { hist: number[]; median: number; 
         const v = b * 5;
         return Array.from({ length: k }, (_, i) => (
           <g key={`${b}-${i}`} transform={`translate(${capX(xOf(v), 22)} ${ropeY(30, v) + i * 22}) scale(1.1)`}>
-            <path d={SHIRT} fill={`var(--crowd-${(i % 3) + 1})`} stroke="var(--ink)" strokeWidth={1.6} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+            <path d={SHIRT} fill={colors?.[i % 3] ?? `var(--crowd-${(i % 3) + 1})`} stroke="var(--ink)" strokeWidth={1.6} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
           </g>
         ));
       })}
