@@ -245,7 +245,10 @@ const feelMove = (x: number, t: number) => {
 };
 const feelValue = (v: number) => {
   if (!drag) return;
-  if (Math.floor(drag.v / 10) !== Math.floor(v / 10)) detentTick(Math.max(Math.floor(drag.v / 10), Math.floor(v / 10)) * 10 === 50);
+  if (Math.floor(drag.v / 10) !== Math.floor(v / 10))
+    detentTick(
+      Math.max(Math.floor(drag.v / 10), Math.floor(v / 10)) * 10 === 50
+    );
   drag.v = v;
 };
 const feelEnd = () => {
@@ -393,7 +396,9 @@ export const Line = ({
     for (let i = 0; i < k; i++) {
       const g = order[Math.floor((i * order.length) / k)]!;
       const ms = 160 + i * 120;
-      at(ms, () => cb(Math.min(1, Math.max(0, (g.x - PAD) / SPAN)), ms, 'crowd'));
+      at(ms, () =>
+        cb(Math.min(1, Math.max(0, (g.x - PAD) / SPAN)), ms, 'crowd')
+      );
     }
     const bell = 160 + k * 120;
     at(bell, () => cb((take ?? 50) / 100, bell, 'you'));

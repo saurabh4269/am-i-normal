@@ -28,6 +28,7 @@ import {
 } from './fx';
 import { api } from './lib';
 import { Line, fmtMedian } from './Line';
+import { Sticker, type StickerKind } from './Cards';
 import { Arrow, CountUp } from './ui';
 
 export type Mode = 'scored' | 'guest' | 'practice';
@@ -178,6 +179,17 @@ export const Play = ({
   );
 
   const r = revealed;
+  // one reaction sticker per reveal: a bullseye guess, a take far from everyone, or a take right with them
+  const sticker: StickerKind | null =
+    !r || r.crowd.n <= 1
+      ? null
+      : Math.abs(r.play.guess - r.crowd.median) <= 3
+        ? 'omg'
+        : Math.abs(r.play.take - r.crowd.median) >= 30
+          ? 'weirdo'
+          : Math.abs(r.play.take - r.crowd.median) <= 5
+            ? 'normal'
+            : null;
   const off = r ? Math.abs(r.play.guess - r.crowd.median) : 0;
   const offText =
     off === 0
@@ -216,7 +228,7 @@ export const Play = ({
         )}
       </div>
 
-      <div className="-mx-5">
+      <div className="relative">
         <Line
           take={take}
           guess={guess}
@@ -241,6 +253,14 @@ export const Play = ({
           right={card.right}
           subject={card.subject}
         />
+        {sticker && (
+          <div
+            className="absolute right-[-6px] top-[-18px] pointer-events-none"
+            style={{ ['--d' as string]: '1000ms' }}
+          >
+            <Sticker kind={sticker} />
+          </div>
+        )}
       </div>
 
       {phase !== 'revealed' || !r ? (

@@ -361,6 +361,84 @@ button {
     transform: rotate(-2deg);
   }
 }
+/* collectible verdict card: flips in face-down to face-up */
+.flip-wrap {
+  perspective: 1100px;
+}
+.flip-inner {
+  position: relative;
+  transform-style: preserve-3d;
+}
+.flip-inner.flipping {
+  animation: flip 720ms cubic-bezier(0.2, 0.7, 0.2, 1) 120ms both;
+}
+@keyframes flip {
+  from {
+    transform: rotateY(180deg) scale(0.86);
+  }
+  60% {
+    transform: rotateY(-12deg) scale(1.03);
+  }
+}
+.flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  filter: drop-shadow(4px 4px 0 var(--ink));
+}
+.flip-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  background: repeating-linear-gradient(-45deg, var(--lav) 0 14px, #b391f0 14px 28px);
+}
+.tag-score {
+  display: block;
+  width: max-content;
+  margin: -14px auto 0;
+  position: relative;
+  z-index: 2;
+  padding: 4px 10px;
+  font-size: 14px;
+  background: var(--sun);
+  border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  transform: rotate(-2deg);
+}
+.fan {
+  position: relative;
+  height: 172px;
+  display: flex;
+  justify-content: center;
+}
+.fan-card {
+  position: absolute;
+  top: 8px;
+  width: 104px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform-origin: 50% 120%;
+  transition: transform 200ms var(--ease-out);
+  filter: drop-shadow(3px 3px 0 var(--ink));
+}
+.sticker {
+  display: block;
+  width: 108px;
+  height: auto;
+  filter: drop-shadow(2px 3px 0 rgba(32, 26, 32, 0.9));
+  animation: sticker 280ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  animation-delay: var(--d, 900ms);
+}
+@keyframes sticker {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-20deg);
+  }
+  to {
+    transform: rotate(-8deg);
+  }
+}
 .jolt {
   animation: jolt 200ms ease-out;
 }

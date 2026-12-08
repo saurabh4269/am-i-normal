@@ -104,7 +104,9 @@ export type DaySummary = {
   url: string | null;
   current: boolean;
 };
-export type DaysResponse = { type: 'days'; days: DaySummary[] };
+/** One verdict card the player earned on a day (only once that day's score is real: settled, or someone else played). */
+export type DrawerCard = { day: string; number: number; id: string; name: string; total: number; final: boolean };
+export type DaysResponse = { type: 'days'; days: DaySummary[]; drawer: DrawerCard[] };
 
 export type LabCard = {
   id: string;

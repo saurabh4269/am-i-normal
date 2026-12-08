@@ -11,6 +11,7 @@ import type {
   Standing,
   YesterdayResponse,
   DaysResponse,
+  DrawerCard,
   DaySummary,
 } from '../../shared/api';
 import {
@@ -478,5 +479,21 @@ export const buildDays = async (day: string): Promise<DaysResponse> => {
       current: d === day,
     });
   }
-  return { type: 'days', days: days.slice(-7) };
+  // your drawer: a verdict card for every day you finished, from your own stored plays (p:<day>:<uid>)
+  const drawer: DrawerCard[] = [];
+  const uid = context.userId;
+  if (uid) {
+    for (const d of days) {
+      const { plays, flags } = await readPlays(d.day, uid);
+      if (plays.length < CARDS_PER_DAY) continue;
+      const fm = await finalMedians(d.day);
+      const hists = await readAllHists(d.day);
+      const players = histTotal(hists[0]!);
+      if (!fm && players <= 1) continue; // held back until the crowd arrives, as on the result screen
+      const mine = myDayOf(plays, flags, fm, hists.map((h) => crowdOf(h).median));
+      if (!mine.archetype) continue;
+      drawer.push({ day: d.day, number: d.number, id: mine.archetype.id, name: mine.archetype.name, total: mine.total, final: mine.final });
+    }
+  }
+  return { type: 'days', days: days.slice(-7), drawer };
 };

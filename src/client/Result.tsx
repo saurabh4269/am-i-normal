@@ -28,7 +28,8 @@ import {
 } from '../shared/game';
 import { api } from './lib';
 import { InlineShirt, Line } from './Line';
-import { Arrow, CountUp, editionStatus, settlesAt } from './ui';
+import { Arrow, editionStatus, settlesAt } from './ui';
+import { Drawer, VerdictCard } from './Cards';
 import { PastLines, TomorrowTeaser, YesterdayStrip } from './Days';
 
 export type ResultModel = {
@@ -111,7 +112,7 @@ export const modelFromLocal = (
 
 /** The word the verdict crosses out. Everyone came to ask "Am I normal?"; the normie came expecting "weird". */
 const struckFor = (id: string | undefined) =>
-  id === 'normie' ? 'Weird?' : 'Normal?';
+  id === 'secret-normie' || id === 'fence-sitter' ? 'Weird?' : 'Normal?';
 
 const shareText = (m: ResultModel) =>
   `Am I Normal? #${m.number} · ${m.archetype.name} · ${m.total}/600${m.final ? '' : ' (provisional)'}. My five reads: ${m.plays.map((p) => p.score).join(', ')}.`;
@@ -273,8 +274,8 @@ export const Result = ({
     const t = window.setTimeout(() => {
       stamp();
       if (!reducedMotion()) setJolt(true);
-    }, 420);
-    const u = window.setTimeout(() => setJolt(false), 640);
+    }, 860);
+    const u = window.setTimeout(() => setJolt(false), 1080);
     return () => {
       window.clearTimeout(t);
       window.clearTimeout(u);
@@ -336,7 +337,7 @@ export const Result = ({
       {!pending && (
         <div className="relative inline-block self-start" aria-hidden="true">
           <span
-            className={`display leading-none ${size === 'story' ? 'text-[clamp(38px,11vw,48px)]' : 'text-[28px]'}`}
+            className={`display leading-none ${size === 'story' ? 'text-[clamp(28px,8vw,36px)]' : 'text-[28px]'}`}
             style={{ color: 'var(--ink-2)', opacity: 0.6 }}
           >
             {struckFor(m.archetype.id)}
@@ -360,7 +361,7 @@ export const Result = ({
         </div>
       )}
       <h1
-        className={`display leading-[0.92] tracking-[-0.045em] m-0 mt-1 ${size === 'story' ? 'text-[clamp(56px,17vw,80px)]' : 'text-[40px]'}`}
+        className={`display leading-[0.92] tracking-[-0.045em] m-0 mt-1 ${size === 'story' ? 'text-[clamp(44px,13vw,60px)]' : 'text-[40px]'}`}
       >
         {pending ? 'First mark.' : `${m.archetype.name}.`}
       </h1>
@@ -383,26 +384,35 @@ export const Result = ({
               ? 'Not saved · you’re logged out'
               : '5 cards completed'}
         </div>
-        <img
-          className="framed self-center w-[min(62vw,240px)] aspect-square object-cover mb-4 pop-in"
-          src={`/art/puppet-${puppet}.webp`}
-          alt=""
-          style={{ background: '#FFE548' }}
-        />
+        {pending ? (
+          <img
+            className="framed self-center w-[min(62vw,240px)] aspect-square object-cover mb-4 pop-in"
+            src={`/art/puppet-${puppet}.webp`}
+            alt=""
+            style={{ background: '#FFE548' }}
+          />
+        ) : null}
         {verdictBlock('story')}
+        {!pending && (
+          <div className="mt-4 flex flex-col">
+            <VerdictCard
+              id={m.archetype.id ?? 'telepath'}
+              name={m.archetype.name}
+              number={m.number}
+              day={m.day}
+              score={`${m.total} / 600`}
+            />
+          </div>
+        )}
         {pending ? (
           <p className="text-[19px] leading-snug mt-5 mb-0">
             Your title and score arrive with the crowd. Check back later.
           </p>
         ) : (
           <>
-            <p className="text-[19px] leading-snug mt-4 mb-0">
+            <p className="text-[17px] leading-snug mt-4 mb-0">
               {m.archetype.line}
             </p>
-            <div className="num text-[48px] leading-none mt-6">
-              <CountUp to={m.total} ms={700} delay={300} />
-              <span className="text-[28px]"> / 600</span>
-            </div>
           </>
         )}
         <div className="text-[14px] font-[600] mt-3">
@@ -605,6 +615,7 @@ export const Result = ({
         </div>
       </section>
 
+      <Drawer />
       <PastLines />
       <YesterdayStrip isToday={m.isToday} onOpen={onYesterday} />
 

@@ -8,6 +8,7 @@ import type {
 import { dayNumber, paletteFor } from '../shared/game';
 import { api } from './lib';
 import { MiniLine, fmtMedian } from './Line';
+import { loadDays } from './Cards';
 
 const weekday = (day: string) =>
   new Date(`${day}T00:00:00Z`).toLocaleString('en-US', {
@@ -103,9 +104,7 @@ export const TomorrowTeaser = ({ isToday }: { isToday: boolean }) => {
 export const PastLines = () => {
   const [d, setD] = useState<DaysResponse | null>(null);
   useEffect(() => {
-    api<DaysResponse>('/api/days')
-      .then(setD)
-      .catch(() => setD(null));
+    void loadDays().then(setD);
   }, []);
   if (!d || d.days.length < 2) return null;
   const days = d.days.slice().reverse();

@@ -23,7 +23,7 @@ export type Card = {
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 /**
  * Each day hangs a different line-up of crowd shirts (and one small accent): the frame stays,
- * the laundry changes. "You" is always sun orange, so none of these come near it.
+ * the drawer changes. "You" is always sun orange, so none of these come near it.
  */
 /** Sock Drawer: the page colour rotates by day; crowd socks take its partner. Orange (you) never rotates. */
 export type DayPalette = { name: string; bg: string; crowd: [string, string, string] };
@@ -163,50 +163,45 @@ export const cardScore = (guess: number, median: number, i: number): number =>
 
 export type Archetype = { id: string; name: string; line: string };
 
+/** Four verdicts, one collectible card each (public/art/card-<id>.webp). */
 export const ARCHETYPES: Record<string, Archetype> = {
-  queen: {
-    id: 'queen',
-    name: 'Crowd Whisperer',
-    line: 'You don’t read the room. You are the room.',
-  },
-  telepath: {
-    id: 'telepath',
-    name: 'Telepath',
-    line: 'You read the room. Almost eerily well.',
-  },
-  oracle: {
-    id: 'oracle',
-    name: 'Oracle of the Weird',
-    line: 'You know you’re odd, and you know exactly how odd.',
-  },
+  telepath: { id: 'telepath', name: 'Telepath', line: 'You read the room. Almost eerily well.' },
   normie: {
-    id: 'normie',
+    id: 'secret-normie',
     name: 'Secret Normie',
     line: 'You thought you were the rebel. You’re the median, and that’s lovely.',
   },
+  weird: { id: 'certified-weird', name: 'Certified Weird', line: 'You know you’re odd, and you know exactly how odd.' },
   wolf: {
-    id: 'wolf',
-    name: 'Lone Wolf',
+    id: 'certified-weird',
+    name: 'Certified Weird',
     line: 'You assumed everyone agreed with you. Bold. Beautiful. Wrong.',
   },
+  fence: { id: 'fence-sitter', name: 'Fence Sitter', line: 'Every take landed near the middle. The fence is comfy.' },
 };
 
 export type PlayRecord = { take: number; guess: number };
 
-/** err = how far your crowd guesses were from the median; odd = how far your own takes were. */
+/**
+ * err = how far your crowd guesses were from the median; odd = how far your own takes were;
+ * fence = how far your takes strayed from 50 at all.
+ */
 export const archetypeFor = (plays: PlayRecord[], medians: number[]): Archetype => {
   if (plays.length === 0) return ARCHETYPES.telepath!;
   let err = 0;
   let odd = 0;
+  let fence = 0;
   plays.forEach((p, i) => {
     const m = medians[i] ?? 50;
     err += Math.abs(p.guess - m);
     odd += Math.abs(p.take - m);
+    fence += Math.abs(p.take - 50);
   });
   err /= plays.length;
   odd /= plays.length;
-  if (err <= 6) return ARCHETYPES.queen!;
-  if (err <= 15) return odd <= 18 ? ARCHETYPES.telepath! : ARCHETYPES.oracle!;
+  fence /= plays.length;
+  if (fence <= 8) return ARCHETYPES.fence!;
+  if (err <= 15) return odd <= 18 ? ARCHETYPES.telepath! : ARCHETYPES.weird!;
   return odd <= 18 ? ARCHETYPES.normie! : ARCHETYPES.wolf!;
 };
 
