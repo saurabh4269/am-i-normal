@@ -143,7 +143,9 @@ export const Result = ({
                 You read the room better than <b className="text-[var(--honey-hi)]">{m.standing.percentile}%</b> of today’s hive.
               </>
             ) : (
-              <>You’re one of the first {Math.max(5, m.players)} players today. Come back later to see how the hive moved.</>
+              <>
+                {m.players <= 1 ? 'You’re the first player today' : `Only ${m.players} players so far`}, so the hive is still tiny and your badge is a first read. Come back later to see how the hive moved.
+              </>
             )}
           </div>
         )}
