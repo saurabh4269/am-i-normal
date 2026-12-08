@@ -245,7 +245,12 @@ export const settleOpenDays = async (): Promise<string[]> => {
   const days = new Set<string>([addDays(today, -1), ...Object.keys(posts)]);
   const done: string[] = [];
   for (const d of [...days].sort()) {
-    if (d >= today || (await redis.exists(`fmed:${d}`))) continue;
+    if (d >= today) continue;
+    // repair: a day frozen before anyone finished it (old builds froze empty days at 50) re-settles once someone has
+    if ((await redis.exists(`fmed:${d}`)) && (await redis.zCard(`fin:${d}`)) === 0 && (await redis.zCard(`lb:${d}`)) > 0) {
+      await redis.del(`fmed:${d}`);
+    }
+    if (await redis.exists(`fmed:${d}`)) continue;
     if (await settleDay(d)) done.push(d);
   }
   return done;
