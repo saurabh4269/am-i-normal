@@ -34,6 +34,14 @@ export const createPost = async (day: string = todayKey()) => {
   if (day === todayKey()) await redis.set(`post:${day}`, post.id);
   await rememberPost(day, post.id);
   console.log(`post created ${post.id} day=${day}`);
+  if (day === todayKey()) {
+    // the newest day is pinned in slot 1 (replacing yesterday's pin); earlier-day posts are never pinned
+    try {
+      await post.sticky(1);
+    } catch (error) {
+      console.error('sticky failed (app may not be a moderator yet)', error);
+    }
+  }
   try {
     await ensurePinnedPrompt(post.id);
   } catch (error) {
