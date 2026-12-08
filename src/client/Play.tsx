@@ -58,10 +58,12 @@ export const Play = ({
   onLocalDone,
   onPips,
   warmup = false,
+  warmupIndex = 0,
   onWarmup,
 }: {
   /** one practice card from an earlier day (its crowd is real; today's crowd stays hidden) */
   warmup?: boolean;
+  warmupIndex?: number;
   /** offered on the first card of a real run: practise on an earlier day's card first */
   onWarmup?: (() => void) | undefined;
   state: InitResponse;
@@ -158,7 +160,10 @@ export const Play = ({
         .catch(fail);
     } else {
       (warmup
-        ? api<PeekResponse>('/api/warmup/peek', { day: state.day })
+        ? api<PeekResponse>('/api/warmup/peek', {
+            day: state.day,
+            index: warmupIndex,
+          })
         : api<PeekResponse>('/api/peek', { day: state.day, index })
       )
         .then((res) => {
@@ -328,7 +333,7 @@ export const Play = ({
               className="link self-center mt-3"
               onClick={onWarmup}
             >
-              Practise first on an earlier card
+              Practice first on an earlier card
             </button>
           )}
           {error && (

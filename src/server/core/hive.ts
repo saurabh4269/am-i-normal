@@ -19,6 +19,7 @@ import {
   EPOCH_DAY,
   addDays,
   archetypeFor,
+  leanFor,
   baseCardsFor,
   cardScore,
   dayKeyOf,
@@ -54,8 +55,14 @@ type StoredPlay = { t: number; g: number; s: number };
 
 // ---------- cards ----------
 
-const popApprovedLabCard = async (): Promise<{ id: string; card: Card } | null> => {
-  const top = await redis.zRange('lab:queue', 0, 0, { by: 'rank', reverse: true });
+const popApprovedLabCard = async (): Promise<{
+  id: string;
+  card: Card;
+} | null> => {
+  const top = await redis.zRange('lab:queue', 0, 0, {
+    by: 'rank',
+    reverse: true,
+  });
   const id = top[0]?.member;
   if (!id) return null;
   // zRem returns 1 only for the caller that actually removed it: no double use.
@@ -82,10 +89,15 @@ export const getCards = async (day: string): Promise<Card[]> => {
     lab = await popApprovedLabCard();
     if (lab) cards[3] = lab.card;
   }
-  const ok = await redis.set(`cards:${day}`, JSON.stringify(cards), { nx: true });
+  const ok = await redis.set(`cards:${day}`, JSON.stringify(cards), {
+    nx: true,
+  });
   if (!ok) {
     // someone else froze the day first; give the lab card back and use theirs
-    if (lab) await redis.zAdd('lab:queue', { member: lab.id, score: 0 }).catch(() => 0);
+    if (lab)
+      await redis
+        .zAdd('lab:queue', { member: lab.id, score: 0 })
+        .catch(() => 0);
     const again = await redis.get(`cards:${day}`);
     if (again) return JSON.parse(again) as Card[];
   }
@@ -111,11 +123,16 @@ export const crowdOf = (h: Hist): Crowd => ({
 });
 
 const readAllHists = (day: string): Promise<Hist[]> =>
-  Promise.all(Array.from({ length: CARDS_PER_DAY }, (_, i) => readHist(day, i)));
+  Promise.all(
+    Array.from({ length: CARDS_PER_DAY }, (_, i) => readHist(day, i))
+  );
 
 // ---------- players ----------
 
-const readPlays = async (day: string, uid: string): Promise<{ plays: StoredPlay[]; flags: Record<string, string> }> => {
+const readPlays = async (
+  day: string,
+  uid: string
+): Promise<{ plays: StoredPlay[]; flags: Record<string, string> }> => {
   const raw = (await redis.hGetAll(`p:${day}:${uid}`)) ?? {};
   const plays: StoredPlay[] = [];
   for (let i = 0; i < CARDS_PER_DAY; i++) {
@@ -153,7 +170,11 @@ export const getStats = async (uid: string): Promise<PlayerStats | null> => {
   };
 };
 
-const bumpStats = async (uid: string, day: string, countsForStreak: boolean) => {
+const bumpStats = async (
+  uid: string,
+  day: string,
+  countsForStreak: boolean
+) => {
   const key = `u:${uid}`;
   const h = (await redis.hGetAll(key)) ?? {};
   const days = Number(h.days ?? 0) + 1;
@@ -182,17 +203,29 @@ export const isModerator = async (): Promise<boolean> => {
   } catch (error) {
     console.error('getModerators failed', error);
   }
-  await redis.set(`mod:${userId}`, mod ? '1' : '0', { expiration: new Date(Date.now() + 600_000) });
+  await redis.set(`mod:${userId}`, mod ? '1' : '0', {
+    expiration: new Date(Date.now() + 600_000),
+  });
   return mod;
 };
 
 // ---------- boards ----------
 
 const topOf = async (key: string, limit: number): Promise<LeaderRow[]> => {
-  const rows = await redis.zRange(key, 0, limit - 1, { by: 'rank', reverse: true });
+  const rows = await redis.zRange(key, 0, limit - 1, {
+    by: 'rank',
+    reverse: true,
+  });
   if (rows.length === 0) return [];
-  const names = await redis.hMGet('names', rows.map((r) => r.member));
-  return rows.map((r, i) => ({ rank: i + 1, username: names[i] ?? 'someone', score: r.score }));
+  const names = await redis.hMGet(
+    'names',
+    rows.map((r) => r.member)
+  );
+  return rows.map((r, i) => ({
+    rank: i + 1,
+    username: names[i] ?? 'someone',
+    score: r.score,
+  }));
 };
 
 const standingIn = async (key: string, uid: string): Promise<Standing> => {
@@ -200,7 +233,8 @@ const standingIn = async (key: string, uid: string): Promise<Standing> => {
   const asc = await redis.zRank(key, uid);
   if (asc === undefined) return { players, percentile: null, rank: null };
   const rank = players - asc;
-  const percentile = players >= 5 ? Math.round((asc / (players - 1)) * 100) : null;
+  const percentile =
+    players >= 5 ? Math.round((asc / (players - 1)) * 100) : null;
   return { players, percentile, rank };
 };
 
@@ -210,7 +244,12 @@ const civilWarOf = (cards: Card[], hists: Hist[]): CivilWar | null => {
     if (histTotal(h) < CIVIL_WAR_MIN) return;
     const spread = histSpread(h);
     if (!best || spread > best.spread) {
-      best = { index, subject: cards[index]?.subject ?? '', crowd: crowdOf(h), spread: Math.round(spread) };
+      best = {
+        index,
+        subject: cards[index]?.subject ?? '',
+        crowd: crowdOf(h),
+        spread: Math.round(spread),
+      };
     }
   });
   return best;
@@ -231,7 +270,10 @@ export const settleDay = async (day: string): Promise<boolean> => {
   for (const m of members) {
     const { plays } = await readPlays(day, m.member);
     if (plays.length < CARDS_PER_DAY) continue;
-    const total = plays.reduce((a, p, i) => a + cardScore(p.g, medians[i] ?? 50, i), 0);
+    const total = plays.reduce(
+      (a, p, i) => a + cardScore(p.g, medians[i] ?? 50, i),
+      0
+    );
     await redis.zAdd(`fin:${day}`, { member: m.member, score: total });
   }
   await redis.set(`fmed:${day}`, JSON.stringify(medians));
@@ -247,7 +289,11 @@ export const settleOpenDays = async (): Promise<string[]> => {
   for (const d of [...days].sort()) {
     if (d >= today) continue;
     // repair: a day frozen before anyone finished it (old builds froze empty days at 50) re-settles once someone has
-    if ((await redis.exists(`fmed:${d}`)) && (await redis.zCard(`fin:${d}`)) === 0 && (await redis.zCard(`lb:${d}`)) > 0) {
+    if (
+      (await redis.exists(`fmed:${d}`)) &&
+      (await redis.zCard(`fin:${d}`)) === 0 &&
+      (await redis.zCard(`lb:${d}`)) > 0
+    ) {
       await redis.del(`fmed:${d}`);
     }
     if (await redis.exists(`fmed:${d}`)) continue;
@@ -258,14 +304,23 @@ export const settleOpenDays = async (): Promise<string[]> => {
 
 // ---------- the main read model ----------
 
-const myDayOf = (plays: StoredPlay[], flags: Record<string, string>, finalMeds: number[] | null, liveMeds: number[]): MyDay => {
+const myDayOf = (
+  plays: StoredPlay[],
+  flags: Record<string, string>,
+  finalMeds: number[] | null,
+  liveMeds: number[]
+): MyDay => {
   const complete = plays.length === CARDS_PER_DAY;
   const final = complete && finalMeds !== null;
   const cardPlays: CardPlay[] = plays.map((p, i) => ({
     take: p.t,
     guess: p.g,
     // provisional scores follow the live crowd (the first player's guess is only really scored once others arrive)
-    score: final ? cardScore(p.g, finalMeds![i] ?? 50, i) : liveMeds.length ? cardScore(p.g, liveMeds[i] ?? 50, i) : p.s,
+    score: final
+      ? cardScore(p.g, finalMeds![i] ?? 50, i)
+      : liveMeds.length
+        ? cardScore(p.g, liveMeds[i] ?? 50, i)
+        : p.s,
   }));
   const medsForType = finalMeds ?? liveMeds;
   return {
@@ -273,7 +328,10 @@ const myDayOf = (plays: StoredPlay[], flags: Record<string, string>, finalMeds: 
     complete,
     total: cardPlays.reduce((a, p) => a + p.score, 0),
     archetype: complete
-      ? archetypeFor(plays.map((p) => ({ take: p.t, guess: p.g })), medsForType)
+      ? archetypeFor(
+          plays.map((p) => ({ take: p.t, guess: p.g })),
+          medsForType
+        )
       : null,
     final,
     sharedResult: flags.sr === '1',
@@ -285,7 +343,11 @@ const myDayOf = (plays: StoredPlay[], flags: Record<string, string>, finalMeds: 
 export const buildState = async (day: string): Promise<InitResponse> => {
   const { userId, username } = context;
   const isToday = day === todayKey();
-  const [cards, hist0, finalMeds] = await Promise.all([getCards(day), readHist(day, 0), finalMedians(day)]);
+  const [cards, hist0, finalMeds] = await Promise.all([
+    getCards(day),
+    readHist(day, 0),
+    finalMedians(day),
+  ]);
   const players = histTotal(hist0);
 
   let mine: MyDay | null = null;
@@ -298,7 +360,11 @@ export const buildState = async (day: string): Promise<InitResponse> => {
   const boardKey = finalMeds ? `fin:${day}` : `lb:${day}`;
 
   if (userId) {
-    const [{ plays, flags }, st, mod] = await Promise.all([readPlays(day, userId), getStats(userId), isModerator()]);
+    const [{ plays, flags }, st, mod] = await Promise.all([
+      readPlays(day, userId),
+      getStats(userId),
+      isModerator(),
+    ]);
     stats = st;
     isMod = mod;
     if (plays.length > 0) {
@@ -314,7 +380,8 @@ export const buildState = async (day: string): Promise<InitResponse> => {
       if (mine.complete && !finalMeds) {
         // keep the provisional board in step with the live rescore
         const was = await redis.zScore(`lb:${day}`, userId);
-        if (was !== undefined && was !== null && was !== mine.total) await redis.zAdd(`lb:${day}`, { member: userId, score: mine.total });
+        if (was !== undefined && was !== null && was !== mine.total)
+          await redis.zAdd(`lb:${day}`, { member: userId, score: mine.total });
       }
     }
   }
@@ -339,34 +406,59 @@ export const buildState = async (day: string): Promise<InitResponse> => {
     top,
     stats,
     settled: finalMeds !== null,
+    warmup: (await warmupPick(day)) !== null,
   };
 };
 
 // ---------- writes ----------
 
 export class GameError extends Error {
-  constructor(message: string, readonly status: 400 | 401 | 409 = 400) {
+  constructor(
+    message: string,
+    readonly status: 400 | 401 | 409 = 400
+  ) {
     super(message);
   }
 }
 
 /** Locks one card for the current user (first play only) and returns the reveal. */
-export const lockCard = async (day: string, index: number, take: number, guess: number): Promise<Reveal> => {
+export const lockCard = async (
+  day: string,
+  index: number,
+  take: number,
+  guess: number
+): Promise<Reveal> => {
   const { userId, username } = context;
-  if (!userId || !username) throw new GameError('Log in to hang your take.', 401);
+  if (!userId || !username)
+    throw new GameError('Log in to hang your take.', 401);
   const { plays } = await readPlays(day, userId);
-  if (plays.length >= CARDS_PER_DAY) throw new GameError('You already played this day. Practice runs are not scored.', 409);
-  if (index !== plays.length) throw new GameError('Cards are played in order.', 409);
+  if (plays.length >= CARDS_PER_DAY)
+    throw new GameError(
+      'You already played this day. Practice runs are not scored.',
+      409
+    );
+  if (index !== plays.length)
+    throw new GameError('Cards are played in order.', 409);
 
   const key = `p:${day}:${userId}`;
-  const claimed = await redis.hSetNX(key, `c${index}`, JSON.stringify({ t: take, g: guess, s: 0 }));
+  const claimed = await redis.hSetNX(
+    key,
+    `c${index}`,
+    JSON.stringify({ t: take, g: guess, s: 0 })
+  );
   if (!claimed) throw new GameError('That card is already locked in.', 409);
 
   await redis.hIncrBy(`h:${day}:${index}`, String(take), 1);
   const h = await readHist(day, index);
   const crowd = crowdOf(h);
   const score = cardScore(guess, crowd.median, index);
-  await redis.hSet(key, { [`c${index}`]: JSON.stringify({ t: take, g: guess, s: score } satisfies StoredPlay) });
+  await redis.hSet(key, {
+    [`c${index}`]: JSON.stringify({
+      t: take,
+      g: guess,
+      s: score,
+    } satisfies StoredPlay),
+  });
 
   if (index === CARDS_PER_DAY - 1) {
     const total = plays.reduce((a, p) => a + p.s, 0) + score;
@@ -375,7 +467,12 @@ export const lockCard = async (day: string, index: number, take: number, guess: 
     await bumpStats(userId, day, day === todayKey());
   }
 
-  return { index, crowd, play: { take, guess, score }, near: shareNear(h, take) };
+  return {
+    index,
+    crowd,
+    play: { take, guess, score },
+    near: shareNear(h, take),
+  };
 };
 
 export const peekCrowd = async (day: string, index: number): Promise<Crowd> => {
@@ -390,7 +487,10 @@ export const peekCrowd = async (day: string, index: number): Promise<Crowd> => {
   return crowdOf(await readHist(day, index));
 };
 
-export const setFlag = async (day: string, flag: 'sr' | 'df'): Promise<boolean> => {
+export const setFlag = async (
+  day: string,
+  flag: 'sr' | 'df'
+): Promise<boolean> => {
   const { userId } = context;
   if (!userId) return false;
   return Boolean(await redis.hSetNX(`p:${day}:${userId}`, flag, '1'));
@@ -399,7 +499,8 @@ export const setFlag = async (day: string, flag: 'sr' | 'df'): Promise<boolean> 
 /** Remember where the player's own defended take lives, so the result can link to it. */
 export const rememberDefended = async (day: string, url: string) => {
   const { userId } = context;
-  if (userId && url.startsWith('https://')) await redis.hSet(`p:${day}:${userId}`, { dfu: url });
+  if (userId && url.startsWith('https://'))
+    await redis.hSet(`p:${day}:${userId}`, { dfu: url });
 };
 
 export const clearFlag = async (day: string, flag: 'sr' | 'df') => {
@@ -415,10 +516,16 @@ export const readOwnPlays = async (day: string) => {
 
 // ---------- yesterday ----------
 
-export const buildYesterday = async (day: string): Promise<YesterdayResponse> => {
+export const buildYesterday = async (
+  day: string
+): Promise<YesterdayResponse> => {
   const prev = addDays(day, -1);
   await settleDay(prev);
-  const [cards, hists, finalMeds] = await Promise.all([getCards(prev), readAllHists(prev), finalMedians(prev)]);
+  const [cards, hists, finalMeds] = await Promise.all([
+    getCards(prev),
+    readAllHists(prev),
+    finalMedians(prev),
+  ]);
   const boardKey = finalMeds ? `fin:${prev}` : `lb:${prev}`;
   const { userId } = context;
   let mine: YesterdayResponse['mine'] = null;
@@ -426,9 +533,17 @@ export const buildYesterday = async (day: string): Promise<YesterdayResponse> =>
     const { plays } = await readPlays(prev, userId);
     if (plays.length === CARDS_PER_DAY) {
       const meds = finalMeds ?? hists.map(histMedian);
-      const scored = plays.map((p, i) => ({ take: p.t, guess: p.g, score: cardScore(p.g, meds[i] ?? 50, i) }));
+      const scored = plays.map((p, i) => ({
+        take: p.t,
+        guess: p.g,
+        score: cardScore(p.g, meds[i] ?? 50, i),
+      }));
       const st = await standingIn(boardKey, userId);
-      mine = { total: scored.reduce((a, p) => a + p.score, 0), rank: st.rank, plays: scored };
+      mine = {
+        total: scored.reduce((a, p) => a + p.score, 0),
+        rank: st.rank,
+        plays: scored,
+      };
     }
   }
   return {
@@ -483,7 +598,10 @@ export const buildDays = async (day: string): Promise<DaysResponse> => {
       left: c.left,
       right: c.right,
       crowd: crowdOf(await readHist(d, 0)),
-      url: pid && sub ? `https://www.reddit.com/r/${sub}/comments/${pid.replace(/^t3_/, '')}/` : null,
+      url:
+        pid && sub
+          ? `https://www.reddit.com/r/${sub}/comments/${pid.replace(/^t3_/, '')}/`
+          : null,
       current: d === day,
     });
   }
@@ -499,30 +617,55 @@ export const buildDays = async (day: string): Promise<DaysResponse> => {
       const players = histTotal(hists[0]!);
       if (!fm && players <= 1) {
         // held back until the crowd arrives, as on the result screen: the card goes in face down
-        drawer.push({ day: d.day, number: d.number, id: 'pending', name: 'Face down', total: 0, final: false, pending: true });
+        const lean = leanFor(plays.map((p) => ({ take: p.t, guess: p.g })));
+        drawer.push({
+          day: d.day,
+          number: d.number,
+          id: 'pending',
+          name: 'Face down',
+          total: 0,
+          final: false,
+          pending: true,
+          ...(lean ? { lean: lean.archetype.name } : {}),
+        });
         continue;
       }
-      const mine = myDayOf(plays, flags, fm, hists.map((h) => crowdOf(h).median));
+      const mine = myDayOf(
+        plays,
+        flags,
+        fm,
+        hists.map((h) => crowdOf(h).median)
+      );
       if (!mine.archetype) continue;
-      drawer.push({ day: d.day, number: d.number, id: mine.archetype.id, name: mine.archetype.name, total: mine.total, final: mine.final });
+      drawer.push({
+        day: d.day,
+        number: d.number,
+        id: mine.archetype.id,
+        name: mine.archetype.name,
+        total: mine.total,
+        final: mine.final,
+      });
     }
   }
   return { type: 'days', days: days.slice(-7), drawer };
 };
 
 // ---------- warm-up: one practice card from an earlier day, so today's crowd is never shown before your real take ----------
-/** The earlier day (of the last 7 posted) whose first card has the most real takes; yesterday if none have any. */
-export const warmupDay = async (today: string): Promise<string> => {
+/** The warm-up card: of the last 7 posted days before this post's day, the card with the most real takes. Null when none has any. */
+export const warmupPick = async (
+  today: string
+): Promise<{ day: string; index: number; n: number } | null> => {
   const posts = (await redis.hGetAll('posts')) ?? {};
-  const past = Object.keys(posts).filter((d) => d < today && d >= addDays(today, -7));
-  let best = addDays(today, -1);
-  let bestN = -1;
+  const past = Object.keys(posts).filter(
+    (d) => d < today && d >= addDays(today, -7)
+  );
+  let best: { day: string; index: number; n: number } | null = null;
   for (const d of past.sort()) {
-    const n = histTotal(await readHist(d, 0));
-    if (n > bestN) {
-      best = d;
-      bestN = n;
-    }
+    const hists = await readAllHists(d);
+    hists.forEach((h, index) => {
+      const n = histTotal(h);
+      if (n > 0 && (!best || n > best.n)) best = { day: d, index, n };
+    });
   }
   return best;
 };

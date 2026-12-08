@@ -10,10 +10,18 @@ import {
   editionLabel,
   isDayKey,
   paletteFor,
+  leanFor,
 } from '../shared/game';
 import { api, clock } from './lib';
 import { EmptyLine, MiniLine } from './Line';
-import { Arrow, DayArt, Masthead, settlesAt, useDayPalette } from './ui';
+import {
+  Arrow,
+  DayArt,
+  Masthead,
+  editionStatus,
+  settlesAt,
+  useDayPalette,
+} from './ui';
 
 const postDay = (): string => {
   const data = context?.postData as { dayKey?: unknown } | undefined;
@@ -44,6 +52,7 @@ export const Splash = () => {
   const isToday = info?.isToday ?? true;
   // the same hold-back as the result screen: no title or score until someone else has played
   const pending = Boolean(done && !done.final && (players ?? 0) <= 1);
+  const lean = pending && done ? leanFor(done.plays) : null;
 
   // after you play: one picture of your day, your orange sock against the crowd on the biggest split (or the busiest card)
   const pic = (() => {
@@ -81,8 +90,10 @@ export const Splash = () => {
     players === null
       ? '5 cards · about 2 minutes'
       : players === 0
-        ? `Be the first to air it out · settles ${settlesAt()}`
-        : `${players.toLocaleString('en-US')} ${players === 1 ? 'player' : 'players'} · ${info?.settled ? 'Settled' : `Open · settles ${settlesAt()}`}`;
+        ? isToday
+          ? `Be the first to air it out · settles ${settlesAt()}`
+          : 'Be the first to air it out · still open'
+        : `${players.toLocaleString('en-US')} ${players === 1 ? 'player' : 'players'} · ${info?.settled ? 'Settled' : editionStatus(false, isToday)}`;
 
   return (
     <main className="h-[100dvh] flex flex-col max-w-[440px] mx-auto overflow-hidden">
@@ -94,7 +105,9 @@ export const Splash = () => {
         className={`flex-1 min-h-0 max-h-[190px] ${done ? '[@media(max-height:620px)]:hidden' : ''}`}
       />
 
-      <div className="px-5 pt-4 pb-4 flex flex-col">
+      <div
+        className={`px-5 pt-4 pb-4 flex flex-col ${done ? 'flex-1 justify-center' : ''}`}
+      >
         {done ? (
           <>
             <div className="flex items-start justify-between gap-3">
@@ -113,7 +126,14 @@ export const Splash = () => {
             </div>
             <p className="text-[16px] mt-2 mb-0">
               {pending ? (
-                'Score pending: scored when the crowd arrives'
+                lean ? (
+                  <>
+                    Leaning <b>{lean.archetype.name}</b> · provisional, from
+                    your answers. Scored when the crowd arrives.
+                  </>
+                ) : (
+                  'Score pending: scored when the crowd arrives'
+                )
               ) : (
                 <>
                   <b>{done.total} / 600</b> ·{' '}
@@ -133,8 +153,11 @@ export const Splash = () => {
                   />
                 </div>
                 <p className="text-[14px] muted mt-1.5 mb-0 line-clamp-1">
-                  {pic.label}: {pic.subject} · you {pic.take}, middle{' '}
-                  {Math.round(pic.crowd.median)}
+                  {pic.label}: {pic.subject}
+                </p>
+                <p className="text-[14px] font-[700] mt-0.5 mb-0">
+                  you {pic.take} · middle {Math.round(pic.crowd.median)}
+                  {pic.crowd.n === 1 ? ' · 1 take' : ` · ${pic.crowd.n} takes`}
                 </p>
               </div>
             )}
@@ -158,10 +181,14 @@ export const Splash = () => {
         <p className="text-[14px] muted mt-1.5 mb-0">{crowdLine}</p>
       </div>
 
-      <div className="px-5 pb-4 mt-auto">
+      <div className={`px-5 pb-4 ${done ? '' : 'mt-auto'}`}>
         {done ? (
           <div className="grid grid-cols-[1fr_auto] gap-2">
-            <button type="button" onClick={play} className="btn btn-primary whitespace-nowrap min-w-0 max-[360px]:text-[16px]">
+            <button
+              type="button"
+              onClick={play}
+              className="btn btn-primary whitespace-nowrap min-w-0 max-[360px]:text-[16px]"
+            >
               <span>See my result</span>
               <Arrow />
             </button>
@@ -181,17 +208,21 @@ export const Splash = () => {
               className="btn btn-primary whitespace-nowrap min-w-0 max-[360px]:text-[16px]"
             >
               <span>
-                {mine && mine.plays.length > 0 ? 'Finish my cards' : 'Air it out'}
+                {mine && mine.plays.length > 0
+                  ? 'Finish my cards'
+                  : 'Air it out'}
               </span>
               <Arrow />
             </button>
-            <button
-              type="button"
-              onClick={practice}
-              className="btn btn-quiet px-4 whitespace-nowrap max-[360px]:text-[15px] max-[360px]:px-3"
-            >
-              Practice card
-            </button>
+            {info?.warmup && (
+              <button
+                type="button"
+                onClick={practice}
+                className="btn btn-quiet px-4 whitespace-nowrap max-[360px]:text-[15px] max-[360px]:px-3"
+              >
+                Practice card
+              </button>
+            )}
           </div>
         )}
       </div>

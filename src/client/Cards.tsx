@@ -65,13 +65,48 @@ const Face = ({
   );
 };
 
+/** Provisional title while the card is face down: from the player's own answers only (see leanFor). */
+export const LeanTag = ({
+  name,
+  why,
+  compact = false,
+}: {
+  name: string;
+  why?: string;
+  compact?: boolean;
+}) => (
+  <div className="framed px-3 py-2 mt-3" style={{ background: '#fffae9' }}>
+    <div className="mono text-[12px] tracking-[0.06em]">
+      LEANING · PROVISIONAL
+    </div>
+    <div
+      className={`display leading-[1] mt-1 ${compact ? 'text-[22px]' : 'text-[28px]'}`}
+    >
+      {name}
+    </div>
+    {!compact && (
+      <p className="text-[14px] leading-snug mt-1 mb-0">
+        {why ? `${why} ` : ''}From your own five answers. The real card comes
+        with the crowd.
+      </p>
+    )}
+  </div>
+);
+
 /** A finished day whose card waits for the crowd: the lavender card back, face down, with the real edition number. */
-export const CardBack = ({ number, small = false }: { number: number; small?: boolean }) => (
+export const CardBack = ({
+  number,
+  small = false,
+}: {
+  number: number;
+  small?: boolean;
+}) => (
   <div
     className="relative w-full aspect-[3/4] framed flex flex-col items-center justify-center gap-1"
     style={{
       containerType: 'inline-size',
-      background: 'repeating-linear-gradient(-45deg, var(--lav) 0 14px, #b391f0 14px 28px)',
+      background:
+        'repeating-linear-gradient(-45deg, var(--lav) 0 14px, #b391f0 14px 28px)',
     }}
   >
     <span
@@ -87,7 +122,15 @@ export const CardBack = ({ number, small = false }: { number: number; small?: bo
     >
       ?
     </span>
-    <span className="mono" style={{ fontSize: small ? '11cqw' : '9cqw', background: '#fffae9', padding: '1px 6px', border: '2px solid var(--ink)' }}>
+    <span
+      className="mono"
+      style={{
+        fontSize: small ? '11cqw' : '9cqw',
+        background: '#fffae9',
+        padding: '1px 6px',
+        border: '2px solid var(--ink)',
+      }}
+    >
       No.{number}
     </span>
   </div>
@@ -200,8 +243,9 @@ export const Drawer = () => {
           <p className="text-[14px] text-center mt-1 mb-0 min-h-[20px]">
             {pick?.pending ? (
               <>
-                <b>No. {pick.number}</b> · face down. It flips when a second
-                player arrives.
+                <b>No. {pick.number}</b> · face down
+                {pick.lean ? <> · leaning {pick.lean} (provisional)</> : null}.
+                It flips when a second player arrives.
               </>
             ) : pick ? (
               <>

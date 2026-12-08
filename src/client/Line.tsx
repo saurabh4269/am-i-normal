@@ -782,8 +782,13 @@ export const Line = ({
         )}
       </div>
       <div className="ends" aria-hidden="true">
-        <span>0 · {left}</span>
-        <span>{right} · 100</span>
+        {/* long end labels drop the 0/100 so each stays on one line at 390 px */}
+        <span className="whitespace-nowrap">
+          {left.length + right.length > 24 ? left : `0 · ${left}`}
+        </span>
+        <span className="whitespace-nowrap">
+          {left.length + right.length > 24 ? right : `${right} · 100`}
+        </span>
       </div>
     </div>
   );

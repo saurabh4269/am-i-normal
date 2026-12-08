@@ -16,7 +16,11 @@ import { GameError, isModerator, todayKey } from './hive';
 
 const REPORTS_TO_HIDE = 3;
 
-const readCards = async (key: string, uid: string | undefined, status: LabCard['status']): Promise<LabCard[]> => {
+const readCards = async (
+  key: string,
+  uid: string | undefined,
+  status: LabCard['status']
+): Promise<LabCard[]> => {
   const rows = await redis.zRange(key, 0, 39, { by: 'rank', reverse: true });
   const out: LabCard[] = [];
   for (const r of rows) {
@@ -43,46 +47,82 @@ export const getLab = async (): Promise<LabResponse> => {
     readCards('lab:pending', uid, 'pending'),
     readCards('lab:queue', uid, 'approved'),
     isModerator(),
-    uid ? redis.hGet(`lab:pitched:${todayKey()}`, uid) : Promise.resolve(undefined),
+    uid
+      ? redis.hGet(`lab:pitched:${todayKey()}`, uid)
+      : Promise.resolve(undefined),
   ]);
-  return { type: 'lab', pending, approved, isMod, pitchedToday: Boolean(pitched) };
+  return {
+    type: 'lab',
+    pending,
+    approved,
+    isMod,
+    pitchedToday: Boolean(pitched),
+  };
 };
 
-export const pitchCard = async (rawSubject: unknown, rawSpectrum: unknown): Promise<string> => {
+export const pitchCard = async (
+  rawSubject: unknown,
+  rawSpectrum: unknown
+): Promise<string> => {
   const { userId, username } = context;
   if (!userId || !username) throw new GameError('Log in to pitch a card.', 401);
   const subject = cleanSubject(rawSubject);
-  if (!subject) throw new GameError('Cards are 4 to 70 characters, with no links or usernames.');
-  if (containsBlocked(subject)) throw new GameError('Keep it friendly: that card didn’t pass the filter.');
-  if (typeof rawSpectrum !== 'string' || !SPECTRA.some((s) => s.id === rawSpectrum)) {
+  if (!subject)
+    throw new GameError(
+      'Cards are 4 to 70 characters, with no links or usernames.'
+    );
+  if (containsBlocked(subject))
+    throw new GameError('Keep it friendly: that card didn’t pass the filter.');
+  if (
+    typeof rawSpectrum !== 'string' ||
+    !SPECTRA.some((s) => s.id === rawSpectrum)
+  ) {
     throw new GameError('Pick a dial for your card.');
   }
   const day = todayKey();
   const claimed = await redis.hSetNX(`lab:pitched:${day}`, userId, 'pending');
-  if (!claimed) throw new GameError('One pitch a day. Come back tomorrow with another!', 409);
+  if (!claimed)
+    throw new GameError(
+      'One pitch a day. Come back tomorrow with another!',
+      409
+    );
   await redis.expire(`lab:pitched:${day}`, 3 * 86_400);
   const id = String(await redis.incrBy('lab:seq', 1));
-  await redis.hSet(`lab:c:${id}`, { s: subject, sp: rawSpectrum, a: username, aid: userId, t: String(Date.now()) });
+  await redis.hSet(`lab:c:${id}`, {
+    s: subject,
+    sp: rawSpectrum,
+    a: username,
+    aid: userId,
+    t: String(Date.now()),
+  });
   await redis.hSet(`lab:pitched:${day}`, { [userId]: id });
   await redis.zAdd('lab:pending', { member: id, score: 0 });
   return id;
 };
 
-const whereIs = async (id: string): Promise<'lab:pending' | 'lab:queue' | null> => {
-  if ((await redis.zScore('lab:pending', id)) !== undefined) return 'lab:pending';
+const whereIs = async (
+  id: string
+): Promise<'lab:pending' | 'lab:queue' | null> => {
+  if ((await redis.zScore('lab:pending', id)) !== undefined)
+    return 'lab:pending';
   if ((await redis.zScore('lab:queue', id)) !== undefined) return 'lab:queue';
   return null;
 };
 
-export const labAction = async (id: unknown, action: unknown): Promise<void> => {
+export const labAction = async (
+  id: unknown,
+  action: unknown
+): Promise<void> => {
   const { userId } = context;
   if (!userId) throw new GameError('Log in first.', 401);
-  if (typeof id !== 'string' || !/^\d{1,9}$/.test(id)) throw new GameError('Unknown card.');
+  if (typeof id !== 'string' || !/^\d{1,9}$/.test(id))
+    throw new GameError('Unknown card.');
   const where = await whereIs(id);
   if (!where) throw new GameError('That card is no longer in the Lab.');
 
   if (action === 'vote') {
-    if (await redis.hSetNX(`lab:v:${id}`, userId, '1')) await redis.zIncrBy(where, id, 1);
+    if (await redis.hSetNX(`lab:v:${id}`, userId, '1'))
+      await redis.zIncrBy(where, id, 1);
     return;
   }
   if (action === 'report') {
@@ -96,10 +136,12 @@ export const labAction = async (id: unknown, action: unknown): Promise<void> => 
     return;
   }
   if (action === 'approve' || action === 'remove') {
-    if (!(await isModerator())) throw new GameError('Only moderators can do that.', 401);
+    if (!(await isModerator()))
+      throw new GameError('Only moderators can do that.', 401);
     const score = (await redis.zScore(where, id)) ?? 0;
     await redis.zRem(where, [id]);
-    if (action === 'approve') await redis.zAdd('lab:queue', { member: id, score });
+    if (action === 'approve')
+      await redis.zAdd('lab:queue', { member: id, score });
     return;
   }
   throw new GameError('Unknown action.');

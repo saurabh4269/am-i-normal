@@ -16,7 +16,9 @@ scheduler.post('/daily-post', async (c) => {
   }
   try {
     const result = await createDailyPostIfMissing();
-    console.log(`daily-post: ${result.created ? 'created' : 'already existed'} ${result.id}`);
+    console.log(
+      `daily-post: ${result.created ? 'created' : 'already existed'} ${result.id}`
+    );
     return c.json<TaskResponse>({ status: 'ok' }, 200);
   } catch (error) {
     console.error('daily-post failed', error);

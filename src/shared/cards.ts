@@ -92,7 +92,7 @@ export const DAYS: CardDef[][] = [
     { s: "Leaving a pan to 'soak' for three days", sp: 'secret' },
     { s: 'Building flat-pack furniture without instructions', sp: 'hard' },
     { s: 'Ironing your bedsheets', sp: 'price' },
-    { s: "Re-loading the dishwasher after someone else", sp: 'hero' },
+    { s: 'Re-loading the dishwasher after someone else', sp: 'hero' },
     { s: 'Wearing outdoor shoes inside the house', sp: 'fine' },
   ],
   // 9: texting and comments

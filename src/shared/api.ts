@@ -32,7 +32,12 @@ export type Standing = {
   rank: number | null;
 };
 
-export type CivilWar = { index: number; subject: string; crowd: Crowd; spread: number };
+export type CivilWar = {
+  index: number;
+  subject: string;
+  crowd: Crowd;
+  spread: number;
+};
 
 export type PlayerStats = { streak: number; best: number; days: number };
 
@@ -71,10 +76,21 @@ export type InitResponse = {
   top: LeaderRow[];
   stats: PlayerStats | null;
   settled: boolean;
+  /** an earlier card with real takes exists, so a warm-up can show a real crowd */
+  warmup: boolean;
 };
 
-export type LockRequest = { day: string; index: number; take: number; guess: number };
-export type LockResponse = { type: 'lock'; reveal: Reveal; state: InitResponse };
+export type LockRequest = {
+  day: string;
+  index: number;
+  take: number;
+  guess: number;
+};
+export type LockResponse = {
+  type: 'lock';
+  reveal: Reveal;
+  state: InitResponse;
+};
 
 export type PeekRequest = { day: string; index: number };
 export type PeekResponse = { type: 'peek'; crowd: Crowd };
@@ -105,8 +121,21 @@ export type DaySummary = {
   current: boolean;
 };
 /** One verdict card the player earned on a day (only once that day's score is real: settled, or someone else played). */
-export type DrawerCard = { day: string; number: number; id: string; name: string; total: number; final: boolean; /** finished, but the card flips only when a second player arrives */ pending?: boolean };
-export type DaysResponse = { type: 'days'; days: DaySummary[]; drawer: DrawerCard[] };
+export type DrawerCard = {
+  day: string;
+  number: number;
+  id: string;
+  name: string;
+  total: number;
+  final: boolean;
+  /** finished, but the card flips only when a second player arrives */ pending?: boolean;
+  /** provisional title from the player's own answers, while face down */ lean?: string;
+};
+export type DaysResponse = {
+  type: 'days';
+  days: DaySummary[];
+  drawer: DrawerCard[];
+};
 
 export type LabCard = {
   id: string;
@@ -128,14 +157,27 @@ export type LabResponse = {
 };
 
 export type PitchRequest = { subject: string; spectrum: string };
-export type LabActionRequest = { id: string; action: 'vote' | 'report' | 'approve' | 'remove' };
+export type LabActionRequest = {
+  id: string;
+  action: 'vote' | 'report' | 'approve' | 'remove';
+};
 
 export type CommentRequest =
   | { kind: 'result'; day: string }
   | { kind: 'defend'; day: string; index: number; text: string };
-export type CommentResponse = { type: 'comment'; commentId: string; url?: string };
+export type CommentResponse = {
+  type: 'comment';
+  commentId: string;
+  url?: string;
+};
 
 export type ErrorResponse = { status: 'error'; message: string };
 
 /** A warm-up card: card 1 of an earlier day. Its crowd comes back only after you place both socks (POST /api/warmup/peek). */
-export type WarmupResponse = { type: 'warmup'; day: string; number: number; card: Card };
+export type WarmupResponse = {
+  type: 'warmup';
+  day: string;
+  number: number;
+  index: number;
+  card: Card;
+};

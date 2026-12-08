@@ -19,6 +19,9 @@ triggers.post('/on-app-install', async (c) => {
     );
   } catch (error) {
     console.error(`Error creating post: ${error}`);
-    return c.json<TriggerResponse>({ status: 'error', message: 'Failed to create post' }, 400);
+    return c.json<TriggerResponse>(
+      { status: 'error', message: 'Failed to create post' },
+      400
+    );
   }
 });

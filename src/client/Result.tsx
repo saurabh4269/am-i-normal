@@ -22,6 +22,7 @@ import {
   CIVIL_WAR_MIN,
   archetypeFor,
   describeValue,
+  leanFor,
   shareNear,
   unpackHist,
   type Card,
@@ -29,7 +30,7 @@ import {
 import { api } from './lib';
 import { InlineShirt, Line } from './Line';
 import { Arrow, editionStatus, settlesAt } from './ui';
-import { CardBack, Drawer, VerdictCard } from './Cards';
+import { CardBack, Drawer, LeanTag, VerdictCard } from './Cards';
 import { PastLines, TomorrowTeaser, YesterdayStrip } from './Days';
 
 export type ResultModel = {
@@ -344,6 +345,7 @@ export const Result = ({
     : m.archetype.id === 'certified-weird'
       ? 'gasp'
       : 'smug';
+  const lean = pending && m.kind === 'scored' ? leanFor(m.plays) : null;
   const verdictBlock = (size: 'story' | 'hub') => (
     <>
       {!pending && (
@@ -377,6 +379,13 @@ export const Result = ({
       >
         {pending ? 'First mark.' : `${m.archetype.name}.`}
       </h1>
+      {pending && lean && (
+        <LeanTag
+          name={lean.archetype.name}
+          why={lean.why}
+          compact={size === 'hub'}
+        />
+      )}
     </>
   );
 
@@ -397,7 +406,11 @@ export const Result = ({
               : '5 cards completed'}
         </div>
         {pending && scored ? (
-          <div className="self-center w-[min(40vw,150px)] mb-4 pop-in" style={{ filter: 'drop-shadow(4px 4px 0 var(--ink))' }} aria-hidden="true">
+          <div
+            className="self-center w-[min(40vw,150px)] mb-4 pop-in"
+            style={{ filter: 'drop-shadow(4px 4px 0 var(--ink))' }}
+            aria-hidden="true"
+          >
             <CardBack number={m.number} />
           </div>
         ) : pending ? (
@@ -423,7 +436,7 @@ export const Result = ({
         {pending ? (
           <p className="text-[19px] leading-snug mt-5 mb-0">
             {scored
-              ? `Card No. ${m.number} is in your drawer, face down. It flips to your title and score when a second player arrives.`
+              ? `Card No. ${m.number} is in your drawer, face down. It flips to your real title and score when a second player arrives.`
               : 'Your title and score arrive with the crowd. Check back later.'}
           </p>
         ) : (
@@ -435,7 +448,7 @@ export const Result = ({
         )}
         <div className="text-[14px] font-[600] mt-3">
           {m.kind === 'scored'
-            ? editionStatus(m.final)
+            ? editionStatus(m.final, m.isToday)
             : m.kind === 'practice'
               ? 'Practice: your real score is unchanged'
               : 'Log in to keep a score'}
@@ -460,9 +473,13 @@ export const Result = ({
         onSkip={skip}
         cta={
           <Primary onClick={next}>
-            {m.isToday
-              ? 'Next: today’s biggest split'
-              : 'Next: the biggest split'}
+            {m.split
+              ? m.isToday
+                ? 'Next: today’s biggest split'
+                : 'Next: the biggest split'
+              : (focusCrowd?.n ?? 0) <= 1
+                ? 'Next: your boldest take'
+                : 'Next: your furthest take'}
           </Primary>
         }
       >
@@ -481,7 +498,6 @@ export const Result = ({
             <ReadRow key={i} i={i} m={m} />
           ))}
         </div>
-
       </Story>
     );
   }
@@ -628,7 +644,9 @@ export const Result = ({
           </button>
         </div>
         <div className="text-[14px] font-[600] mt-1">
-          {m.kind === 'scored' ? editionStatus(m.final) : 'Not counted'}
+          {m.kind === 'scored'
+            ? editionStatus(m.final, m.isToday)
+            : 'Not counted'}
         </div>
         <div className="mt-4">
           <Primary onClick={share}>Share my result</Primary>

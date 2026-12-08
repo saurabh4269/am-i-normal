@@ -236,5 +236,9 @@ export const settlesAt = (now: number = clock()): string => {
 };
 
 /** One line that says whether this edition is open or settled. */
-export const editionStatus = (final: boolean) =>
-  final ? 'Settled · final scores' : `Open · settles ${settlesAt()}`;
+export const editionStatus = (final: boolean, isToday = true) =>
+  final
+    ? 'Settled · final scores'
+    : isToday
+      ? `Open · settles ${settlesAt()}`
+      : `Still open · settles with today’s drawer, ${settlesAt()}`;

@@ -397,7 +397,11 @@ button {
   position: absolute;
   inset: 0;
   transform: rotateY(180deg);
-  background: repeating-linear-gradient(-45deg, var(--lav) 0 14px, #b391f0 14px 28px);
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--lav) 0 14px,
+    #b391f0 14px 28px
+  );
 }
 .tag-score {
   display: block;
@@ -617,7 +621,9 @@ input[type='text'] {
 textarea:focus,
 input[type='text']:focus {
   outline: none;
-  box-shadow: 0 0 0 3px var(--ink) inset, 0 0 0 6px var(--sun);
+  box-shadow:
+    0 0 0 3px var(--ink) inset,
+    0 0 0 6px var(--sun);
 }
 
 .shirt-btn {

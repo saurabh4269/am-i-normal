@@ -26,7 +26,11 @@ const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
  * the drawer changes. "You" is always sun orange, so none of these come near it.
  */
 /** Sock Drawer: the page colour rotates by day; crowd socks take its partner. Orange (you) never rotates. */
-export type DayPalette = { name: string; bg: string; crowd: [string, string, string] };
+export type DayPalette = {
+  name: string;
+  bg: string;
+  crowd: [string, string, string];
+};
 export const DAY_PALETTES: DayPalette[] = [
   { name: 'lemon', bg: '#FFE548', crowd: ['#C7A9FA', '#B08CF2', '#DDC9FF'] },
   { name: 'mint', bg: '#A8EBC6', crowd: ['#C7A9FA', '#B08CF2', '#DDC9FF'] },
@@ -36,15 +40,19 @@ export const DAY_PALETTES: DayPalette[] = [
   { name: 'lime', bg: '#D7F06B', crowd: ['#C7A9FA', '#B08CF2', '#DDC9FF'] },
   { name: 'aqua', bg: '#8FE3E0', crowd: ['#C7A9FA', '#B08CF2', '#DDC9FF'] },
 ];
-export const paletteFor = (day: string): DayPalette => DAY_PALETTES[(((dayNumber(day) - 1) % 7) + 7) % 7]!;
+export const paletteFor = (day: string): DayPalette =>
+  DAY_PALETTES[(((dayNumber(day) - 1) % 7) + 7) % 7]!;
 
-export const isDayKey = (v: unknown): v is string => typeof v === 'string' && DAY_RE.test(v);
+export const isDayKey = (v: unknown): v is string =>
+  typeof v === 'string' && DAY_RE.test(v);
 
-export const dayKeyOf = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
+export const dayKeyOf = (ms: number): string =>
+  new Date(ms).toISOString().slice(0, 10);
 
 const dayMs = (day: string): number => Date.parse(`${day}T00:00:00Z`);
 
-export const addDays = (day: string, n: number): string => dayKeyOf(dayMs(day) + n * 86_400_000);
+export const addDays = (day: string, n: number): string =>
+  dayKeyOf(dayMs(day) + n * 86_400_000);
 
 export const dayNumber = (day: string): number =>
   Math.round((dayMs(day) - dayMs(EPOCH_DAY)) / 86_400_000) + 1;
@@ -66,9 +74,18 @@ export const prettyDay = (day: string): string =>
 export const spectrumById = (id: string): Spectrum =>
   SPECTRA.find((s) => s.id === id) ?? SPECTRA[0]!;
 
-export const toCard = (subject: string, spectrumId: string, author?: string): Card => {
+export const toCard = (
+  subject: string,
+  spectrumId: string,
+  author?: string
+): Card => {
   const sp = spectrumById(spectrumId);
-  const card: Card = { subject, left: sp.left, right: sp.right, spectrum: sp.id };
+  const card: Card = {
+    subject,
+    left: sp.left,
+    right: sp.right,
+    spectrum: sp.id,
+  };
   if (author) card.author = author;
   return card;
 };
@@ -115,7 +132,12 @@ export const shareNear = (h: Hist, value: number, radius = 10): number => {
   const n = histTotal(h);
   if (n === 0) return 0;
   let c = 0;
-  for (let v = Math.max(0, value - radius); v <= Math.min(100, value + radius); v++) c += h[v] ?? 0;
+  for (
+    let v = Math.max(0, value - radius);
+    v <= Math.min(100, value + radius);
+    v++
+  )
+    c += h[v] ?? 0;
   return c / n;
 };
 
@@ -165,19 +187,31 @@ export type Archetype = { id: string; name: string; line: string };
 
 /** Four verdicts, one collectible card each (public/art/card-<id>.webp). */
 export const ARCHETYPES: Record<string, Archetype> = {
-  telepath: { id: 'telepath', name: 'Telepath', line: 'You read the room. Almost eerily well.' },
+  telepath: {
+    id: 'telepath',
+    name: 'Telepath',
+    line: 'You read the room. Almost eerily well.',
+  },
   normie: {
     id: 'secret-normie',
     name: 'Secret Normie',
     line: 'You thought you were the rebel. You’re the median, and that’s lovely.',
   },
-  weird: { id: 'certified-weird', name: 'Certified Weird', line: 'You know you’re odd, and you know exactly how odd.' },
+  weird: {
+    id: 'certified-weird',
+    name: 'Certified Weird',
+    line: 'You know you’re odd, and you know exactly how odd.',
+  },
   wolf: {
     id: 'certified-weird',
     name: 'Certified Weird',
     line: 'You assumed everyone agreed with you. Bold. Beautiful. Wrong.',
   },
-  fence: { id: 'fence-sitter', name: 'Fence Sitter', line: 'Every take landed near the middle. The fence is comfy.' },
+  fence: {
+    id: 'fence-sitter',
+    name: 'Fence Sitter',
+    line: 'Every take landed near the middle. The fence is comfy.',
+  },
 };
 
 export type PlayRecord = { take: number; guess: number };
@@ -186,7 +220,10 @@ export type PlayRecord = { take: number; guess: number };
  * err = how far your crowd guesses were from the median; odd = how far your own takes were;
  * fence = how far your takes strayed from 50 at all.
  */
-export const archetypeFor = (plays: PlayRecord[], medians: number[]): Archetype => {
+export const archetypeFor = (
+  plays: PlayRecord[],
+  medians: number[]
+): Archetype => {
   if (plays.length === 0) return ARCHETYPES.telepath!;
   let err = 0;
   let odd = 0;
@@ -205,6 +242,35 @@ export const archetypeFor = (plays: PlayRecord[], medians: number[]): Archetype 
   return odd <= 18 ? ARCHETYPES.normie! : ARCHETYPES.wolf!;
 };
 
+/**
+ * A provisional title for a finished day nobody else has played yet, from the player's OWN answers only:
+ * their plain socks (takes) against their striped socks (their guesses at the crowd). No crowd data is used or implied.
+ */
+export const leanFor = (
+  plays: PlayRecord[]
+): { archetype: Archetype; why: string } | null => {
+  if (plays.length === 0) return null;
+  const fence =
+    plays.reduce((a, p) => a + Math.abs(p.take - 50), 0) / plays.length;
+  if (fence <= 8)
+    return {
+      archetype: ARCHETYPES.fence!,
+      why: 'Your five takes sit close to 50.',
+    };
+  const gap = Math.round(
+    plays.reduce((a, p) => a + Math.abs(p.take - p.guess), 0) / plays.length
+  );
+  if (gap > 18)
+    return {
+      archetype: ARCHETYPES.weird!,
+      why: `You put yourself ${gap} points, on average, from where you think the crowd is.`,
+    };
+  return {
+    archetype: ARCHETYPES.telepath!,
+    why: `You put yourself within ${gap} points, on average, of where you think the crowd is.`,
+  };
+};
+
 /** One emoji per card for the share line: how close your crowd guess was. */
 export const accuracyEmoji = (guess: number, median: number): string => {
   const d = Math.abs(guess - median);
@@ -215,7 +281,10 @@ export const accuracyEmoji = (guess: number, median: number): string => {
 };
 
 /** "leaning <pole>" description used for screen readers and comment prefills. */
-export const describeValue = (v: number, card: Pick<Card, 'left' | 'right'>): string => {
+export const describeValue = (
+  v: number,
+  card: Pick<Card, 'left' | 'right'>
+): string => {
   if (v >= 46 && v <= 54) return 'dead centre';
   const pole = `“${v < 50 ? card.left : card.right}”`;
   const strength = Math.abs(v - 50);
@@ -229,8 +298,24 @@ export const describeValue = (v: number, card: Pick<Card, 'left' | 'right'>): st
 // A short, deliberately conservative list. Card Lab text is also length-capped,
 // attributed to its author, reportable, and approved by a moderator before it runs.
 const BLOCKED = [
-  'fuck', 'shit', 'cunt', 'bitch', 'nigg', 'fag', 'retard', 'whore', 'slut', 'rape',
-  'nazi', 'kill yourself', 'kys', 'porn', 'dick', 'cock', 'pussy', 'tits',
+  'fuck',
+  'shit',
+  'cunt',
+  'bitch',
+  'nigg',
+  'fag',
+  'retard',
+  'whore',
+  'slut',
+  'rape',
+  'nazi',
+  'kill yourself',
+  'kys',
+  'porn',
+  'dick',
+  'cock',
+  'pussy',
+  'tits',
 ];
 
 export const containsBlocked = (text: string): boolean => {

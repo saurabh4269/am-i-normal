@@ -8,7 +8,12 @@ import {
   type ReactNode,
 } from 'react';
 import { createRoot } from 'react-dom/client';
-import type { CardPlay, Crowd, InitResponse, WarmupResponse } from '../shared/api';
+import type {
+  CardPlay,
+  Crowd,
+  InitResponse,
+  WarmupResponse,
+} from '../shared/api';
 import { api } from './lib';
 import { Play, type LocalRun, type Mode } from './Play';
 import {
@@ -44,7 +49,7 @@ const firstView = (s: InitResponse): View => {
   if (s.mine?.complete && practice)
     return { name: 'play', mode: 'practice', start: 0, run: 1 };
   // not played yet: practise on an earlier day's card, so today's crowd stays hidden until your real take
-  if (practice) return { name: 'warmup' };
+  if (practice && s.warmup) return { name: 'warmup' };
   if (s.mine?.complete) return { name: 'result', fresh: false };
   return {
     name: 'play',
@@ -161,6 +166,7 @@ export const App = () => {
         <Play
           key="warmup"
           warmup
+          warmupIndex={w.index}
           state={{ ...state, day: w.day, number: w.number, cards: [w.card] }}
           mode="practice"
           startIndex={0}
@@ -182,7 +188,7 @@ export const App = () => {
         <Play
           key={`${view.mode}-${view.run}`}
           onWarmup={
-            view.mode !== 'practice' && view.start === 0
+            view.mode !== 'practice' && view.start === 0 && state.warmup
               ? () => setView({ name: 'warmup' })
               : undefined
           }
