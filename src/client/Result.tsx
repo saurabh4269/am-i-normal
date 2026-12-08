@@ -306,7 +306,10 @@ const CommentSheet = ({
     const p = m.plays[i]!;
     const crowd = m.crowds[i]!;
     const pct = Math.max(1, Math.round(shareNear(unpackHist(crowd.hist), p.take) * 100));
-    return `On “${c.subject}” I’m ${describeValue(p.take, c)} (with ${pct}% of the hive), and the hive leans ${describeValue(crowd.median, c)}.\n\n`;
+    const me = `On “${c.subject}” I’m ${describeValue(p.take, c)}`;
+    if (crowd.n <= 1) return `${me}, and so far I’m the only bee who has weighed in.\n\n`;
+    if (crowd.n < 5) return `${me}, and the hive (only ${crowd.n} takes so far) is ${describeValue(crowd.median, c)}.\n\n`;
+    return `${me} (with ${pct}% of the hive), and the hive is ${describeValue(crowd.median, c)}.\n\n`;
   };
   const [text, setText] = useState(() => prefillFor(furthest));
   const [busy, setBusy] = useState(false);

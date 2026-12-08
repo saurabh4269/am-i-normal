@@ -37,7 +37,7 @@ const withSelf = (crowd: Crowd, take: number, replaces?: number): Crowd => {
 
 const tagLine = (r: Revealed): string => {
   const others = r.crowd.n - 1;
-  if (others <= 0) return 'You’re the first bee on this card today. The hive will gather around you.';
+  if (others <= 0) return 'You’re the first bee on this card. The hive will gather around you.';
   if (others < 4) return `Only ${others + 1} takes so far. This median will move as the hive arrives.`;
   const pct = Math.round(r.near * 100);
   if (pct >= 40) return `You stand with ${pct}% of the hive.`;
