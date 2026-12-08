@@ -1,4 +1,4 @@
-# Hivemind: design
+# Am I Normal? (codename Hivemind): design
 
 > Where do you stand, and where does everyone else?
 

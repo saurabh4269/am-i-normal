@@ -29,14 +29,14 @@
   "menu": {
     "items": [
       {
-        "label": "Hivemind: post today's cards",
-        "description": "Create today's Hivemind post",
+        "label": "Am I Normal?: post today's cards",
+        "description": "Create today's Am I Normal? post",
         "location": "subreddit",
         "forUserType": "moderator",
         "endpoint": "/internal/menu/post-create"
       },
       {
-        "label": "Hivemind: post an earlier day",
+        "label": "Am I Normal?: post an earlier day",
         "description": "Create the post for a past day's cards",
         "location": "subreddit",
         "forUserType": "moderator",

@@ -360,9 +360,11 @@ export const Gauge = ({
       <circle cx={CX - 4} cy={CY - 5} r="3.5" fill="#fff3d0" opacity="0.55" />
 
       {labels && take !== null && <NeedleLabel v={take} text="you" color="#f4a71c" r={R - 62} />}
-      {labels && guess !== null && <NeedleLabel v={guess} text="hive" color="#8fd0c3" r={R - 70} />}
+      {labels && guess !== null && (
+        <NeedleLabel v={guess} text="hive" color="#8fd0c3" r={take !== null && Math.abs(take - guess) < 12 ? R - 104 : R - 70} />
+      )}
 
-      {interactive && ghost && <GhostHand which={ghost} from={ghost === 'take' ? 50 : (take ?? 50)} />}
+      {interactive && ghost && <GhostHand key={ghost} which={ghost} from={ghost === 'take' ? 50 : (take ?? 50)} />}
 
       {/* invisible end labels for screen readers */}
       <title>{`${leftLabel} to ${rightLabel}`}</title>

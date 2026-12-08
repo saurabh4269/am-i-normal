@@ -4,7 +4,7 @@ import { DAYS, SPECTRA, type Spectrum } from './cards';
 export const CARDS_PER_DAY = 5;
 export const BOSS_INDEX = 4;
 export const MAX_SCORE = 600;
-/** Hivemind #1 ran on this UTC day. */
+/** Am I Normal? #1 ran on this UTC day. */
 export const EPOCH_DAY = '2026-12-01';
 
 export type Card = {

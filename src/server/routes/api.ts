@@ -140,7 +140,7 @@ api.post('/comment', async (c) => {
       const meds = hists.map(histMedian);
       const total = plays.reduce((a, p) => a + p.s, 0);
       const row = plays.map((p, i) => accuracyEmoji(p.g, meds[i] ?? 50)).join('');
-      const text = `Hivemind #${dayNumber(day)} · ${total}/600\n\n${row}`;
+      const text = `Am I Normal? #${dayNumber(day)} · ${total}/600\n\n${row}`;
       try {
         const parent = await pinnedIdFor(postId);
         const comment = await reddit.submitComment({ id: parent, text, runAs: 'USER' });

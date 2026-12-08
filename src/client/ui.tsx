@@ -79,7 +79,7 @@ export const Header = ({
       )}
       <div className="min-w-0">
         <div className="display text-[22px] leading-none font-[680] text-[var(--wax)]">
-          Hive<span className="text-[var(--honey)]">mind</span>
+          Am I <span className="text-[var(--honey)]">Normal?</span>
         </div>
         <div className="label mt-1 truncate">
           #{number} · {prettyDay(day)}

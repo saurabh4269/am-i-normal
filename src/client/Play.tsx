@@ -212,6 +212,14 @@ export const Play = ({
         )}
       </div>
       <Poles left={card.left} right={card.right} />
+      {phase !== 'revealed' && (
+        <p
+          className={`text-center text-[16px] font-bold mt-3 ${stage === 'guess' ? 'text-[var(--pollen)]' : stage === 'take' ? 'text-[var(--honey-hi)]' : 'text-[var(--wax-dim)]'}`}
+          aria-live="polite"
+        >
+          {error ? <span className="text-[var(--ember)]">{error}</span> : slow ? 'Listening to the hive…' : hint}
+        </p>
+      )}
 
       {/* keyboard / screen-reader controls */}
       <div className="sr-only">
@@ -250,9 +258,6 @@ export const Play = ({
       <div className="min-h-[124px] flex flex-col justify-end gap-3 mt-auto md:mt-5 pt-2">
         {phase !== 'revealed' && (
           <>
-            <p className={`text-center text-[15px] ${stage === 'guess' ? 'text-[var(--pollen)]' : 'text-[var(--wax-dim)]'}`} aria-live="polite">
-              {error ? <span className="text-[var(--ember)]">{error}</span> : slow ? 'Listening to the hive…' : hint}
-            </p>
             <button
               type="button"
               className="btn btn-honey w-full"

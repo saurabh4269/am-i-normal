@@ -76,7 +76,7 @@ export const modelFromLocal = (
 });
 
 const resultLine = (m: ResultModel) =>
-  `Hivemind #${m.number} · ${m.total}/600\n\n${m.plays.map((p, i) => accuracyEmoji(p.guess, m.crowds[i]?.median ?? 50)).join('')}`;
+  `Am I Normal? #${m.number} · ${m.total}/600\n\n${m.plays.map((p, i) => accuracyEmoji(p.guess, m.crowds[i]?.median ?? 50)).join('')}`;
 
 export const Result = ({
   m,
@@ -97,8 +97,8 @@ export const Result = ({
 
   const share = () => {
     showShareSheet({
-      title: 'Hivemind',
-      text: `I got ${m.total}/600 on Hivemind #${m.number}: ${m.archetype.name}. Where do you stand?`,
+      title: 'Am I Normal?',
+      text: `I got ${m.total}/600 on Am I Normal? #${m.number}: ${m.archetype.name}. Where do you stand?`,
     }).catch(() => showToast('Sharing isn’t available here'));
   };
 
@@ -319,7 +319,7 @@ const CommentSheet = ({
         <div className="display text-[22px] font-[650]">{kind === 'result' ? 'Comment my score' : 'Defend your take'}</div>
         <p className="text-[14px] text-[var(--wax-dim)] mt-1 mb-3">
           {kind === 'result'
-            ? `Posts as u/${m.username}, as a reply under the pinned Hivemind comment. Nothing is posted until you tap Post.`
+            ? `Posts as u/${m.username}, as a reply under the pinned Am I Normal? comment. Nothing is posted until you tap Post.`
             : `Posts as u/${m.username}, as a top-level comment. Add your own words: why are you right?`}
         </p>
         {kind === 'result' ? (

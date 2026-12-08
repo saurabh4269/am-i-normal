@@ -38,7 +38,7 @@ export const Splash = () => {
     <main className="h-screen flex flex-col justify-between px-4 py-3 max-w-[520px] mx-auto overflow-hidden">
       <div className="flex items-baseline justify-between gap-2">
         <div className="display text-[22px] leading-none font-[680]">
-          Hive<span className="text-[var(--honey)]">mind</span>
+          Am I <span className="text-[var(--honey)]">Normal?</span>
         </div>
         <div className="label truncate">
           #{dayNumber(day)} · {prettyDay(day)}

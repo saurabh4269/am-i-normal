@@ -28,7 +28,7 @@ menu.post('/post-day', (c) =>
     showForm: {
       name: 'dayForm',
       form: {
-        title: 'Post a Hivemind day',
+        title: 'Post an Am I Normal? day',
         acceptLabel: 'Post',
         fields: [{ type: 'string', name: 'day', label: 'Day (YYYY-MM-DD, today or earlier)', defaultValue: todayKey() }],
       },

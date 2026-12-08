@@ -28,7 +28,7 @@ export const pinnedIdFor = async (postId: string): Promise<T1 | T3> =>
 export const createPost = async (day: string = todayKey()) => {
   const cards = await getCards(day);
   const first = cards[0]?.subject ?? 'today';
-  const title = `Hivemind #${dayNumber(day)} · ${prettyDay(day)}: where do you stand on “${first}”?`;
+  const title = `Am I Normal? #${dayNumber(day)} · ${prettyDay(day)}: where do you stand on “${first}”?`;
   const post = await reddit.submitCustomPost({ title: title.slice(0, 290), entry: 'default', postData: { dayKey: day } });
   if (day === todayKey()) await redis.set(`post:${day}`, post.id);
   try {

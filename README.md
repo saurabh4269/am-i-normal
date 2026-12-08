@@ -1,8 +1,8 @@
-# Hivemind
+# Am I Normal?
 
 > Where do you stand, and where does everyone else?
 
-A daily Reddit game built on Devvit Web. Every day there are five cards. Each card is a small, arguable thing on a dial: *"Replying-all just to say thanks"* from **Totally fine** to **Should be banned**. You set two needles: where **you** stand, and where you think **the hive** (everyone who played today) stands. Lock in, and every real placement swarms onto the dial as a bee. You score on how well you read the room, not on being right.
+A daily Reddit game built on Devvit Web (codename: Hivemind). Every day there are five cards. Each card is a small, arguable thing on a dial: *"Replying-all just to say thanks"* from **Totally fine** to **Should be banned**. You set two needles: where **you** stand, and where you think **the hive** (everyone who played today) stands. Lock in, and every real placement swarms onto the dial as a bee. You score on how well you read the room, not on being right.
 
 - App: `am-i-normal` · https://developers.reddit.com/apps/am-i-normal
 - Demo subreddit and post: see `DEVPOST.md`
