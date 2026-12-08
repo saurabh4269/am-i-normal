@@ -94,6 +94,8 @@ Devvit Web, React, TypeScript, Hono, Redis, Tailwind CSS, SVG, Web Audio API.
 | 23:21 | One-card warm-up before the official run, scored against an earlier day's real crowd, so today's crowd stays hidden (**0.0.21**) |
 | 00:24 (Dec 9) | Warm-up on a card nobody has played yet: no middle line drawn, "No takes on this card yet", and the button reads "Start my real cards". Community banner, lemon key and pinned-post colours and an ink base colour saved on r/AmINormalDaily (**0.0.22**) |
 | 00:50 (Dec 9) | Mod menu "settle finished days now" (runs the daily close early, for demoing a settled day). Installed on the playtest sub only (**0.0.23**) |
+| 00:44 (Dec 9) | Last fix batch from the round-4 judge: a pending day shows a provisional "Leaning …" title computed only from your own five answers (no crowd data); the warm-up uses the earlier card with the most real takes and is hidden when no earlier card has any; archive posts say "still open, settles with today's drawer"; the played feed card shows "you · middle · takes" in full. Installed on both subs (**0.0.24**) |
+| 01:00 (Dec 9) | Final end-to-end check on r/AmINormalDaily at 390 and 1280 px; evidence in `media/e2e/`. Build closed |
 
 ## Built during the submission period
 
