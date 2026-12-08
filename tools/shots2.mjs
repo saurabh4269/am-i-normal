@@ -2,7 +2,8 @@
 // Usage: node tools/shots2.mjs [width=390] [height=844] [flow=play|splash|splash-played|played|lab|yesterday] [crowd=40] [user=1]
 // Files are timestamped and never overwrite earlier shots.
 import { createRequire } from 'node:module';
-const require = createRequire('/Users/saurabh/.npm/_npx/d6c95a2c1e52845a/node_modules/');
+// Resolves playwright from PLAYWRIGHT_NODE_MODULES (a node_modules dir) if set, else from this repo.
+const require = createRequire(process.env.PLAYWRIGHT_NODE_MODULES ? process.env.PLAYWRIGHT_NODE_MODULES.replace(/\/?$/, '/') : import.meta.url);
 const { chromium } = require('playwright');
 const [, , width = '390', height = '844', flow = 'play', crowd = '40', user = '1'] = process.argv;
 const base = 'http://localhost:5181';

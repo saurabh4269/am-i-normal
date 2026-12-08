@@ -1,6 +1,7 @@
 // Dev-only: drive a copy of a logged-in Chrome profile against the playtest subreddit.
 import { createRequire } from 'node:module';
-const require = createRequire('/Users/saurabh/.npm/_npx/d6c95a2c1e52845a/node_modules/');
+// Resolves playwright from PLAYWRIGHT_NODE_MODULES (a node_modules dir) if set, else from this repo.
+const require = createRequire(process.env.PLAYWRIGHT_NODE_MODULES ? process.env.PLAYWRIGHT_NODE_MODULES.replace(/\/?$/, '/') : import.meta.url);
 const { chromium } = require('playwright');
 const [, , script, profile, w = '390', h = '844'] = process.argv;
 const ctx = await chromium.launchPersistentContext(profile, { channel: 'chrome', headless: true, viewport: { width: +w, height: +h }, deviceScaleFactor: 2 });

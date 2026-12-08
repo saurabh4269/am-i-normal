@@ -1,6 +1,7 @@
 // Dev-only screenshot driver for the local mock (not shipped).
 import { createRequire } from 'node:module';
-const require = createRequire('/Users/saurabh/.npm/_npx/d6c95a2c1e52845a/node_modules/');
+// Resolves playwright from PLAYWRIGHT_NODE_MODULES (a node_modules dir) if set, else from this repo.
+const require = createRequire(process.env.PLAYWRIGHT_NODE_MODULES ? process.env.PLAYWRIGHT_NODE_MODULES.replace(/\/?$/, '/') : import.meta.url);
 const { chromium } = require('playwright');
 const [, , width = '360', height = '740', flow = 'play', crowd = '40', user = '1'] = process.argv;
 const base = 'http://localhost:5181';

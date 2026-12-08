@@ -1,5 +1,5 @@
 import os
-A='/Users/saurabh/.t3/projects/reddit-game-of-day/games/hivemind/public'
+A=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','public')
 INK='#201A20';LEM='#FBE53E';ORA='#FF874D';LAV='#C7A9FA'
 SOCK='M22 4 H42 V36 Q42 42 37 45 L20 57 C14 62 7 60 4 55 C1 50 3 45 8 42 L19 34 Q22 32 22 28 Z'
 def sock(x,y,kind,s=1.0,rot=0):
