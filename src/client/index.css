@@ -1,0 +1,374 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/fonts/fraunces-latin-soft-normal.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'Atkinson';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Atkinson';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('/fonts/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2');
+}
+
+:root {
+  --ink: #16120d;
+  --ink-2: #211a12;
+  --ink-3: #2a2117;
+  --comb: #3a2e1f;
+  --wax: #f5e8cf;
+  --wax-dim: #bca987;
+  --honey: #f4a71c;
+  --honey-hi: #ffd36b;
+  --honey-lo: #b9770c;
+  --pollen: #8fd0c3;
+  --ember: #e2603a;
+  --display: 'Fraunces', Georgia, serif;
+  --body: 'Atkinson', system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--wax);
+  font-family: var(--body);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  /* warm light falling on the panel from above */
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(244, 167, 28, 0.13), transparent 60%),
+    var(--ink);
+  min-height: 100vh;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+.display {
+  font-family: var(--display);
+  font-variation-settings: 'SOFT' 100, 'WONK' 0;
+  letter-spacing: -0.01em;
+}
+
+.label {
+  font-family: var(--body);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--wax-dim);
+}
+
+/* ---------- buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 14px;
+  border: 0;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 16px;
+  transition:
+    transform 120ms ease,
+    background 160ms ease,
+    opacity 160ms ease;
+  user-select: none;
+}
+.btn:active {
+  transform: translateY(1px) scale(0.985);
+}
+.btn:focus-visible,
+.chip:focus-visible,
+.link:focus-visible {
+  outline: 2px solid var(--honey-hi);
+  outline-offset: 3px;
+}
+.btn-honey {
+  background: linear-gradient(180deg, #ffc04a 0%, var(--honey) 55%, #e8960d 100%);
+  color: #2a1a03;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.35) inset,
+    0 -2px 0 rgba(120, 70, 0, 0.35) inset,
+    0 6px 18px -6px rgba(244, 167, 28, 0.55);
+}
+.btn-honey:disabled {
+  background: var(--comb);
+  color: var(--wax-dim);
+  box-shadow: none;
+  cursor: default;
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--wax);
+  box-shadow: 0 0 0 1.5px var(--comb) inset;
+}
+.btn-ghost:hover {
+  box-shadow: 0 0 0 1.5px var(--wax-dim) inset;
+}
+.btn-sm {
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 14px;
+  border-radius: 12px;
+}
+.link {
+  background: none;
+  border: 0;
+  padding: 6px 2px;
+  color: var(--honey-hi);
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+.chip {
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--ink-3);
+  color: var(--wax);
+  box-shadow: 0 0 0 1px var(--comb) inset;
+  cursor: pointer;
+}
+.chip[aria-pressed='true'] {
+  background: var(--honey);
+  color: #2a1a03;
+  box-shadow: none;
+}
+
+.panel {
+  background: linear-gradient(180deg, var(--ink-2), #1b150f);
+  border-radius: 18px;
+  box-shadow:
+    0 0 0 1px var(--comb) inset,
+    0 10px 30px -18px rgba(0, 0, 0, 0.8);
+}
+
+/* ---------- gauge ---------- */
+
+.gauge {
+  -webkit-user-select: none;
+  user-select: none;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.gauge.interactive {
+  touch-action: none; /* expanded view only; never used in the inline feed card */
+  cursor: grab;
+}
+.gauge.interactive:active {
+  cursor: grabbing;
+}
+.needle {
+  transition: transform 520ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  transform-box: view-box;
+}
+.needle.dragging {
+  transition: none;
+}
+.needle-label {
+  transition:
+    transform 520ms cubic-bezier(0.3, 1.6, 0.5, 1),
+    opacity 200ms;
+}
+.dragging .needle-label {
+  transition: opacity 200ms;
+}
+
+.bee {
+  animation: bee-drop 620ms cubic-bezier(0.25, 1.5, 0.45, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes bee-drop {
+  0% {
+    transform: translate(var(--fx, 0px), -240px) scale(0.6);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+}
+.pop-in {
+  animation: pop-in 420ms cubic-bezier(0.3, 1.7, 0.5, 1) both;
+  animation-delay: var(--d, 0ms);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes pop-in {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.ring {
+  animation: ring 700ms ease-out both;
+  animation-delay: var(--d, 0ms);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes ring {
+  from {
+    transform: scale(0.3);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.trace {
+  stroke-dasharray: var(--len) var(--len);
+  stroke-dashoffset: var(--len);
+  animation: trace 420ms ease-out forwards;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes trace {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.breathe {
+  animation: breathe 1.8s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.75;
+  }
+}
+.ghost-hand {
+  animation: ghost var(--dur, 1.6s) ease-in-out 1 both;
+}
+
+.fade-up {
+  animation: fade-up 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.wobble {
+  animation: wobble 900ms cubic-bezier(0.3, 1.6, 0.5, 1) 200ms both;
+  transform-box: view-box;
+}
+@keyframes wobble {
+  0% {
+    transform: rotate(-150deg);
+  }
+  100% {
+    transform: rotate(var(--rot));
+  }
+}
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 7, 4, 0.72);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 50;
+  animation: fade-in 180ms ease both;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.sheet {
+  width: 100%;
+  max-width: 520px;
+  max-height: 92vh;
+  overflow-y: auto;
+  border-radius: 22px 22px 0 0;
+  padding: 20px 18px calc(18px + env(safe-area-inset-bottom));
+  background: var(--ink-2);
+  box-shadow: 0 0 0 1px var(--comb) inset;
+  animation: sheet-up 280ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+
+textarea,
+input[type='text'] {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--ink);
+  color: var(--wax);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1.5px var(--comb) inset;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 16px;
+  resize: none;
+}
+textarea:focus,
+input[type='text']:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--honey) inset;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+  .breathe,
+  .ghost-hand {
+    display: none;
+  }
+}

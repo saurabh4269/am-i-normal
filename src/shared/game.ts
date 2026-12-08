@@ -198,12 +198,12 @@ export const accuracyEmoji = (guess: number, median: number): string => {
 
 /** "leaning <pole>" description used for screen readers and comment prefills. */
 export const describeValue = (v: number, card: Pick<Card, 'left' | 'right'>): string => {
-  if (v >= 45 && v <= 55) return 'right in the middle';
-  const pole = v < 50 ? card.left : card.right;
+  if (v >= 46 && v <= 54) return 'dead centre';
+  const pole = `“${v < 50 ? card.left : card.right}”`;
   const strength = Math.abs(v - 50);
-  if (strength >= 40) return `firmly ${pole.toLowerCase()}`;
-  if (strength >= 20) return `leaning ${pole.toLowerCase()}`;
-  return `slightly ${pole.toLowerCase()}`;
+  if (strength >= 40) return `firmly ${pole}`;
+  if (strength >= 20) return `leaning ${pole}`;
+  return `a touch toward ${pole}`;
 };
 
 // ---------- moderation ----------
