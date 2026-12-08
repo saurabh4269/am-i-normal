@@ -141,6 +141,9 @@ button {
   font-weight: 700;
   font-size: 13px;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 /* ---------- buttons ---------- */
@@ -455,6 +458,25 @@ button {
     transform: translate(-2px, -1px);
   }
 }
+.hint {
+  animation: wiggle 1600ms ease-in-out 600ms infinite;
+}
+@keyframes wiggle {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+  78% {
+    transform: translateX(-5px);
+  }
+  86% {
+    transform: translateX(5px);
+  }
+  93% {
+    transform: translateX(-2px);
+  }
+}
 .pop-in {
   animation: pop-in 260ms var(--ease-out) both;
 }
@@ -645,5 +667,12 @@ input[type='text']:focus {
   }
   .pulse {
     animation: none !important;
+  }
+}
+
+/* very narrow cards: the button label wins over the arrow */
+@media (max-width: 360px) {
+  .btn .arrow {
+    display: none;
   }
 }

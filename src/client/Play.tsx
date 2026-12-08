@@ -100,6 +100,22 @@ export const Play = ({
     setTouched((t) => ({ ...t, guess: true }));
   };
   const ready = touched.take && touched.guess;
+  // a one-time placement hint for a first-ever card (remembered once you place a sock)
+  const [hint] = useState(() => {
+    try {
+      return localStorage.getItem('aminormal:placed') !== '1';
+    } catch {
+      return true;
+    }
+  });
+  useEffect(() => {
+    if (!touched.take) return;
+    try {
+      localStorage.setItem('aminormal:placed', '1');
+    } catch {
+      // no storage: the hint just shows again next time
+    }
+  }, [touched.take]);
 
   const finishReveal = (r: Revealed) => {
     setRevealed(r);
@@ -135,11 +151,12 @@ export const Play = ({
     } else {
       api<PeekResponse>('/api/peek', { day: state.day, index })
         .then((res) => {
-          const crowd = withSelf(
-            res.crowd,
-            take,
-            state.mine?.plays[index]?.take
-          );
+          // practice: score against today's real crowd as it stands (your real take is already in it);
+          // guest: you are not in the crowd, so your take joins it for this reveal only
+          const crowd =
+            mode === 'practice' && res.crowd.n > 0
+              ? res.crowd
+              : withSelf(res.crowd, take);
           const play = {
             take,
             guess,
@@ -195,7 +212,10 @@ export const Play = ({
     off === 0
       ? 'Right on the middle!'
       : `${Number.isInteger(off) ? off : off.toFixed(1)} away`;
-  const first = r ? r.crowd.n <= 1 : false;
+  const first = r
+    ? r.crowd.n <= 1 &&
+      !(mode === 'practice' && r.crowd.n === 1 && state.mine?.complete)
+    : false;
   const eyebrow = boss
     ? 'Double points · card 5 of 5'
     : `Card ${index + 1} of 5`;
@@ -245,7 +265,8 @@ export const Play = ({
                   hist: r.crowd.hist,
                   median: r.crowd.median,
                   n: r.crowd.n,
-                  includesYou: true,
+                  includesYou: mode !== 'practice',
+                  first,
                 }
               : null
           }
@@ -265,6 +286,14 @@ export const Play = ({
 
       {phase !== 'revealed' || !r ? (
         <div className="flex flex-col flex-1">
+          {hint && !touched.take && (
+            <p
+              className="hint mono text-[13px] mt-3 mb-0 text-center"
+              aria-hidden="true"
+            >
+              Tap the rail or drag the sock
+            </p>
+          )}
           {error && (
             <p className="text-[15px] font-[650] mt-4 mb-0" role="alert">
               Not saved. {error}
@@ -286,8 +315,8 @@ export const Play = ({
                     : ready
                       ? 'Peg both socks'
                       : touched.take
-                        ? 'Now the striped sock'
-                        : 'Place my plain sock'}
+                        ? 'Now tap the striped rail'
+                        : 'Tap the rail to place your sock'}
               </span>
               <Arrow />
             </button>

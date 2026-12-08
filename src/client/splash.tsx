@@ -85,11 +85,11 @@ export const Splash = () => {
         : `${players.toLocaleString('en-US')} ${players === 1 ? 'player' : 'players'} · ${info?.settled ? 'Settled' : `Open · settles ${settlesAt()}`}`;
 
   return (
-    <main className="h-[100dvh] flex flex-col max-w-[560px] mx-auto overflow-hidden">
+    <main className="h-[100dvh] flex flex-col max-w-[440px] mx-auto overflow-hidden">
       <div className="px-5">
         <Masthead meta={editionLabel(day)} sound={false} />
       </div>
-      <DayArt day={day} className="flex-1 min-h-[96px] max-h-[190px]" />
+      <DayArt day={day} className="flex-1 min-h-0 max-h-[190px]" />
 
       <div className="px-5 pt-4 pb-4 flex flex-col">
         {done ? (
@@ -148,14 +148,14 @@ export const Splash = () => {
       <div className="px-5 pb-4 mt-auto">
         {done ? (
           <div className="grid grid-cols-[1fr_auto] gap-2">
-            <button type="button" onClick={play} className="btn btn-primary">
+            <button type="button" onClick={play} className="btn btn-primary whitespace-nowrap min-w-0 max-[360px]:text-[16px]">
               <span>See my result</span>
               <Arrow />
             </button>
             <button
               type="button"
               onClick={practice}
-              className="btn btn-quiet px-4"
+              className="btn btn-quiet px-4 whitespace-nowrap max-[360px]:text-[15px] max-[360px]:px-3"
             >
               Practice card
             </button>

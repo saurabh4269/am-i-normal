@@ -4,6 +4,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type MouseEvent as RMouseEvent,
   type PointerEvent as RPointerEvent,
 } from 'react';
 import { unpackHist } from '../shared/game';
@@ -271,6 +272,8 @@ export type LineReveal = {
   median: number;
   n: number;
   includesYou: boolean;
+  /** you are the only take (overrides n <= 1, e.g. practice against one real take) */
+  first?: boolean;
 };
 
 type Props = {
@@ -372,7 +375,7 @@ export const Line = ({
   const crowd = revealed
     ? layoutCrowd(reveal.hist, take, reveal.includesYou)
     : null;
-  const first = revealed && reveal.n <= 1;
+  const first = revealed && (reveal.first ?? reveal.n <= 1);
   const cls = (base: string) => (animate ? base : '');
   const showLow = revealed || step >= 2;
 
@@ -427,7 +430,11 @@ export const Line = ({
       lastInputKbd = false;
       const el = e.currentTarget;
       el.focus({ preventScroll: true });
-      el.setPointerCapture(e.pointerId);
+      try {
+        el.setPointerCapture(e.pointerId);
+      } catch {
+        // some WebKit builds refuse capture on range inputs; the drag still works without it
+      }
       setDragging(which);
       const v = valueAt(el, e.clientX);
       feelStart((which === 'take' ? take : guess) ?? v, e.clientX, e.timeStamp);
@@ -436,6 +443,11 @@ export const Line = ({
     onPointerMove: (e: RPointerEvent<HTMLInputElement>) => {
       if (dragging !== which) return;
       feelMove(e.clientX, e.timeStamp);
+      set(which, valueAt(e.currentTarget, e.clientX));
+    },
+    // tap-to-place fallback: a plain click on the rail moves the sock there, even where pointer events are not delivered
+    onClick: (e: RMouseEvent<HTMLInputElement>) => {
+      if (!interactive || e.detail === 0) return;
       set(which, valueAt(e.currentTarget, e.clientX));
     },
     onPointerUp: () => {
@@ -502,8 +514,12 @@ export const Line = ({
     revealed && (medX > W - 70 || (tx >= medX && pillGap < 80 && medX > 70));
   const midOff = pillGap < 30 ? 30 - pillGap + 8 : 8;
 
-  const q1 = youQuestion(left, right);
-  const q2 = `Where will ${crowdLabel} middle land?`;
+  // each question is one SVG line (about 36 characters at this size): long forms fall back to a short one
+  const q1Full = youQuestion(left, right);
+  const q1 = q1Full.length <= 36 ? q1Full : 'Where do YOU stand?';
+  const q2Full = `Where will ${crowdLabel} middle land?`;
+  const q2 =
+    q2Full.length <= 36 ? q2Full : 'Where will the crowd’s middle land?';
 
   return (
     <div className="sky" ref={wrap}>
@@ -534,7 +550,7 @@ export const Line = ({
                 : q1)}
           </text>
           {!revealed && touched?.take && (
-            <text className="t-value" x={W - PAD} y={51} textAnchor="end">
+            <text className="t-value" x={W - PAD} y={28} textAnchor="end">
               {takeV}
             </text>
           )}
@@ -547,13 +563,13 @@ export const Line = ({
               style={revealed && !animate ? { opacity: 0 } : undefined}
             >
               {!revealed && (
-                <Tag x={PAD} y={164} text="STRIPED SOCK" fill="var(--lav)" />
+                <Tag x={PAD} y={174} text="STRIPED SOCK" fill="var(--lav)" />
               )}
-              <text className="t-label" x={PAD} y={190}>
+              <text className="t-label" x={PAD} y={200}>
                 {q2}
               </text>
               {touched?.guess && (
-                <text className="t-value" x={W - PAD} y={191} textAnchor="end">
+                <text className="t-value" x={W - PAD} y={180} textAnchor="end">
                   {guessV}
                 </text>
               )}

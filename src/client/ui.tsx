@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { paletteFor } from '../shared/game';
 import { reducedMotion, setSound, soundOn } from './fx';
-import { ShirtIcon } from './Line';
 import { clock } from './lib';
 
 /** Hang the day's line-up of crowd shirt colours on the whole page. */
@@ -77,15 +76,13 @@ export const Masthead = ({
   meta,
   onBack,
   sound = true,
-  shirt = true,
 }: {
   meta: ReactNode;
   onBack?: (() => void) | undefined;
   sound?: boolean;
-  shirt?: boolean;
 }) => (
   <header className="masthead">
-    <div className="flex items-center gap-1 min-w-0">
+    <div className="flex items-center gap-1 shrink-0">
       {onBack && (
         <button
           type="button"
@@ -110,8 +107,7 @@ export const Masthead = ({
       )}
       <div className="title">Am I Normal?</div>
     </div>
-    <div className="flex items-center gap-1.5">
-      {shirt && meta ? <ShirtIcon kind="crowd" size={20} /> : null}
+    <div className="flex items-center gap-1.5 min-w-0">
       <div className="meta">{meta}</div>
       {sound && <SoundToggle />}
     </div>

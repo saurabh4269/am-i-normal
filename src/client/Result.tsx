@@ -200,7 +200,8 @@ const ReadRow = ({ i, m }: { i: number; m: ResultModel }) => {
   const c = m.cards[i]!;
   const p = m.plays[i]!;
   const crowd = m.crowds[i]!;
-  const pending = crowd.n <= 1;
+  // practice scores against the real crowd (your own real take counts); a scored first take waits for a second player
+  const pending = crowd.n === 0 || (crowd.n <= 1 && m.kind !== 'practice');
   const x = (v: number) => 14 + v * 2.72;
   return (
     <div className="flex items-center gap-3">
@@ -220,7 +221,7 @@ const ReadRow = ({ i, m }: { i: number; m: ResultModel }) => {
             stroke="var(--rope)"
             strokeWidth={2}
           />
-          {!pending && (
+          {crowd.n > 0 && (
             <line
               x1={x(crowd.median)}
               x2={x(crowd.median)}
@@ -231,9 +232,7 @@ const ReadRow = ({ i, m }: { i: number; m: ResultModel }) => {
               strokeDasharray="3 3"
             />
           )}
-          <g
-            transform={`translate(${x(p.guess)} ${10 + 24 * (p.guess / 100) * (1 - p.guess / 100)}) scale(0.62)`}
-          >
+          <g transform={`translate(${x(p.guess)} 10) scale(0.62)`}>
             <InlineShirt kind="guess" />
           </g>
         </svg>
@@ -242,7 +241,11 @@ const ReadRow = ({ i, m }: { i: number; m: ResultModel }) => {
         className="num text-[24px] w-[64px] text-right"
         style={pending ? { color: 'var(--ink-2)' } : undefined}
       >
-        {pending ? '—' : `+${p.score}`}
+        {pending ? (
+          <span className="mono text-[12px]">waiting</span>
+        ) : (
+          `+${p.score}`
+        )}
       </div>
     </div>
   );
@@ -459,7 +462,11 @@ export const Result = ({
           Your five reads
         </h2>
         <p className="text-[15px] muted mt-2 mb-4">
-          Striped sock: your guess. Dashed line: the crowd’s middle.
+          Striped sock: your guess. Dashed line: the crowd’s middle
+          {m.kind !== 'practice' &&
+          m.plays.some((_, i) => (m.crowds[i]?.n ?? 0) <= 1)
+            ? ' so far. A score waits for a second take.'
+            : '.'}
         </p>
         <div className="flex flex-col gap-3">
           {m.plays.map((_, i) => (
@@ -626,7 +633,7 @@ export const Result = ({
       <PastLines />
       <YesterdayStrip isToday={m.isToday} onOpen={onYesterday} />
 
-      {m.top.length > 0 && (
+      {m.top.length >= 3 && (
         <section className="pt-6">
           <div className="eyebrow mb-2">
             {m.final ? 'Final top 3' : 'Best reads so far'}
@@ -647,22 +654,45 @@ export const Result = ({
         </section>
       )}
 
-      <section className="flex flex-wrap gap-x-6 pt-4">
-        {scored && !m.sharedResult && (
-          <TextLink onClick={() => openSheet('result')}>
-            Comment my score
-          </TextLink>
+      <section className="pt-6 flex flex-col gap-3">
+        {scored && !m.defended ? (
+          <button
+            type="button"
+            className="btn btn-quiet w-full"
+            onClick={() => openSheet('defend')}
+          >
+            <span>Defend your take in the comments</span>
+            <Arrow />
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="btn btn-quiet w-full"
+            onClick={onPractice}
+          >
+            <span>Practice run</span>
+            <Arrow />
+          </button>
         )}
-        {scored && !m.defended && (
-          <TextLink onClick={() => openSheet('defend')}>
-            Defend your take
-          </TextLink>
-        )}
-        <TextLink onClick={onPractice}>Practice run</TextLink>
-        <TextLink onClick={onLab}>Pitch a card</TextLink>
-        <TextLink onClick={onYesterday}>
-          {m.isToday ? 'Yesterday’s line' : 'The day before'}
-        </TextLink>
+        <details className="more">
+          <summary className="mono text-[13px] cursor-pointer py-2">
+            More
+          </summary>
+          <div className="flex flex-wrap gap-x-6 pt-1">
+            {scored && !m.sharedResult && (
+              <TextLink onClick={() => openSheet('result')}>
+                Comment my score
+              </TextLink>
+            )}
+            {scored && !m.defended && (
+              <TextLink onClick={onPractice}>Practice run</TextLink>
+            )}
+            <TextLink onClick={onLab}>Pitch a card</TextLink>
+            <TextLink onClick={onYesterday}>
+              {m.isToday ? 'Yesterday’s drawer' : 'The day before'}
+            </TextLink>
+          </div>
+        </details>
       </section>
       {sheetEl}
     </div>
